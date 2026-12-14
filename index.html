@@ -57,6 +57,7 @@ svg.pot{width:min(260px,70vw);display:block;margin:6px auto -6px}
 .heart svg{width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:1.8}
 .heart[aria-pressed=true]{border-color:var(--acc)}.heart[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
 .x.sm3{margin:0;border-radius:12px}
+.chips.shop{gap:8px}.chip.sh{font-size:15px;padding:6px 14px;min-height:40px}.chip.sh small{color:var(--acc);font-weight:700;font-size:13px}details.have{margin-top:14px}details.have summary{cursor:pointer;color:var(--soft);font-size:15px;padding:8px 0}details.have .chip.sh{opacity:.75;text-decoration:line-through}
 .chips.ing .chip{font-size:15px;padding:7px 14px;min-height:40px}
 .chips.ing .chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--ink);text-decoration:line-through}
 #stats b{color:var(--acc);font-size:20px}
@@ -196,8 +197,9 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="card dish" id="wkDish" hidden></div>
   <div class="card" id="wkShopCard" hidden>
     <p class="q">مشتريات الأسبوع<small id="wkPpl"></small></p>
-    <div id="wkShop"></div>
     <a class="wa" id="wkWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <div id="wkShop"></div>
+    <div class="row"><button class="btn ghost" id="wkBought">اشتريتهم كلهم ✓</button></div>
   </div>
 </section>
 
@@ -1266,17 +1268,6 @@ function renderWeek(){
   const days=weekDays(),ti=(new Date().getDay()+1)%7;
   $('#wk').innerHTML=days.map((d,i)=>`<li class="${i===ti?'tdy':''}"><span class="dn">${WD[i]}</span><button class="nm lnk" data-wkopen="${i}">${d?esc(d.n):'—'}<span class="sm">${d?TIME[d.t]:''}${i===ti?' · النهاردة':''}</span></button><button class="x" data-wkre="${i}" aria-label="غيّري أكلة ${WD[i]}">↻</button></li>`).join('');
   renderShop(days)}
-function renderShop(days){const n=prefs.ppl||4,tot={},other={};const hv=t=>wkHave.includes(t)||(t==='مفروم'&&wkHave.includes('لحمة'));
-  days.filter(Boolean).forEach(d=>{d.tg.filter(t=>['فراخ','لحمة','مفروم','سمك'].includes(t)&&!hv(t)).forEach(t=>tot[t]=(tot[t]||0)+PER[t][0]*n);
-    const PR=/فراخ|فرخة|لحمة|سمك|جمبري|كبدة|كفتة|مفروم|ستيك|أوراك|صدور|ريش|عكاوي|كوارع|بطة|حمام|أرنب|كاليماري|سردين|فيليه|بلطي|سجق|بسطرمة|^مية|مرقة/;
-    if(QTY[d.n])QTY[d.n].forEach(x=>{if(PR.test(x.r))return;if(x.q==null){if(!(x.r in other))other[x.r]=null}else other[x.r]=(other[x.r]||0)+x.q*n/4});
-    else d.ing.forEach(x=>{const w=x.trim();if(!PR.test(w)&&!(w in other))other[w]=null})});
-  const main=Object.keys(tot).map(t=>kilo(tot[t])+PER[t][1].slice(2));
-  const rest=Object.keys(other).sort((a,b)=>(other[b]!=null)-(other[a]!=null)).map(r=>other[r]==null?r:fq(other[r],r));
-  $('#wkPpl').textContent='محسوبة على '+n.toLocaleString('ar-EG')+' أفراد، ومن غير اللي قلتي إنه عندك';
-  $('#wkShop').innerHTML=`<h3>الجزارة والفراخ والسمك</h3><p class="amt">${main.map(esc).join('، ')||'مافيش'}</p><h3>الخضار والبقالة</h3><p class="amt">${rest.map(esc).join('، ')}</p>`;
-  $('#wkWa').href='https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('مشتريات الأسبوع:\n'+main.map(x=>'- '+x).join('\n')+'\n\nوكمان:\n'+rest.map(x=>'- '+x).join('\n'));
-  $('#wkShopCard').hidden=false}
 let wkHave=load('wkhave',[]);
 $('#wkHave').innerHTML=TAGS.map(t=>`<button class="chip" data-wh="${t[0]}" aria-pressed="${wkHave.includes(t[0])}">${t[1]}</button>`).join('');
 $('#wkHave').addEventListener('click',e=>{const b=e.target.closest('[data-wh]');if(!b)return;const v=b.dataset.wh,k=wkHave.indexOf(v);k<0?wkHave.push(v):wkHave.splice(k,1);b.setAttribute('aria-pressed',k<0);store('wkhave',wkHave)});
@@ -1350,6 +1341,161 @@ document.addEventListener('click',e=>{
   const pb=e.target.closest('[data-pbuy]');if(pb){const k=pb.dataset.pbuy,st=STAP.find(t=>t.k===k);pantry.shop=pantry.shop.filter(x=>x!==k);pantry.asked=pantry.asked.filter(x=>x!==k);if(pantry.lv[k]!=null)pantry.lv[k]=st.full;savePantry();renderPantry();toast(st.lb+' رجع مليان');return}
   const ps=e.target.closest('[data-pshop]');if(ps){ps.dataset.pshop.split(',').forEach(k=>{if(!pantry.shop.includes(k))pantry.shop.push(k)});savePantry();renderPantry();ps.closest('.low-ask').innerHTML='تمام، بقى في قايمة «محتاجين نشتري» في صفحة الأسبوع.';return}
 });
+// ---- shopping engine: buyable units, categories, "عندي" ----
+const SCAT={m:'لحوم وفراخ وسمك',v:'خضار وفاكهة',d:'ألبان وبيض وجبن',g:'بقالة',s:'عطارة وبهارات',b:'عيش ومخبوزات',z:'مجمدات'};
+const SORD='mvdgsbz';
+const MLU=ml=>({'كوباية':240/ml,'معلقة كبيرة':15/ml,'معلقة صغيرة':5/ml,'لتر':1000/ml,'فنجان':60/ml});
+const BASIC=[['ملح',/^ملح/],['فلفل أسود',/^فلفل أسود/],['كمون',/^كمون/],['كزبرة ناشفة',/^كزبرة ناشفة/],['شطة',/^شطة/],['سبع بهارات',/^سبع بهارات/],['لورا',/^(ورق )?لورا/],
+ ['توم',/^توم/],['بصل',/^بصل(ة)?( (كبير|كبيرة|صغيرة|صغيرة مبشورة|مبشور|أحمر))?$/],['زيت',/^زيت عباد/],['سمنة',/^سمن/],['سكر',/^سكر( أبيض)?$/],['دقيق',/^دقيق/],['صلصة',/^صلصة/],['خل',/^خل/],['شاي',/^شاي/]];
+// [regex, cat, kind, opts]  kinds: skip one wt pk spice herb egg pc
+const SR=[
+ [/^(مية|تلج|شربات|بشاميل|ثومية|كبد وقوانص الحمام)/,'','skip'],
+ [/^بصل مقرمش/,'g','pk',{lb:'علبة',n:'بصل مقرمش',u:{'حبة':1/3}}],
+ [/^زعفران/,'s','spice',{n:'زعفران'}],[/^كراث/,'v','herb',{n:'كراث'}],
+ [/^توم/,'v','pk',{lb:'رأس',n:'توم',u:{'فص':1/10,'معلقة صغيرة':1/10,'معلقة كبيرة':1/4,'راس':1,'رأس':1}}],
+ [/^بصل(ة)?( |$)/,'v','wt',{p:150,n:'بصل'}],
+ [/^زيت عباد/,'g','pk',{lb:'زجاجة',n:'زيت عباد الشمس',sx:'لتر',u:MLU(1000)}],
+ [/^سمن/,'g','pk',{lb:'علبة',n:'سمنة',sx:'كيلو',u:{'معلقة كبيرة':14/1000,'معلقة صغيرة':5/1000,'كوباية':225/1000}}],
+ [/^سكر( أبيض)?$/,'g','wt',{c:200,n:'سكر أبيض'}],[/^دقيق/,'g','wt',{c:130,n:'دقيق'}],
+ [/^خل/,'g','pk',{lb:'زجاجة',n:'خل أبيض',u:MLU(1000)}],
+ [/^صلصة/,'g','pk',{lb:'علبة',n:'صلصة طماطم',sx:'٣٦٠ جم',u:{'معلقة كبيرة':1/20,'معلقة صغيرة':1/60,'كوباية':1/1.5,'علبة':1}}],
+ [/^شاي/,'g','pk',{lb:'علبة',n:'شاي',u:{'معلقة صغيرة':1/80}}],
+ [/مرقة|مكعب/,'g','one',{lb:'علبة',n:'مكعبات مرقة'}],
+ [/^(فرخة)/,'m','pc',{t:'فراخ',n:'فرخة كاملة',lb:''}],
+ [/^(حمام|بطة|أرنب)/,'m','pc',{t:'طيور',lb:''}],
+ [/^كوارع/,'m','pc',{t:'لحمة',lb:''}],
+ [/فراخ بانيه جاهزة/,'z','pk',{t:'فراخ',lb:'كيس',u:{'قطعة':1/8}}],
+ [/^سجق هوت دوج/,'z','pk',{t:'لحمة',lb:'كيس',u:{'حبة':1/10}}],
+ [/^(سجق|بسطرمة)/,'m','wt',{t:'لحمة'}],
+ [/^(صدور|صدر|أوراك|فراخ)/,'m','wt',{t:'فراخ',c:140,p:250}],
+ [/^كبد وقوانص/,'m','wt',{t:'فراخ'}],
+ [/^لحمة.*مفروم|^لحمة مفرومة/,'m','wt',{t:'مفروم'}],
+ [/لحمة|كندوز|ضاني|^ريش|عكاوي|ممبار|كبدة|ستيك|دهن/,'m','wt',{t:'لحمة',p:200}],
+ [/^تونة/,'g','pk',{t:'سمك',lb:'علبة',u:{'علبة':1}}],
+ [/جمبري|كاليماري|سمك|بلطي|بوري|بانجاسيوس|فيليه|سردين|بطارخ|دنيس/,'m','wt',{t:'سمك'}],
+ [/^(بيض|صفار بيض)/,'d','egg',{t:'بيض',n:'بيض'}],
+ [/^لبن( |$)(?!جوز)/,'d','pk',{lb:'علبة',n:'لبن كامل الدسم',sx:'لتر',u:MLU(1000)}],
+ [/^زبادي/,'d','pk',{lb:'علبة',n:'زبادي',u:{'علبة':1,'كوباية':1.4,'معلقة كبيرة':.09}}],
+ [/^زبدة/,'d','pk',{lb:'قالب',n:'زبدة',sx:'٢٠٠ جم',u:{'جم':1/200,'معلقة كبيرة':14/200,'كوباية':225/200}}],
+ [/^كريمة/,'d','pk',{lb:'علبة',n:'كريمة طبخ',sx:'٢٠٠ مل',u:Object.assign(MLU(200),{'علبة':1})}],
+ [/^(جبن|لبنة|قشطة)/,'d','wt',{t:'جبن',p:20,c:120}],
+ [/^آيس كريم/,'z','pk',{lb:'علبة',sx:'لتر',u:MLU(1000)}],
+ [/^رقائق لازانيا/,'g','pk',{t:'مكرونة',lb:'علبة',u:{'شريحة':1/16}}],
+ [/^(رز)/,'g','wt',{t:'رز',c:200}],
+ [/^(مكرونة|إسباجتي|اسباجتي|سباجتي|شعرية)/,'g','wt',{t:'مكرونة',c:100}],
+ [/^فول مدمس/,'g','pk',{t:'بقول',lb:'علبة',n:'فول مدمس',u:{'علبة':1}}],
+ [/^حمص مسلوق/,'g','pk',{t:'بقول',lb:'علبة',n:'حمص معلب',u:{'كوباية':.67}}],
+ [/^ذرة سكرية/,'g','pk',{lb:'علبة',u:{'كوباية':.67}}],
+ [/^(عدس|فول|حمص|فاصوليا بيضا|لوبيا)/,'g','wt',{t:'بقول',c:190}],
+ [/^(فريك|برغل|كسكسي|قمح|سميد)/,'g','wt',{c:180}],
+ [/^شوفان/,'g','wt',{c:90}],
+ [/^سكر بودرة/,'g','wt',{c:120}],
+ [/^(نشا|بودرة سحلب)/,'g','wt',{c:130,n:'نشا'}],
+ [/^(بقسماط|كورن فليكس)/,'g','wt',{c:110}],
+ [/^(كاكاو)/,'g','wt',{c:100}],
+ [/^جوز هند/,'g','wt',{c:80}],
+ [/^(بيكنج|بيكربونات|خميرة|فانيليا)/,'g','pk',{lb:'كيس',u:MLU(50)}],
+ [/^زيت زيتون/,'g','pk',{lb:'زجاجة',sx:'٥٠٠ مل',u:MLU(500)}],
+ [/^(صويا صوص|دبس رمان|ماء ورد|كاتشب|مستردة|صوص)/,'g','pk',{lb:'زجاجة',u:MLU(250)}],
+ [/^(عسل|طحينة|مربى)/,'g','pk',{lb:'برطمان',u:MLU(300)}],
+ [/^(مكسرات|لوز|فستق|عين جمل|زبيب|تمر منزوع|بندق|صنوبر)/,'g','wt',{c:130,p:8}],
+ [/^شوكولاتة/,'g','wt',{}],
+ [/^بسكويت/,'g','pk',{lb:'باكو',u:{'باكو':1,'جم':1/200}}],
+ [/^زيتون/,'g','wt',{c:150}],
+ [/^عصير برتقال/,'g','pk',{lb:'علبة',n:'عصير برتقال',sx:'لتر',u:MLU(1000)}],
+ [/^نسكافيه/,'g','pk',{lb:'برطمان',u:{'معلقة صغيرة':1/50}}],
+ [/^بن/,'g','pk',{lb:'كيس',sx:'١٠٠ جم',u:{'معلقة صغيرة':1/20}}],
+ [/^(قمر الدين|تمر هندي|خروب|كركديه|عرقسوس|ينسون)/,'s','wt',{c:60}],
+ [/^(زنجبيل|جنزبيل) طازة/,'v','one',{lb:'حتة',n:'جنزبيل طازة'}],
+ [/^روزماري/,'v','herb',{n:'روزماري فريش'}],
+ [/^(بابريكا|قرفة|حبهان|قرنفل|كركم|جوزة الطيب|زعتر|أوريجانو|ريحان ناشف|سماق|مستكة|كاري|زنجبيل|بودرة بصل|زعفران|سمسم|ليمون أسود|حبة البركة|كمون|كزبرة ناشفة|شطة|سبع بهارات|لورا|ورق لورا|فلفل أسود|ملح|بودرة توم)/,'s','spice'],
+ [/^(بقدونس|شبت|كزبرة خضرا|نعناع|جرجير|سلق|خضرة|كراث|بصل أخضر)/,'v','herb'],
+ [/^(بسلة مجمدة|خضار سوتيه|قلوب خرشوف)/,'z','pk',{lb:'كيس',sx:'٤٠٠ جم',u:{'جم':1/400,'كوباية':140/400,'حبة':1/8}}],
+ [/^ملوخية/,'z','pk',{lb:'كيس',n:'ملوخية',sx:'٤٠٠ جم',u:{'جم':1/400}}],
+ [/^(عيش بلدي|عيش بلدي محمص)/,'b','pk',{lb:'رغيف',n:'عيش بلدي',u:{'رغيف':1}}],
+ [/^(عيش شامي)/,'b','pk',{lb:'كيس',n:'عيش شامي',u:{'رغيف':1/5}}],
+ [/^تورتيلا/,'b','pk',{lb:'كيس',u:{'رغيف':1/6}}],
+ [/^(عيش عيش توست|عيش توست)/,'b','pk',{lb:'كيس',n:'عيش توست',u:{'شريحة':1/20,'كوباية':1/8}}],
+ [/^عيش (برجر|هوت دوج)/,'b','pk',{lb:'كيس',u:{'حبة':1/4}}],
+ [/^(رقاق محمص|كرواسون)/,'b','pc',{lb:'حبة'}],
+ [/^جلاش/,'b','pk',{lb:'باكو',u:{'باكو':1}}],
+ [/^(رقاق|عجينة جلاش|كنافة|قطايف)/,'b','wt',{}],
+ [/^(خس|كرنب|قرنبيط|بروكلي)/,'v','pc',{lb:'حبة'}],
+ [/^طماطم/,'v','wt',{p:130,n:'طماطم'}],[/^بطاطس/,'v','wt',{p:200,n:'بطاطس'}],[/^بطاطا/,'v','wt',{p:300,n:'بطاطا'}],
+ [/^كوسة/,'v','wt',{p:150,n:'كوسة'}],[/^جزر/,'v','wt',{p:100,n:'جزر'}],[/^خيار/,'v','wt',{p:100,n:'خيار'}],
+ [/^فلفل أخضر حامي/,'v','wt',{p:15,n:'فلفل أخضر حامي'}],[/^فلفل رومي/,'v','wt',{p:150}],
+ [/^بتنجان رومي/,'v','wt',{p:350,n:'بتنجان رومي'}],[/^بتنجان/,'v','wt',{p:120}],
+ [/^ليمون/,'v','wt',{p:50,n:'ليمون'}],[/^برتقال/,'v','wt',{p:200,n:'برتقال'}],[/^موز/,'v','wt',{p:150,n:'موز'}],
+ [/^مانجا/,'v','wt',{p:350,n:'مانجا'}],[/^فجل/,'v','wt',{p:30}],[/^(فاكهة)/,'v','wt',{c:150}],
+ [/^(مشروم|قلقاس|سبانخ|بامية|فاصوليا خضرا|فراولة|جوافة|ورق عنب|تفاح|بسلة)/,'v','wt',{c:140,p:150}]];
+const STRIP=s=>s.replace(/\s*\(.*?\)\s*/g,' ').replace(/ (اختياري|للقلي|لتحمير البصل|للتقديم|للتزيين|مقطعة.*|مكعبات|مفروم$|مبشور$|مبشورة$|شرايح.*|ساقع$|سايحة$|ناعم$)$/,'').trim();
+const SU=['معلقة كبيرة','معلقة صغيرة','كوباية','كيلو','جم','حبة','فص','رغيف','شريحة','قطعة','ورقة','عود','علبة','حزمة','باكو','لتر','راس','رأس','فنجان','رشة','طبق','كيس'];
+function sItem(r){let u='';for(const x of SU)if(r.startsWith(x+' ')){u=x;r=r.slice(x.length+1);break}return{u,nm:r}}
+const ruleOf=nm=>SR.find(x=>x[0].test(nm));
+const basicOf=nm=>{const b=BASIC.find(x=>x[1].test(nm));return b?b[0]:null};
+function sAmt(k,o,u,q){o=o||{};
+  if(k==='wt'){const c=o.c||200;const f={'جم':1,'كيلو':1000,'كوباية':c,'معلقة كبيرة':c/16,'معلقة صغيرة':c/48,'حبة':o.p||100,'قطعة':o.p||200,'شريحة':o.p||20,'فص':10}[u];return q*(f==null?(o.p||100):f)}
+  if(k==='spice')return q*({'معلقة صغيرة':1,'معلقة كبيرة':3,'كوباية':48,'حبة':.15,'عود':1,'ورقة':.3,'رشة':.1}[u]??1);
+  if(k==='herb')return q*({'حزمة':1,'معلقة كبيرة':1/8,'معلقة صغيرة':1/24,'عود':1/6,'كوباية':1,'ورقة':1/20}[u]??1);
+  if(k==='pk'){const f=(o.u||{})[u];return q*(f==null?1:f)}
+  if(k==='egg'||k==='pc')return q*(u==='ورقة'?.1:1);
+  return q}
+const PL={'رغيف':'أرغفة','علبة':'علب','كيس':'أكياس','حزمة':'حزم','زجاجة':'زجاجات','برطمان':'برطمانات','حبة':'حبات','قالب':'قوالب'};
+const plu=(n,lb)=>{const w=lb.split(' ');if(n>=3&&n<=10&&PL[w[0]])w[0]=PL[w[0]];return w.join(' ')};
+function sLabel(it){const k=it.k,v=it.v,nm=it.n;
+  if(v==null||k==='one')return '١ '+(it.o.lb||'علبة')+' '+nm;
+  if(k==='wt'){if(it.c!=='v'&&it.c!=='m'&&v<200){const g=Math.max(50,Math.ceil(v/50)*50);return AD(g)+' جم '+nm}
+    const g=Math.max(250,Math.ceil(v/250)*250);if(g<1000)return {250:'ربع كيلو',500:'نص كيلو',750:'٣ أرباع كيلو'}[g]+' '+nm;
+    return fw(Math.ceil(g/500)/2)+' كيلو '+nm}
+  if(k==='spice'){const n=Math.max(1,Math.ceil(v/15-.05));return AD(n)+' '+plu(n,'كيس')+' '+nm}
+  if(k==='herb'){const n=Math.max(1,Math.ceil(v-.05));return AD(n)+' '+plu(n,'حزمة')+' '+nm}
+  if(k==='egg'){const n=Math.ceil(v);return n>15?AD(Math.ceil(n/30))+' طبق بيض':AD(n)+' بيضة'}
+  if(k==='pc'){const n=Math.max(1,Math.ceil(v-.05));return AD(n)+' '+(it.o.lb?plu(n,it.o.lb)+' ':'')+nm}
+  const n=Math.max(1,Math.ceil(v-.02));return AD(n)+' '+plu(n,it.o.lb||'علبة')+' '+nm}
+let inv=load('inv',{have:[],out:[]});if(!inv.have)inv.have=[];if(!inv.out)inv.out=[];
+const saveInv=()=>store('inv',inv);
+const PERM='gs';
+function shopItems(days){const n=prefs.ppl||4,M={};
+  const add=(raw,q)=>{const{u,nm}=sItem(raw);
+    const parts=q==null?nm.split(/ و(?=[^\s])|، /).map(s=>s.trim()).filter(Boolean):[nm];
+    parts.forEach(p=>{const R=ruleOf(p);if(R&&R[2]==='skip')return;
+      const o=(R&&R[3])||{},c=R?R[1]:'g',k=R?R[2]:'one',bas=basicOf(p);
+      const name=(o.n||bas||STRIP(p))+(o.sx?' '+o.sx:'');const key=c+'|'+name;
+      const it=M[key]||(M[key]={key,n:name,c,k,o,t:o.t,bas,v:0,raw:p});
+      if(q==null){if(it.v===0&&k!=='one')it.v=null}else if(it.v!=null)it.v+=sAmt(k,o,u,q*n/4);else it.v=sAmt(k,o,u,q*n/4)})};
+  days.filter(Boolean).forEach(d=>{if(QTY[d.n])QTY[d.n].forEach(x=>add(x.r,x.q));else d.ing.forEach(w=>add(w.trim(),null))});
+  return Object.values(M)}
+function hasWhy(it){
+  if(it.bas)return inv.out.includes(it.bas)?'':'basic';
+  if(inv.have.includes(it.key))return 'have';
+  if(week&&(week.got||[]).includes(it.key))return 'have';
+  const tg=it.t;if(tg&&(wkHave.includes(tg)||(tg==='مفروم'&&wkHave.includes('لحمة'))))return 'tag';
+  const st=STAP.find(s=>s.re.test(it.raw)||s.re.test(it.n));if(st&&pantry.lv[st.k]!=null&&pantry.lv[st.k]>=st.low)return 'pantry';
+  return ''}
+function gotIt(it,on){const st=STAP.find(s=>s.re.test(it.raw)||s.re.test(it.n));
+  if(on){if(it.bas){inv.out=inv.out.filter(x=>x!==it.bas)}else if(it.c==='s'||(it.c==='g'&&it.k!=='wt')){if(!inv.have.includes(it.key))inv.have.push(it.key)}else{week.got=week.got||[];if(!week.got.includes(it.key))week.got.push(it.key)}
+    if(st&&pantry.lv[st.k]!=null)pantry.lv[st.k]=st.full}
+  else{if(it.bas){if(!inv.out.includes(it.bas))inv.out.push(it.bas)}inv.have=inv.have.filter(x=>x!==it.key);if(week)week.got=(week.got||[]).filter(x=>x!==it.key);
+    const tg=it.t;if(tg){wkHave=wkHave.filter(x=>x!==tg&&!(tg==='مفروم'&&x==='لحمة'));store('wkhave',wkHave);$$('#wkHave .chip').forEach(b=>b.setAttribute('aria-pressed',wkHave.includes(b.dataset.wh)))}
+    if(st&&pantry.lv[st.k]!=null)pantry.lv[st.k]=0}
+  saveInv();if(week)store('week',week);savePantry();renderPantry()}
+let SHOP=[];
+function renderShop(days){days=days||weekDays();const n=prefs.ppl||4;SHOP=shopItems(days);
+  const need=SHOP.filter(it=>!hasWhy(it)),had=SHOP.filter(it=>hasWhy(it));
+  const groups=SORD.split('').map(c=>[c,need.filter(it=>it.c===c).sort((a,b)=>a.n.localeCompare(b.n,'ar'))]).filter(g=>g[1].length);
+  $('#wkPpl').textContent=need.length?('محتاجين '+AD(need.length)+' حاجة، محسوبة على '+AD(n)+' أفراد'):'كل اللي محتاجاه عندك';
+  const chip=it=>{const L=sLabel(it),nm=it.n,ok=L.endsWith(' '+nm),q=ok?L.slice(0,L.length-nm.length).trim():'';return `<button class="chip sh" data-got="${esc(it.key)}">${ok?`<small>${esc(q)}</small> ${esc(nm)}`:esc(L)}</button>`};
+  $('#wkShop').innerHTML=(groups.length?groups.map(([c,a])=>`<h3>${SCAT[c]}</h3><div class="chips shop">${a.map(chip).join('')}</div>`).join('')+'<p class="hint">دوسي على أي حاجة عندك، وهتتشال من القايمة.</p>':'<p class="amt">مفيش حاجة ناقصة للخطة دي 🎉</p>')+
+    (had.length?`<details class="have"><summary>مش محسوبين عشان عندك (${AD(had.length)})</summary><div class="chips shop">${had.map(it=>`<button class="chip sh" data-ungot="${esc(it.key)}">${esc(it.n)}</button>`).join('')}</div><p class="hint">لو حاجة منهم خلصت، دوسي عليها وهترجع للقايمة.</p></details>`:'');
+  const txt='مشتريات الأسبوع:\n'+groups.map(([c,a])=>'\n'+SCAT[c]+':\n'+a.map(it=>'- '+sLabel(it)).join('\n')).join('\n');
+  $('#wkWa').href='https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(txt);
+  $('#wkWa').hidden=!need.length;$('#wkBought').hidden=!need.length;
+  $('#wkShopCard').hidden=false}
+$('#wkShopCard').addEventListener('click',e=>{const g=e.target.closest('[data-got]'),u=e.target.closest('[data-ungot]');
+  if(g){const it=SHOP.find(x=>x.key===g.dataset.got);if(it){gotIt(it,true);renderShop();toast('تمام، '+it.n+' عندك')}return}
+  if(u){const it=SHOP.find(x=>x.key===u.dataset.ungot);if(it){gotIt(it,false);renderShop();const d=$('#wkShopCard details.have');toast('رجّعنا '+it.n+' للقايمة')}return}
+  if(e.target.id==='wkBought'){SHOP.filter(it=>!hasWhy(it)).forEach(it=>gotIt(it,true));renderShop();toast('تسلم إيدك يا '+CHEF()+'، المطبخ اتملا')}});
+
 // backup
 $('#bkSave').addEventListener('click',()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('hnakl.'))o[k]=localStorage.getItem(k)}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'hanakol',v:1,at:new Date().toISOString(),data:o})],{type:'application/json'}));a.download='hanakol-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('اتحفظ الملف')});
