@@ -96,6 +96,13 @@ textarea{min-height:80px;resize:vertical}
 .tips{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}.tips dt{font-weight:700;margin-top:10px}.tips dd{margin:4px 0 0;line-height:1.7}
 .chip .lv{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}.chip .lv i{display:block;height:100%;background:var(--sage)}.chip.low .lv i{background:var(--rose)}
 .low-ask{margin-top:10px;padding:12px;border-radius:14px;background:var(--soft);line-height:1.7}.low-ask .btn{margin-top:8px}
+.cstep{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;font:inherit;color:inherit;cursor:pointer;line-height:1.7}
+.cstep .bx{flex:none;width:24px;height:24px;border:2px solid var(--line);border-radius:8px;margin-top:2px;display:grid;place-items:center;font-size:15px}
+.cstep[aria-pressed=true]{opacity:.55;text-decoration:line-through}.cstep[aria-pressed=true] .bx{background:var(--sage);border-color:var(--sage);color:#fff}
+#cookCard{border:2px solid var(--sage)}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:20;padding:20px}.pop[hidden]{display:none}
+.popbox{background:var(--card);border-radius:22px;padding:22px;width:min(360px,100%);box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.rate-sm{margin-top:6px;gap:6px}.rate-sm .chip{min-height:32px;padding:4px 10px;font-size:13px}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
@@ -121,6 +128,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </header>
 
 <section id="v-ask">
+  <div class="card dish" id="cookCard" hidden></div>
   <div class="card">
     <label class="q" for="q">في دماغك أكلة معينة؟<small>اكتبي اسمها، وهتطلعلك بمكوناتها وطريقتها</small></label>
     <input type="search" id="q" placeholder="مثلًا: ملوخية، بسبوسة، كفتة…" autocomplete="off">
@@ -279,6 +287,11 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <button class="tab" role="tab" data-t="mine" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>القاموس</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="pop" id="nameAsk" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="naT">
+  <p class="q" id="naT">أهلًا بيكي 🌿<small>اسمك إيه عشان أسلّم عليكي؟</small></p>
+  <input type="text" id="naIn" maxlength="20" placeholder="اسمك" autocomplete="given-name">
+  <div class="row"><button class="btn" id="naOk">يلا بينا</button><button class="btn ghost" id="naSkip">بعدين</button></div>
+</div></div>
 
 <script type="text/plain" id="tips">
 عدس بجبة|العدس بجبة يتنقع ولا يتعمل على طول؟|مش لازم يتنقع. اغسليه كويس ونقّيه من الحصى، ويستوي على النار في حوالي ٣٠ لـ ٤٠ دقيقة. لو نقعتيه ساعة أو اتنين، هيستوى أسرع.
@@ -791,6 +804,10 @@ const bump=k=>{stats[k]=(stats[k]||0)+1;store('stats',stats)};
 let hist=load('hist',[]);
 {const t0=new Date(),k=t0.getFullYear()+'-'+(t0.getMonth()+1)+'-'+t0.getDate();if(!stats.days.includes(k)){stats.days.push(k);stats.days=stats.days.slice(-60);store('stats',stats)}}
 let prefs=load('prefs',{name:'',phone:''});if(!prefs.ppl)prefs.ppl=4;
+let cooking=load('cooking',null);
+let rate=load('rate',{});const rv=d=>rate[d.id]===1?3:rate[d.id]===-1?-8:0;
+const RATES=[[1,'😋 عجبتنا'],[0,'😐 عادي'],[-1,'👎 مش عاجبانا']];
+const rateBtns=(id,cls)=>`<div class="chips ${cls||''}">${RATES.map(([v,l])=>`<button class="chip" data-rate="${v}" data-rid="${esc(id)}" aria-pressed="${rate[id]===v}">${l}</button>`).join('')}</div>`;
 const hr=new Date().getHours();
 const ans={meal:hr<11?'f':hr<18?'g':'a',time:null,have:[],mood:null};
 let shown=[];
@@ -829,7 +846,7 @@ function pick(){
   if(ans.have.length){const hp=ans.have.filter(t=>PROTS.includes(t)).concat(ans.have.includes('لحمة')?['مفروم']:[]),f=pool.filter(d=>fitsHave(d,ans.have)&&(hp.length?d.tg.some(t=>hp.includes(t)):d.tg.some(t=>ans.have.includes(t))));if(f.length)pool=f}
   if(ans.mood&&ans.mood!=='d'){const f=pool.filter(d=>d.m===ans.mood&&(!ans.meal||(d.ml||'g').includes(ans.meal)));if(f.length)pool=f}
   const fresh=pool.filter(d=>!shown.includes(d.id));if(fresh.length)pool=fresh;else shown=[];
-  const sc=d=>{let s=Math.random()*1.5+(fav.includes(d.id)?2:0);
+  const sc=d=>{let s=Math.random()*1.5+(fav.includes(d.id)?2:0)+rv(d);
     if(ans.meal){s+=(d.ml||'g').includes(ans.meal)?5:-5}
     if(ans.time){s+=d.t<=+ans.time?3:-4}
     if(ans.mood&&ans.mood!=='d'){s+=d.m===ans.mood?3:-3}
@@ -866,7 +883,7 @@ function dishHTML(d,ctx){
   ${d.ing.length&&d.ing[0]?`<h3>هتحتاجي${QTY[d.n]?' لـ'+AD(prefs.ppl)+' أفراد':''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتيه على واتساب.</p><div class="chips ing">${ingOf(d).map((x,i)=>`<button class="chip" data-miss="${i}" aria-pressed="${mis.includes(i)}">${esc(x)}</button>`).join('')}</div>
   ${mis.length?`<a class="wa" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>`:''}`:''}
   ${d.st.length&&d.st[0]?`<h3>الخطوات</h3><ol>${d.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${tipsHTML(d)}
-  <div class="row"><button class="btn" data-cook="${esc(d.id)}">تمام، هنعمل دي</button>${ctx==='ask'?'<button class="btn ghost" id="again">لأ، غيرها</button>':''}</div>
+  <div class="row">${cooking&&cooking.id===d.id?'<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>':`<button class="btn" data-cook="${esc(d.id)}">بطبخها دلوقتي</button>`}${ctx==='ask'?'<button class="btn ghost" id="again">لأ، غيرها</button>':''}</div>
   <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>`;
 }
 $('#go').addEventListener('click',()=>{
@@ -882,11 +899,21 @@ document.addEventListener('click',e=>{
     const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);const d=byId0(id);if(d)box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel');return}
   const fb=e.target.closest('[data-fav]');if(fb){const id=fb.dataset.fav,k=fav.indexOf(id);k<0?fav.push(id):fav.splice(k,1);store('fav',fav);
     const box=fb.closest('.dish');if(box){const d=byId0(id);if(d)box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}renderMine();toast(k<0?'اتضافت للمفضلة':'اتشالت من المفضلة');return}
-  const ck=e.target.closest('[data-cook]');if(ck){bump('ok');
-    const id=ck.dataset.cook,t=today();hist=hist.filter(h=>h.d!==t);hist.push({id,d:t});hist=hist.filter(h=>daysAgo(h.d)<30);store('hist',hist);greet();
-    const dd=byId0(id),lowK=dd?cookPantry(dd):[];
-    ck.closest('.row').insertAdjacentHTML('afterend','<div class="done">بالهنا والشفا. مش هقترحها تاني الأسبوع ده.</div>'+(lowK.length?`<div class="low-ask">${joinAr(lowK.map(k=>STAP.find(t=>t.k===k).lb))} ${lowK.length>1?'قربوا يخلصوا':'قرب يخلص'}. أضيف${lowK.length>1?'هم':'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`:''));ck.disabled=true;
+  const ck=e.target.closest('[data-cook]');if(ck){bump('ok');const id=ck.dataset.cook;
+    cooking={id,ppl:prefs.ppl||4,miss:(missing[id]||[]).slice(),steps:[],at:today()};store('cooking',cooking);renderCook();
+    ['result','wres','wkDish'].forEach(x=>{const b=$('#'+x),d=b&&b.dataset.id&&byId0(b.dataset.id);if(d&&!b.hidden&&b.id!=='wkDish')b.innerHTML=dishHTML(d,x==='result'?'ask':'wheel')});
+    show('ask');toast('يلا بينا، الأكلة متثبتة فوق لحد ما تخلصي');return
   }
+  const cm=e.target.closest('[data-cmiss]');if(cm&&cooking){const i=+cm.dataset.cmiss,k=cooking.miss.indexOf(i);k<0?cooking.miss.push(i):cooking.miss.splice(k,1);store('cooking',cooking);renderCook();return}
+  const cs=e.target.closest('[data-cstep]');if(cs&&cooking){const i=+cs.dataset.cstep,k=cooking.steps.indexOf(i);k<0?cooking.steps.push(i):cooking.steps.splice(k,1);store('cooking',cooking);renderCook();return}
+  const cp=e.target.closest('[data-cppl]');if(cp&&cooking){cooking.ppl=+cp.dataset.cppl;store('cooking',cooking);renderCook();return}
+  if(e.target.id==='cDone'&&cooking){const d=byId0(cooking.id),t=today();
+    hist=hist.filter(h=>h.d!==t);hist.push({id:cooking.id,d:t});hist=hist.filter(h=>daysAgo(h.d)<30);store('hist',hist);greet();
+    const lowK=d?cookPantry(d,cooking.ppl):[];cooking=null;store('cooking',null);
+    $('#cookCard').innerHTML=`<div class="done">بالهنا والشفا، تسلم إيدك. مش هقترحها تاني الأسبوع ده.</div><div class="low-ask rate-ask">عجبتكم؟${rateBtns(d?d.id:'')}</div>`+(lowK.length?`<div class="low-ask">${joinAr(lowK.map(k=>STAP.find(t=>t.k===k).lb))} ${lowK.length>1?'قربوا يخلصوا':'قرب يخلص'}. أضيف${lowK.length>1?'هم':'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`:'')+'<div class="row"><button class="btn ghost" id="cClose">تمام</button></div>';
+    ['result','wres'].forEach(x=>{const b=$('#'+x),dd=b.dataset.id&&byId0(b.dataset.id);if(dd&&!b.hidden)b.innerHTML=dishHTML(dd,x==='result'?'ask':'wheel')});return}
+  if(e.target.id==='cClose'){$('#cookCard').hidden=true;return}
+  if(e.target.id==='cStop'&&cooking){cooking=null;store('cooking',null);renderCook();['result','wres'].forEach(x=>{const b=$('#'+x),dd=b.dataset.id&&byId0(b.dataset.id);if(dd&&!b.hidden)b.innerHTML=dishHTML(dd,x==='result'?'ask':'wheel')});toast('اتلغت، ومخصمتش حاجة');return}
 });
 
 // wheel
@@ -953,7 +980,7 @@ $('#dis').addEventListener('click',e=>{const b=e.target.closest('[data-dis]');if
 function renderStats(){const wk=stats.days.filter(s=>daysAgo(s)<7).length,ar=x=>(x||0).toLocaleString('ar-EG');
   $('#stats').innerHTML=`<li><span class="nm">أيام فتح التطبيق الأسبوع ده</span><b>${ar(wk)}</b></li><li><span class="nm">«تمام، هنعمل دي»</span><b>${ar(stats.ok)}</b></li><li><span class="nm">«لأ، غيرها»</span><b>${ar(stats.chg)}</b></li><li><span class="nm">لفّات العجلة</span><b>${ar(stats.spin)}</b></li><li><span class="nm">منيوهات العزومة</span><b>${ar(stats.feast)}</b></li>`}
 $('#sName').value=prefs.name||'';$('#sRam').value=prefs.ram||'auto';$('#sPpl').value=prefs.ppl;$('#sPhone').value=prefs.phone||'';
-$('#save').addEventListener('click',()=>{prefs={name:$('#sName').value.trim(),phone:$('#sPhone').value.trim(),ppl:+$('#sPpl').value||4,ram:$('#sRam').value};applyRam();store('prefs',prefs);greet();toast('اتحفظ')});
+$('#save').addEventListener('click',()=>{prefs={...prefs,skipName:true,name:$('#sName').value.trim(),phone:$('#sPhone').value.trim(),ppl:+$('#sPpl').value||4,ram:$('#sRam').value};applyRam();store('prefs',prefs);greet();toast('اتحفظ')});
 
 // tabs
 let curTab='ask';
@@ -1062,7 +1089,7 @@ const weekPool=()=>{const base=dishes.filter(d=>(d.ml||'g').includes('g')&&!/س�
 function fitDay(i,days,pool){const used=days.filter(Boolean).map(x=>x.id),cnt={};days.forEach((x,j)=>{if(x&&j!==i){const k=protKey(x);cnt[k]=(cnt[k]||0)+1}});
   const prev=days[i-1],next=days[i+1],rec=recent();
   const ok=pool.filter(d=>!used.includes(d.id)&&!rec.includes(d.id)&&(!prev||protKey(prev)!==protKey(d))&&(!next||protKey(next)!==protKey(d))&&(cnt[protKey(d)]||0)<(wkHave.some(t=>PROTS.includes(t))?3:(protKey(d)==='سمك'?1:2)));
-  const sc=d=>Math.random()*2+(fav.includes(d.id)?2:0)+d.tg.filter(t=>wkHave.includes(t)).length*1.5+(i===6&&d.t>=2?2:0)+((i===2||i===4)&&d.t===1?2:0)-(i===6&&d.t===1?1:0);
+  const sc=d=>Math.random()*2+(fav.includes(d.id)?2:0)+rv(d)+d.tg.filter(t=>wkHave.includes(t)).length*1.5+(i===6&&d.t>=2?2:0)+((i===2||i===4)&&d.t===1?2:0)-(i===6&&d.t===1?1:0);
   const c=(ok.length?ok:pool.filter(d=>!used.includes(d.id)));return c.sort((a,b)=>sc(b)-sc(a))[0]}
 function satOf(dt){const d=new Date(dt);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d}
 const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -1093,7 +1120,7 @@ $('#wk').addEventListener('click',e=>{const re=e.target.closest('[data-wkre]');i
 // cook log
 function ago(s){const n=daysAgo(s);return n===0?'النهاردة':n===1?'امبارح':'من '+n.toLocaleString('ar-EG')+' أيام'}
 function renderLog(){const L=hist.slice().reverse().slice(0,15).map(x=>({x,d:byId0(x.id)})).filter(o=>o.d);
-  $('#log').innerHTML=L.length?L.map(o=>`<li><span class="nm">${esc(o.d.n)}<span class="sm">${ago(o.x.d)}</span></span><button class="btn ghost redo" data-redo="${esc(o.d.id)}">نعيدها</button></li>`).join(''):'<li><span class="nm">لسه مافيش. لما تدوسي «تمام، هنعمل دي» الأكلة هتتسجل هنا.</span></li>'}
+  $('#log').innerHTML=L.length?L.map(o=>`<li><span class="nm">${esc(o.d.n)}<span class="sm">${ago(o.x.d)}</span>${rateBtns(o.d.id,'rate-sm')}</span><button class="btn ghost redo" data-redo="${esc(o.d.id)}">نعيدها</button></li>`).join(''):'<li><span class="nm">لسه مافيش. لما تدوسي «بطبخها دلوقتي» وبعدين «خلصت»، الأكلة هتتسجل هنا.</span></li>'}
 $('#log').addEventListener('click',e=>{const b=e.target.closest('[data-redo]');if(!b)return;const d=byId0(b.dataset.redo);if(!d)return;show('ask');const r=$('#result');r.hidden=false;r.dataset.id=d.id;r.innerHTML=dishHTML(d,'ask');r.scrollIntoView({behavior:'smooth',block:'start'})});
 
 // search by name
@@ -1140,7 +1167,7 @@ const savePantry=()=>store('pantry',pantry);
 function useOf(d,n){const Q=QTY[d.n];if(!Q)return{};const out={};Q.forEach(x=>{if(x.q==null)return;let r=x.r,unit='';
   for(const u of ['معلقة كبيرة','معلقة صغيرة','كوباية','كيلو','جم','حبة','فص','علبة','لتر','راس','رأس'])if(r.startsWith(u+' ')){unit=u;r=r.slice(u.length+1);break}
   const st=STAP.find(t=>t.re.test(r));if(!st)return;const f=st.u[unit];if(f==null)return;out[st.k]=(out[st.k]||0)+x.q*n/4*f});return out}
-function cookPantry(d){const used=useOf(d,prefs.ppl||4),low=[];Object.keys(used).forEach(k=>{if(pantry.lv[k]==null)return;const st=STAP.find(t=>t.k===k);
+function cookPantry(d,n){const used=useOf(d,n||prefs.ppl||4),low=[];Object.keys(used).forEach(k=>{if(pantry.lv[k]==null)return;const st=STAP.find(t=>t.k===k);
   const was=pantry.lv[k];pantry.lv[k]=Math.max(0,was-used[k]);if(pantry.lv[k]<st.low&&!pantry.shop.includes(k)&&!pantry.asked.includes(k)){low.push(k);pantry.asked.push(k)}});savePantry();renderPantry();return low}
 const joinAr=a=>a.length<2?a.join(''):a.slice(0,-1).join('، ')+' و'+a[a.length-1];
 function renderPantry(){const tr=STAP.filter(t=>pantry.lv[t.k]!=null);
@@ -1163,6 +1190,16 @@ $('#bkFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)retur
   Object.keys(j.data).forEach(k=>{if(k.startsWith('hnakl.'))localStorage.setItem(k,j.data[k])});toast('رجعت كل حاجة');setTimeout(()=>location.reload(),800)}catch(x){toast('الملف ده مش نسخة من التطبيق')}};r.readAsText(f);e.target.value=''});
 
 renderPantry();
+function renderCook(){const c=$('#cookCard'),d=cooking&&byId0(cooking.id);if(!d){c.hidden=true;return}c.hidden=false;c.dataset.id='';
+  const L=ingOf(d,cooking.ppl),st=(d.st||[]).filter(Boolean),dn=cooking.steps.filter(i=>i<st.length).length,ms=cooking.miss.filter(i=>i<L.length);
+  c.innerHTML=`<p class="why">بتطبخي دلوقتي</p><div class="ttl"><h2>${esc(d.n)}</h2></div>
+  <div class="chips ppl">${[2,3,4,5,6,8].map(n=>`<button class="chip" data-cppl="${n}" aria-pressed="${n===cooking.ppl}">${n.toLocaleString('ar-EG')} أفراد</button>`).join('')}</div>
+  ${L.length&&L[0]?`<h3>المكونات</h3><p class="hint">علّمي على اللي ناقص.</p><div class="chips ing">${L.map((x,i)=>`<button class="chip" data-cmiss="${i}" aria-pressed="${ms.includes(i)}">${esc(x)}</button>`).join('')}</div>
+  ${ms.length?`<a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('ناقصني عشان '+d.n+':\n'+ms.map(i=>'- '+L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${ms.length.toLocaleString('ar-EG')})</a>`:''}`:''}
+  ${st.length?`<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}</small></h3>${st.map((x,i)=>`<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i)?'✓':''}</span><span>${esc(x)}</span></button>`).join('')}`:''}
+  ${tipsHTML(d)}
+  <div class="row"><button class="btn sage" id="cDone">خلصت</button><button class="btn ghost" id="cStop">لغيت</button></div>`}
+renderCook();
 function restore(){
   const S=load('state',null);if(!S)return;
   if(S.day===today()){
@@ -1176,10 +1213,19 @@ function restore(){
   }
   if(S.tab&&document.getElementById('v-'+S.tab))show(S.tab);
 }
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rate]');if(!r||!r.dataset.rid)return;const id=r.dataset.rid,v=+r.dataset.rate;
+  if(rate[id]===v)delete rate[id];else rate[id]=v;store('rate',rate);renderLog();
+  const ra=r.closest('.rate-ask');if(ra)ra.innerHTML=rate[id]===1?'هتطلعلك أكتر بعد كده 😋':rate[id]===-1?'تمام، مش هقترحها كتير بعد كده.':'اتسجل، شكرًا.';
+  else toast('اتسجل')});
 document.addEventListener('click',()=>setTimeout(save,0));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
-applyRam();greet();renderMine();drawWheel();restore();
+applyRam();greet();renderMine();drawWheel();restore();if(cooking)show('ask');
+if(!prefs.name&&!prefs.skipName){$('#nameAsk').hidden=false;setTimeout(()=>$('#naIn').focus(),300)}
+const naDone=n=>{if(n){prefs.name=n;$('#sName').value=n}else prefs.skipName=true;store('prefs',prefs);greet();$('#nameAsk').hidden=true;if(n)toast('أهلًا يا '+n)};
+$('#naOk').addEventListener('click',()=>{const n=$('#naIn').value.trim();if(!n){$('#naIn').focus();return}naDone(n)});
+$('#naIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#naOk').click()});
+$('#naSkip').addEventListener('click',()=>naDone(''));
 }
 </script>
 </body>
