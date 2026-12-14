@@ -63,6 +63,9 @@ svg.pot{width:min(260px,70vw);display:block;margin:6px auto -6px}
 .wk li.tdy .dn{color:var(--acc);font-weight:700}
 .lnk{font:inherit;background:none;border:0;color:var(--ink);text-align:start;padding:6px 0;cursor:pointer;min-height:44px;font-weight:500}
 .btn.redo{width:auto;min-height:44px;padding:8px 14px;font-size:15px}
+.lnk .sm{display:block;font-size:14px;color:var(--soft);font-weight:400}
+.sug:empty{display:none}.sug{margin-top:6px}
+label.q{display:block}
 .why{color:var(--soft);font-size:15px;margin:0}
 .wa{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#25d366;color:#0d2b17;border-radius:18px;min-height:52px;font-weight:700;margin-top:10px}
 .done{background:var(--rose);border-radius:18px;padding:14px;text-align:center;margin-top:12px;font-weight:500}
@@ -115,6 +118,11 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </header>
 
 <section id="v-ask">
+  <div class="card">
+    <label class="q" for="q">في دماغك أكلة معينة؟<small>اكتبي اسمها، وهتطلعلك بمكوناتها وطريقتها</small></label>
+    <input type="search" id="q" placeholder="مثلًا: ملوخية، بسبوسة، كفتة…" autocomplete="off">
+    <ul class="list sug" id="sug"></ul>
+  </div>
   <div class="card" id="askCard">
     <div class="step">
       <p class="q">الأكلة دي لـ</p>
@@ -587,7 +595,7 @@ function renderMine(){
   if(onlyFav)list=list.filter(d=>fav.includes(d.id));
   $('#cnt').textContent=dishes.length+' أكلة'+(hidden.length?(' ('+hidden.length+' متشالة)'):'');
   const lim=q?list.length:40;
-  $('#mine').innerHTML=list.slice(0,lim).map(d=>`<li><span class="nm">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0]==='u'?' · من إيدك':''}</span></span><button class="x heart sm3" data-fav="${esc(d.id)}" aria-pressed="${fav.includes(d.id)}" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`).join('');
+  $('#mine').innerHTML=list.slice(0,lim).map(d=>`<li><button class="nm lnk" data-open="${esc(d.id)}">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0]==='u'?' · من إيدك':''}</span></button><button class="x heart sm3" data-fav="${esc(d.id)}" aria-pressed="${fav.includes(d.id)}" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`).join('');
   $('#more').textContent=list.length>lim?('وكمان '+(list.length-lim)+' أكلة، دوري بالاسم أو بمكون زي «فراخ».'):'';
 }
 $('#find').addEventListener('input',renderMine);
@@ -712,7 +720,7 @@ function pair(d){const t=d.tg,n=d.n;
   if(t.includes('بقول'))return 'عيش بلدي، وسلطة خضرا، وبصل أخضر';
   return 'سلطة خضرا بلدي'}
 let lastSw=null;
-function showSweet(r){const p=SW.filter(s=>s.n!==lastSw&&(!ans.time||s.t<=+ans.time));const s=rnd(p.length?p:SW);lastSw=s.n;r.dataset.id='';
+function showSweet(r,s0){const p=SW.filter(s=>s.n!==lastSw&&(!ans.time||s.t<=+ans.time));const s=s0||rnd(p.length?p:SW);r.hidden=false;lastSw=s.n;r.dataset.id='';
   r.innerHTML=`<p class="why">حاجة حلوة تفرّح</p><h2>${esc(s.n)}</h2><div class="meta"><span class="tag">${TIME[s.t]}</span><span class="tag">حلو</span></div>
   <h3>هتحتاجي</h3><ul>${s.ing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>الخطوات</h3><ol>${s.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   <div class="row"><button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button></div>
@@ -759,6 +767,23 @@ function ago(s){const n=daysAgo(s);return n===0?'النهاردة':n===1?'امب
 function renderLog(){const L=hist.slice().reverse().slice(0,15).map(x=>({x,d:byId0(x.id)})).filter(o=>o.d);
   $('#log').innerHTML=L.length?L.map(o=>`<li><span class="nm">${esc(o.d.n)}<span class="sm">${ago(o.x.d)}</span></span><button class="btn ghost redo" data-redo="${esc(o.d.id)}">نعيدها</button></li>`).join(''):'<li><span class="nm">لسه مافيش. لما تدوسي «تمام، هنعمل دي» الأكلة هتتسجل هنا.</span></li>'}
 $('#log').addEventListener('click',e=>{const b=e.target.closest('[data-redo]');if(!b)return;const d=byId0(b.dataset.redo);if(!d)return;show('ask');const r=$('#result');r.hidden=false;r.dataset.id=d.id;r.innerHTML=dishHTML(d,'ask');r.scrollIntoView({behavior:'smooth',block:'start'})});
+
+// search by name
+const norm=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/^ال| ال/g,' ').replace(/\s+/g,' ').trim();
+function openDish(d){show('ask');const r=$('#result');r.hidden=false;r.dataset.id=d.id;r.innerHTML=dishHTML(d,'wheel').replace('العجلة اختارت','زي ما طلبتي');r.scrollIntoView({behavior:'smooth',block:'start'})}
+function suggest(){const q=norm($('#q').value||'');if(!q){$('#sug').innerHTML='';return}
+  const words=q.split(' ').filter(Boolean),hit=s=>{const n=norm(s);return words.every(w=>n.includes(w))};
+  const all=BASE.concat(custom);
+  const ds=all.filter(d=>hit(d.n)).slice(0,6),ss=SW.filter(s=>hit(s.n)).slice(0,3);
+  const by=ds.length+ss.length?[]:all.filter(d=>words.every(w=>norm(d.ing.join(' ')).includes(w))).slice(0,5);
+  const li=(k,v,n,sm)=>`<li><button class="nm lnk" data-${k}="${esc(v)}">${esc(n)}<span class="sm">${sm}</span></button></li>`;
+  let html=ds.map(d=>li('open',d.id,d.n,TIME[d.t]+(banned(d)?' · من الحاجات اللي مش بتحبوها':''))).join('')+ss.map(s=>li('opensw',s.n,s.n,'حلو · '+TIME[s.t])).join('');
+  if(by.length)html='<li><span class="nm sm">مالقيتش أكلة بالاسم ده، بس دي أكلات فيها «'+esc($('#q').value.trim())+'»:</span></li>'+by.map(d=>li('open',d.id,d.n,TIME[d.t])).join('');
+  if(!html)html='<li><span class="nm">الأكلة دي مش في القاموس لسه. تقدري تضيفيها من تاب القاموس ← «ضيفي أكلة مش موجودة».</span></li>';
+  $('#sug').innerHTML=html}
+$('#q').addEventListener('input',suggest);
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const d=BASE.concat(custom).find(x=>x.id===o.dataset.open);if(d){openDish(d);$('#sug').innerHTML='';$('#q').value=''}return}
+  const s=e.target.closest('[data-opensw]');if(s){const x=SW.find(y=>y.n===s.dataset.opensw);if(x){show('ask');showSweet($('#result'),x);$('#sug').innerHTML='';$('#q').value=''}}});
 
 // keep progress
 const byId=id=>dishes.find(d=>d.id===id);
