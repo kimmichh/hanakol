@@ -93,7 +93,7 @@ textarea{min-height:80px;resize:vertical}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;white-space:nowrap}
 .toast.show{opacity:1}
-.tips{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}.tips dt{font-weight:700;margin-top:10px}.tips dd{margin:4px 0 0;line-height:1.7}
+.tips{margin-top:16px;background:var(--soft);border-radius:16px;padding:12px 14px}.tips-h{font-weight:700;margin:0}.tips dl{margin:0}.tips .tbtn{margin-top:10px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);display:inline-flex;gap:6px;font-size:15px;list-style:none}.tips .tbtn::-webkit-details-marker{display:none}.tips .tbtn::after{content:'▾'}.tips details[open] .tbtn::after{content:'▴'}.tips dt{font-weight:700;margin-top:10px}.tips dd{margin:4px 0 0;line-height:1.7}
 .chip .lv{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}.chip .lv i{display:block;height:100%;background:var(--sage)}.chip.low .lv i{background:var(--rose)}
 .low-ask{margin-top:10px;padding:12px;border-radius:14px;background:var(--soft);line-height:1.7}.low-ask .btn{margin-top:8px}
 .cstep{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;font:inherit;color:inherit;cursor:pointer;line-height:1.7}
@@ -105,6 +105,7 @@ textarea{min-height:80px;resize:vertical}
 .rate-sm{margin-top:6px;gap:6px}.rate-sm .chip{min-height:32px;padding:4px 10px;font-size:13px}
 #waRev .popbox{max-height:88vh;overflow:auto}.wr{display:flex;gap:8px;align-items:center;margin-top:8px}.wr input{flex:1;margin:0}.wr .x{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font-size:18px;cursor:pointer}
 #wrSend{text-align:center;text-decoration:none}
+#mealChips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#mealChips .chip{padding-inline:2px;justify-content:center;text-align:center;font-size:14px;min-width:0}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
@@ -138,12 +139,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   </div>
   <div class="card" id="askCard">
     <div class="step">
-      <p class="q">الأكلة دي لـ</p>
+      <p class="q">عايزة ايه؟</p>
       <div class="chips" data-g="meal" id="mealChips">
         <button class="chip" data-v="f" aria-pressed="false">فطار</button>
         <button class="chip" data-v="g" aria-pressed="false">غدا</button>
         <button class="chip" data-v="a" aria-pressed="false">عشا</button>
         <button class="chip" data-v="sw" aria-pressed="false">حلو</button>
+        <button class="chip" data-v="dr" aria-pressed="false">مشاريب</button>
       </div>
     </div>
     <div class="step">
@@ -407,6 +409,39 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 =بودنج شوكولاتة|البودنج بيكتل؟|دوبي النشا والكاكاو في اللبن الساقع الأول، وقلبي على النار على طول لحد ما يتقل.
 =فطير بالسكر|الفطير بيطلع ناشف؟|ماتطوليهوش في الفرن، وادهنيه سمنة أو زبدة أول ما يطلع على طول.
 =تورتة البسكويت|التورتة بتفرط وهي بتتقطع؟|غطسي البسكويت ثانية واحدة في اللبن بس، وسيبيها في التلاجة ٤ ساعات على الأقل قبل التقطيع.
+=سحلب|السحلب بيكتل؟|دوبي البودرة في لبن ساقع الأول، وصبيها على اللبن السخن وانتي بتقلبي على طول بالمضرب.
+=كركديه|الكركديه طعمه مر؟|ماتغليهوش على النار. النقع في مية ساقعة أو مية مغلية من بعيد بيطلّع لون حلو من غير مرارة.
+=تمر هندي|أقدر أعمله بسرعة؟|انقعيه في مية سخنة ساعة بدل الليل كله، وافركيه كويس وبعدين سقعيه.
+=قهوة تركي|الوش بيروح من القهوة؟|النار هادية جدًا، وشيليها أول ما الوش يعلى قبل ما تفور، وصبي الوش في الفناجين الأول.
+=عرقسوس|العرقسوس مش بيرغي؟|رشة البيكربونات والتصفية في قماشة مع العصر الجامد هي اللي بتطلع الرغوة. ويتقدم ساقع جدًا.
+=ليمون بالنعناع|الليمون طلع مر؟|الخلاط اشتغل كتير على القشر. ١٠ ثواني بس، أو قشري نص الليمون قبل الضرب.
+</script>
+<script type="text/plain" id="drinks">
+ليمون بالنعناع|1|cns|ليمون بلدي، نعناع فريش، سكر أبيض، مية ساقعة، تلج|اغسلي الليمون وقطعيه أرباع بقشره؛ حطيه في الخلاط مع ورق النعناع والسكر والمية الساقعة؛ اضربيه ١٠ ثواني بس (لو زاد هيمرر من القشر)؛ صفيه في مصفاة ضيقة، وصبيه على التلج
+عصير مانجا|1|cn|مانجا عويس أو زبدية ناضجة، سكر أبيض، مية ساقعة، تلج|قشري المانجا، وقطعي اللب وشيلي البذرة؛ حطيها في الخلاط مع السكر والمية الساقعة؛ اضربيها دقيقة لحد ما تنعم خالص؛ لو تقيل زودي مية، وصبيه على التلج
+عصير فراولة باللبن|1|c|فراولة طازة، لبن كامل الدسم ساقع، سكر أبيض، تلج|اغسلي الفراولة وشيلي الورق الأخضر؛ اضربيها في الخلاط مع اللبن الساقع والسكر دقيقة؛ صبيه على التلج وقدميه على طول
+عصير برتقال فريش|1|cns|برتقال بلدي أو أبو سرة، سكر أبيض اختياري، تلج|اغسلي البرتقال، وقطعيه نصين بالعرض؛ اعصريه في العصارة اليدوي أو الكهربا؛ صفيه من البذر لو حابة، ودوقيه قبل ما تضيفي سكر؛ قدميه على طول عشان فيتامين سي بيقل بالوقت
+عصير جوافة|1|cn|جوافة بلدي ناضجة، سكر أبيض، لبن كامل الدسم أو مية ساقعة، تلج|اغسلي الجوافة، وقطعيها أرباع؛ اضربيها في الخلاط مع السكر واللبن أو المية دقيقة؛ صفيها في مصفاة عشان البذر، واضغطي بالمعلقة؛ قدميها على التلج
+كوكتيل فواكه|1|c|مانجا ناضجة، فراولة طازة، موز، لبن كامل الدسم ساقع، سكر أبيض، تلج|اضربي المانجا بنص اللبن والسكر لوحدها، وصبيها في قعر الكوبايات؛ اضربي الفراولة بربع اللبن، وصبيها فوقها بالراحة على ضهر معلقة؛ اضربي الموز بباقي اللبن، وصبيه على الوش؛ قدميه ساقع
+سموذي موز وتمر|1|cs|موز ناضج، تمر منزوع النوى، لبن كامل الدسم ساقع، زبادي سادة، قرفة مطحونة، تلج|لو التمر ناشف انقعيه في شوية لبن سخن ١٠ دقايق؛ حطي الموز والتمر واللبن والزبادي والقرفة والتلج في الخلاط؛ اضربيهم دقيقة لحد ما ينعم ويتقل؛ قدميه على طول
+سموذي فراولة وزبادي|1|cs|فراولة طازة أو مجمدة، زبادي سادة، موز ناضج، عسل نحل، لبن كامل الدسم ساقع|حطي الفراولة والموز والزبادي والعسل واللبن في الخلاط؛ اضربيهم دقيقة لحد ما ينعم؛ لو الفراولة طازة ضيفي ٤ مكعبات تلج؛ قدميه على طول
+كركديه|2|chs|كركديه ناشف (زهر)، سكر أبيض، مية|اغسلي الكركديه بسرعة في مصفاة؛ للساقع: انقعيه في مية ساقعة ٤ ساعات أو ليلة في التلاجة، وصفيه وحلّيه بالسكر؛ للسخن: صبي عليه مية مغلية وسيبيه ٧ دقايق مغطى، وصفيه وحلّيه؛ ماتغليهوش على النار عشان مايمررش
+تمر هندي|2|c|تمر هندي (عجينة أو بلح)، سكر أبيض، مية، ماء ورد|انقعي التمر الهندي في ٤ كوبايات مية ساقعة ٦ ساعات أو ليلة؛ افركيه بإيدك كويس في المية، وصفيه في مصفاة ضيقة؛ ضيفي السكر ونقطة ماء ورد، وقلبي لحد ما يدوب؛ قدميه ساقع جدًا
+سوبيا|2|c|رز مصري، جوز هند مبشور، لبن كامل الدسم، سكر أبيض، فانيليا بودرة، مية، تلج|اغسلي الرز وانقعيه في كوباية مية ٤ ساعات؛ اضربي الرز بميته وجوز الهند في الخلاط ٣ دقايق لحد ما ينعم؛ صفيه في قماشة أو مصفاة ضيقة جدًا، واعصريه كويس؛ ضيفي اللبن والسكر والفانيليا ومية ساقعة، وقلبي لحد ما السكر يدوب؛ التلاجة ساعتين، وقدميها على التلج
+قمر الدين|1|c|قمر الدين (لفة)، سكر أبيض، مية دافية، مية ساقعة|قطعي قمر الدين قطع صغيرة، وانقعيه في كوبايتين مية دافية ساعتين لحد ما يطرى؛ اضربيه في الخلاط مع المية بتاعته والسكر؛ ضيفي المية الساقعة وقلبي؛ قدميه ساقع
+عرقسوس|2|c|عرقسوس مطحون، بيكربونات صوديوم، مية ساقعة|بلّي العرقسوس بنص كوباية مية مع رشة بيكربونات، واعجنيه بإيدك وسيبيه ساعة؛ حطيه في قماشة أو كيس شاش، واربطيه؛ صبي عليه المية الساقعة شوية شوية وانتي بتعصري، وكرري لحد ما اللون يبقى غامق وتطلع رغوة؛ قدميه ساقع جدًا من غير سكر (طعمه حلو لوحده)
+خروب|2|c|خروب مكسر، سكر أبيض، مية|اغسلي الخروب كويس، وانقعيه في ٤ كوبايات مية ليلة كاملة؛ اغليه في نفس المية ١٠ دقايق وسيبيه يبرد؛ صفيه، وضيفي السكر وقلبي؛ التلاجة لحد ما يسقع
+سحلب|1|h|بودرة سحلب أو نشا ذرة، لبن كامل الدسم، سكر أبيض، ماء ورد، قرفة مطحونة، جوز هند مبشور، مكسرات مجروشة|دوبي بودرة السحلب (أو النشا) والسكر في كوباية لبن ساقع لحد ما ميبقاش فيه كتل؛ سخني باقي اللبن على نار متوسطة؛ ضيفي الخليط وانتي بتقلبي على طول بالمضرب ٥ دقايق لحد ما يتقل؛ ضيفي نقطة ماء ورد؛ صبيه في المجات، ورشي القرفة وجوز الهند والمكسرات
+قرفة بالجنزبيل|1|hs|قرفة عود، جنزبيل طازة شرايح أو مطحون، عسل نحل أو سكر، مية، ليمون بلدي|اغلي المية مع أعواد القرفة وشرايح الجنزبيل ١٠ دقايق على نار هادية لحد ما اللون يغمق؛ صفيها في المجات؛ حلّيها بالعسل، ونقطة ليمون لو حابة
+شاي بلبن|1|h|شاي أسود ناعم (فتلة أو كشري)، لبن كامل الدسم، سكر أبيض، مية|اغلي المية واللبن مع بعض (نص ونص) على نار متوسطة؛ أول ما يغلوا ضيفي الشاي، ووطّي النار دقيقتين؛ صفيه في الكوبايات، وحلّيه بالسكر
+شاي بالنعناع|1|h|شاي أسود ناعم، نعناع فريش، سكر أبيض، مية|اغلي المية؛ حطي الشاي في البراد وصبي عليه المية المغلية، وغطيه ٣ دقايق؛ حطي عود نعناع مغسول في كل كوباية؛ صبي الشاي عليه، وحلّيه بالسكر
+ينسون|1|hs|ينسون حب، عسل نحل أو سكر، مية|اغلي المية؛ ضيفي الينسون، وسيبيه يغلي دقيقتين على نار هادية؛ غطيه وسيبيه ٥ دقايق؛ صفيه، وحلّيه بالعسل
+كابتشينو بيتي|1|h|نسكافيه (قهوة سريعة الذوبان)، سكر أبيض، مية سخنة، لبن كامل الدسم، كاكاو بودرة للتزيين|في كوباية اخلطي معلقة نسكافيه ومعلقة سكر ومعلقة مية سخنة لكل فرد؛ اخفقيهم بالمعلقة بسرعة ٣ دقايق (أو بالمضرب الكهربا دقيقة) لحد ما يبقى كريمة فاتحة؛ سخني اللبن لحد ما يقرب يغلي، واخفقيه لحد ما يرغي؛ صبي اللبن على الكريمة، ورشة كاكاو على الوش
+قهوة تركي|1|h|بن تركي محوج ناعم، سكر أبيض اختياري، مية|حطي في الكنكة مية بقدر الفناجين، ومعلقة بن صغيرة لكل فنجان، والسكر حسب الطلب؛ قلبي وهي ساقعة، وحطيها على نار هادية جدًا؛ أول ما الوش يبتدي يعلى شيليها قبل ما تفور؛ صبي الوش في الفناجين الأول، وبعدين الباقي
+هوت شوكليت|1|h|لبن كامل الدسم، كاكاو بودرة خام، سكر أبيض، شوكولاتة لبن أو دارك، فانيليا بودرة|دوبي الكاكاو والسكر في نص كوباية لبن ساقع؛ سخني باقي اللبن على نار متوسطة، وضيفي الخليط وقلبي؛ ضيفي الشوكولاتة مقطعة، وقلبي لحد ما تسيح ويسخن من غير ما يغلي؛ ضيفي الفانيليا، وقدميه سخن
+آيس كوفي|1|c|نسكافيه (قهوة سريعة الذوبان)، سكر أبيض، مية سخنة، لبن كامل الدسم ساقع، تلج، صوص شوكولاتة اختياري|دوبي النسكافيه والسكر في ربع كوباية مية سخنة؛ املي الكوبايات تلج؛ صبي القهوة، وبعدين اللبن الساقع؛ لو حابة اعصري صوص الشوكولاتة على جوانب الكوباية الأول
+لبن بالتمر|1|cs|تمر منزوع النوى، لبن كامل الدسم ساقع، قرفة مطحونة، تلج|لو التمر ناشف انقعيه في شوية لبن سخن ١٠ دقايق؛ اضربي التمر واللبن الساقع والقرفة والتلج في الخلاط دقيقة لحد ما ينعم؛ قدميه على طول
+ميلك شيك شوكولاتة|1|c|آيس كريم شوكولاتة أو فانيليا، لبن كامل الدسم ساقع، كاكاو بودرة خام، سكر أبيض، صوص شوكولاتة|حطي الآيس كريم واللبن الساقع والكاكاو والسكر في الخلاط؛ اضربيهم ٣٠ ثانية بس عشان يفضل تقيل؛ اعصري صوص الشوكولاتة جوه الكوبايات، وصبي الميلك شيك
 </script>
 <script type="text/plain" id="sweets">
 أم علي|2|رقاق أو عجينة كرواسون، لبن، سكر، قشطة، مكسرات، زبيب، جوز هند|سخني الفرن على ٢٠٠؛ لو رقاق ني، حمصيه في الفرن ١٠ دقايق لحد ما ينشف؛ كسريه قطع في صينية، ووزعي المكسرات والزبيب وجوز الهند بين القطع؛ غلي اللبن بالسكر، وصبيه سخن على الرقاق لحد ما يغطيه؛ وزعي القشطة على الوش؛ الفرن ٢٠ دقيقة لحد ما الوش يحمر، وبعدين الشواية دقيقتين
@@ -618,6 +653,31 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 بقلاوة|500 جم عجينة جلاش؛ 1 كوباية سمنة سايحة؛ 2 كوباية عين جمل مجروش؛ 4 معلقة كبيرة سكر أبيض؛ 1 معلقة صغيرة قرفة مطحونة؛ 2 كوباية شربات (سكر ومية وليمون، معمول وساقع)
 مولتن كيك شوكولاتة|100 جم شوكولاتة دارك للطبخ؛ 100 جم زبدة؛ 2 حبة بيض؛ 2 حبة صفار بيض؛ 0.5 كوباية سكر بودرة؛ 3 معلقة كبيرة دقيق أبيض؛ 1 معلقة كبيرة كاكاو بودرة
 بسبوسة بالقشطة|2 كوباية سميد خشن؛ 1 كوباية سكر أبيض؛ 1 كوباية زبادي كامل الدسم؛ 0.5 كوباية زبدة سايحة؛ 1 معلقة صغيرة بيكنج باودر؛ 0.5 كوباية جوز هند مبشور؛ 250 جم قشطة بلدي؛ 2 كوباية شربات (سكر ومية وليمون، معمول وساقع)
+ليمون بالنعناع|4 حبة ليمون بلدي؛ 0.5 حزمة نعناع فريش؛ 0.5 كوباية سكر أبيض؛ 4 كوباية مية ساقعة؛ 1 كوباية تلج
+عصير مانجا|2 حبة مانجا عويس أو زبدية ناضجة؛ 4 معلقة كبيرة سكر أبيض؛ 2 كوباية مية ساقعة؛ 1 كوباية تلج
+عصير فراولة باللبن|500 جم فراولة طازة؛ 3 كوباية لبن كامل الدسم ساقع؛ 4 معلقة كبيرة سكر أبيض؛ 1 كوباية تلج
+عصير برتقال فريش|2 كيلو برتقال بلدي أو أبو سرة؛ - سكر أبيض اختياري؛ 1 كوباية تلج
+عصير جوافة|500 جم جوافة بلدي ناضجة؛ 4 معلقة كبيرة سكر أبيض؛ 3 كوباية لبن كامل الدسم أو مية ساقعة؛ 1 كوباية تلج
+كوكتيل فواكه|1 حبة مانجا ناضجة؛ 250 جم فراولة طازة؛ 2 حبة موز؛ 3 كوباية لبن كامل الدسم ساقع؛ 5 معلقة كبيرة سكر أبيض؛ 1 كوباية تلج
+سموذي موز وتمر|3 حبة موز ناضج؛ 8 حبة تمر منزوع النوى؛ 2 كوباية لبن كامل الدسم ساقع؛ 1 كوباية زبادي سادة؛ 0.5 معلقة صغيرة قرفة مطحونة؛ 1 كوباية تلج
+سموذي فراولة وزبادي|300 جم فراولة طازة أو مجمدة؛ 2 كوباية زبادي سادة؛ 1 حبة موز ناضج؛ 3 معلقة كبيرة عسل نحل؛ 1 كوباية لبن كامل الدسم ساقع
+كركديه|0.5 كوباية كركديه ناشف؛ 6 معلقة كبيرة سكر أبيض؛ 5 كوباية مية
+تمر هندي|200 جم تمر هندي؛ 0.5 كوباية سكر أبيض؛ 4 كوباية مية؛ 1 معلقة صغيرة ماء ورد
+سوبيا|0.5 كوباية رز مصري؛ 0.5 كوباية جوز هند مبشور؛ 2 كوباية لبن كامل الدسم؛ 0.5 كوباية سكر أبيض؛ 1 معلقة صغيرة فانيليا بودرة؛ 2 كوباية مية؛ 1 كوباية تلج
+قمر الدين|200 جم قمر الدين؛ 4 معلقة كبيرة سكر أبيض؛ 2 كوباية مية دافية؛ 2 كوباية مية ساقعة
+عرقسوس|4 معلقة كبيرة عرقسوس مطحون؛ 0.25 معلقة صغيرة بيكربونات صوديوم؛ 5 كوباية مية ساقعة
+خروب|250 جم خروب مكسر؛ 0.5 كوباية سكر أبيض؛ 4 كوباية مية
+سحلب|3 معلقة كبيرة بودرة سحلب أو نشا ذرة؛ 4 كوباية لبن كامل الدسم؛ 4 معلقة كبيرة سكر أبيض؛ 0.5 معلقة صغيرة ماء ورد؛ 0.5 معلقة صغيرة قرفة مطحونة؛ 2 معلقة كبيرة جوز هند مبشور؛ 2 معلقة كبيرة مكسرات مجروشة
+قرفة بالجنزبيل|3 عود قرفة عود؛ 1 معلقة كبيرة جنزبيل طازة شرايح؛ 3 معلقة كبيرة عسل نحل أو سكر؛ 5 كوباية مية؛ 0.5 حبة ليمون بلدي
+شاي بلبن|4 معلقة صغيرة شاي أسود ناعم؛ 2 كوباية لبن كامل الدسم؛ - سكر أبيض؛ 2.5 كوباية مية
+شاي بالنعناع|4 معلقة صغيرة شاي أسود ناعم؛ 4 عود نعناع فريش؛ - سكر أبيض؛ 4.5 كوباية مية
+ينسون|2 معلقة كبيرة ينسون حب؛ 3 معلقة كبيرة عسل نحل أو سكر؛ 4.5 كوباية مية
+كابتشينو بيتي|4 معلقة صغيرة نسكافيه؛ 4 معلقة صغيرة سكر أبيض؛ 4 معلقة صغيرة مية سخنة؛ 3 كوباية لبن كامل الدسم؛ - كاكاو بودرة للتزيين
+قهوة تركي|4 معلقة صغيرة بن تركي محوج ناعم؛ - سكر أبيض اختياري؛ 4 فنجان مية
+هوت شوكليت|4 كوباية لبن كامل الدسم؛ 2 معلقة كبيرة كاكاو بودرة خام؛ 3 معلقة كبيرة سكر أبيض؛ 100 جم شوكولاتة لبن أو دارك؛ 0.5 معلقة صغيرة فانيليا بودرة
+آيس كوفي|4 معلقة صغيرة نسكافيه؛ 4 معلقة كبيرة سكر أبيض؛ 1 كوباية مية سخنة؛ 3 كوباية لبن كامل الدسم ساقع؛ 2 كوباية تلج؛ - صوص شوكولاتة اختياري
+لبن بالتمر|10 حبة تمر منزوع النوى؛ 4 كوباية لبن كامل الدسم ساقع؛ 0.5 معلقة صغيرة قرفة مطحونة؛ 1 كوباية تلج
+ميلك شيك شوكولاتة|4 كوباية آيس كريم شوكولاتة أو فانيليا؛ 2 كوباية لبن كامل الدسم ساقع؛ 1 معلقة كبيرة كاكاو بودرة خام؛ 2 معلقة كبيرة سكر أبيض؛ 4 معلقة كبيرة صوص شوكولاتة
 </script>
 <script type="text/plain" id="data">
 فول بالزيت والليمون|بقول|1|l|fa|فول مدمس، زيت، ليمون، كمون، طماطم، عيش|صبي الفول بميته في حلة صغيرة على نار متوسطة ٥ دقايق لحد ما يسخن ويبقبق؛ اهرسيه بالشوكة أو المهراس نص هرس؛ ضيفي الزيت وعصير الليمون والكمون والملح وقلبي؛ قطعي الطماطم مكعبات صغيرة على الوش، وقدميه سخن مع العيش
@@ -787,7 +847,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 const TAGS=[['فراخ','فراخ'],['لحمة','لحمة'],['مفروم','لحمة مفرومة'],['سمك','سمك / جمبري / تونة'],['طيور','بط / حمام / أرانب'],['بيض','بيض'],['رز','رز'],['مكرونة','مكرونة'],['خضار','خضار'],['بقول','فول / عدس'],['جبن','جبن / لبن']];
 const TIME={1:'سريعة',2:'حوالي ساعة',3:'يوم مزاج'},MOOD={l:'خفيفة',h:'دسمة',s:'صحي'};
 const RAW=document.getElementById('data').textContent.trim().split('\n');
-const MEAL={f:'فطار',g:'غدا',a:'عشا',sw:'حلو'};
+const MEAL={f:'فطار',g:'غدا',a:'عشا',sw:'حلو',dr:'مشاريب'};
 const QTY={};document.getElementById('qty').textContent.trim().split('\n').forEach(l=>{const[n,r]=l.split('|');QTY[n]=r.split('؛ ').map(x=>{const m=x.match(/^(\d+(?:\.\d+)?) (.*)$/);return m?{q:+m[1],r:m[2]}:{q:null,r:x.replace(/^- /,'')}})});
 const AD=x=>x.toLocaleString('ar-EG');
 function fq(v,r){let u=r.split(' ')[0];
@@ -798,7 +858,9 @@ function fq(v,r){let u=r.split(' ')[0];
 function fw(n){const w=Math.floor(n),f=+(n-w).toFixed(2),fr={0.25:'ربع',0.5:'نص',0.75:'تلت ارباع'}[f]||'';
   if(!w)return fr;return AD(w)+(fr?' و'+fr:'')}
 function ingOf(d,n){const Q=QTY[d.n];if(!Q)return d.ing;n=n||prefs.ppl||4;return Q.map(x=>x.q==null?x.r+' (على حسب الدوق)':fq(x.q*n/4,x.r))}
-const SW=document.getElementById('sweets').textContent.trim().split('\n').map(l=>{const f=l.split('|');return{n:f[0],t:+f[1],ing:f[2].split('، '),st:f[3].split('؛ ')}});
+const SW=document.getElementById('sweets').textContent.trim().split('\n').map(l=>{const f=l.split('|');return{id:'s:'+f[0],kind:'sw',tg:[],n:f[0],t:+f[1],ing:f[2].split('، '),st:f[3].split('؛ ')}});
+const DR=document.getElementById('drinks').textContent.trim().split('\n').map(l=>{const f=l.split('|');return{id:'k:'+f[0],kind:'dr',tg:[],k:f[2],n:f[0],t:+f[1],ing:f[3].split('، '),st:f[4].split('؛ ')}});
+const EXTRA=()=>SW.concat(DR);
 const JUICES='قمر الدين،تمر هندي،سوبيا،خروب،عرقسوس،كركديه،ليمون بالنعناع'.split('،');
 const RAM_FROM=new Date(2027,1,8),RAM_TO=new Date(2027,2,9,23,59);
 const PER={فراخ:[250,'جم فراخ'],لحمة:[200,'جم لحمة'],مفروم:[150,'جم لحمة مفرومة'],سمك:[250,'جم سمك'],رز:[0.5,'كوباية رز'],مكرونة:[100,'جم مكرونة'],بيض:[2,'بيضة'],بقول:[0.5,'كوباية فول أو عدس أو حمص'],خضار:[250,'جم خضار']};
@@ -819,7 +881,7 @@ const DISLIKE=['سمك','جمبري','بتنجان','كبدة','كوارع','أ�
 let dislike=load('dislike',[]),fav=load('fav',[]),missing={};
 const banned=d=>dislike.some(w=>d.n.includes(w)||d.ing.join(' ').includes(w)||(w==='سمك'&&d.tg.includes('سمك')));
 let dishes;const rebuild=()=>{dishes=custom.concat(BASE.filter(d=>!hidden.includes(d.id))).filter(d=>!banned(d))};rebuild();
-const byId0=id=>dishes.find(d=>d.id===id);
+const byId0=id=>dishes.find(d=>d.id===id)||EXTRA().find(d=>d.id===id);
 const stats=load('stats',{days:[],ok:0,chg:0,spin:0,feast:0});
 const bump=k=>{stats[k]=(stats[k]||0)+1;store('stats',stats)};
 let hist=load('hist',[]);
@@ -854,7 +916,7 @@ $$('#mealChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===an
 document.addEventListener('click',e=>{
   const c=e.target.closest('.chip');if(!c)return;
   const g=c.parentElement.dataset.g;
-  if(g==='have'||g==='ntags'){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');if(g==='have'){const sel=$$('#haveChips .chip[aria-pressed=true]').map(b=>b.dataset.v);if(ans.meal==='sw')ans.swHave=sel;else ans.have=sel}return}
+  if(g==='have'||g==='ntags'){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');if(g==='have'){const sel=$$('#haveChips .chip[aria-pressed=true]').map(b=>b.dataset.v);if(ans.meal==='sw')ans.swHave=sel;else if(ans.meal==='dr')ans.drHave=sel;else ans.have=sel}return}
   $$(`[data-g=${g}] .chip`).forEach(b=>b.setAttribute('aria-pressed',b===c));ans[g]=c.dataset.v;if(g==='meal')adaptAsk();
 });
 
@@ -893,29 +955,31 @@ function waMiss(d){const L=ingOf(d),items=(missing[d.id]||[]).map(i=>L[i]);
   return 'https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('هنعمل '+d.n+'، ومحتاجين:\n- '+items.join('\n- '))}
 const TIPS=$('#tips').textContent.trim().split('\n').map(l=>{const p=l.split('|'),a=p.pop(),q=p.pop(),k=p.join('|');return k[0]==='='?{n:k.slice(1),q,a}:{re:new RegExp(k),q,a}});
 function tipsOf(d){const txt=d.n+'¦'+(d.ing||[]).join('، ');const ex=TIPS.filter(t=>t.n===d.n),ot=TIPS.filter(t=>t.re&&t.re.test(txt));const seen=new Set();return ex.concat(ot).filter(t=>!seen.has(t.q)&&seen.add(t.q)).slice(0,4)}
-function tipsHTML(d){const t=tipsOf(d);return t.length?`<details class="tips"><summary>عندك سؤال؟ نصايح للأكلة دي (${t.length.toLocaleString('ar-EG')})</summary><dl>${t.map(x=>`<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl></details>`:''}
+function tipsHTML(d){const t=tipsOf(d);if(!t.length)return'';const dl=a=>`<dl>${a.map(x=>`<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl>`;
+  return `<div class="tips"><p class="tips-h">💡 ${t.length>1?'نصايح للأكلة دي':'نصيحة للأكلة دي'}</p>${dl(t.slice(0,1))}${t.length>1?`<details><summary class="tbtn">اعرضي ${(t.length-1).toLocaleString('ar-EG')} ${t.length-1>1?'نصايح كمان':'نصيحة كمان'}</summary>${dl(t.slice(1))}</details>`:''}</div>`}
 function dishHTML(d,ctx){
-  const tags=[TIME[d.t],MOOD[d.m]].concat((d.ml||'').split('').map(x=>MEAL[x]).filter(Boolean)).map(t=>`<span class="tag">${t}</span>`).join('');
+  const tags=(d.kind?[TIME[d.t],d.kind==='sw'?'حلو':'مشروب']:[TIME[d.t],MOOD[d.m]].concat((d.ml||'').split('').map(x=>MEAL[x]).filter(Boolean))).map(t=>`<span class="tag">${t}</span>`).join('');
   const mis=missing[d.id]||[],fv=fav.includes(d.id);
-  return `<p class="why">${ctx==='ask'?esc(why(d)):'العجلة اختارت'}</p><div class="ttl"><h2>${esc(d.n)}</h2><button class="heart" data-fav="${esc(d.id)}" aria-pressed="${fv}" aria-label="${fv?'شيليها من المفضلة':'ضيفيها للمفضلة'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div><div class="meta">${tags}</div>
-  <p class="amt"><b>يمشي معاها:</b> ${esc(pair(d))}</p>${isRam()&&ctx==='ask'&&ans.meal==='g'?ramTable():''}
+  return `<p class="why">${d.kind?(d.kind==='sw'?'حاجة حلوة تفرّح':'مشروب يروّق'):ctx==='ask'?esc(why(d)):'العجلة اختارت'}</p><div class="ttl"><h2>${esc(d.n)}</h2><button class="heart" data-fav="${esc(d.id)}" aria-pressed="${fv}" aria-label="${fv?'شيليها من المفضلة':'ضيفيها للمفضلة'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div><div class="meta">${tags}</div>
+  ${d.kind?'':`<p class="amt"><b>يمشي معاها:</b> ${esc(pair(d))}</p>`}${isRam()&&ctx==='ask'&&ans.meal==='g'?ramTable():''}
   <h3>بنطبخ لـ</h3><div class="chips ppl">${[2,3,4,5,6,8].map(n=>`<button class="chip" data-ppl="${n}" aria-pressed="${n===prefs.ppl}">${n.toLocaleString('ar-EG')} أفراد</button>`).join('')}</div>
   ${!QTY[d.n]&&amounts(d,prefs.ppl).length?`<p class="amt"><b>تقريبًا:</b> ${amounts(d,prefs.ppl).map(esc).join('، ')}</p>`:''}
   ${d.ing.length&&d.ing[0]?`<h3>هتحتاجي${QTY[d.n]?' لـ'+AD(prefs.ppl)+' أفراد':''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتيه على واتساب.</p><div class="chips ing">${ingOf(d).map((x,i)=>`<button class="chip" data-miss="${i}" aria-pressed="${mis.includes(i)}">${esc(x)}</button>`).join('')}</div>
   ${mis.length?`<a class="wa" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>`:''}`:''}
   ${d.st.length&&d.st[0]?`<h3>الخطوات</h3><ol>${d.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${tipsHTML(d)}
-  <div class="row">${cooking&&cooking.id===d.id?'<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>':`<button class="btn" data-cook="${esc(d.id)}">بطبخها دلوقتي</button>`}${ctx==='ask'?'<button class="btn ghost" id="again">لأ، غيرها</button>':''}</div>
+  <div class="row">${cooking&&cooking.id===d.id?'<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>':`<button class="btn" data-cook="${esc(d.id)}">بطبخها دلوقتي</button>`}${ctx==='ask'?(d.kind==='sw'?'<button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button>':d.kind==='dr'?'<button class="btn ghost" id="againDr">لأ، مشروب تاني</button>':'<button class="btn ghost" id="again">لأ، غيرها</button>'):''}</div>
   <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>`;
 }
 $('#go').addEventListener('click',()=>{
   const r=$('#result');r.hidden=false;
+  if(ans.meal==='dr'){showDrink(r);return}
   if(ans.mood==='sw'||ans.meal==='sw'){showSweet(r);return}
   if(ans.mood==='d'){r.innerHTML=`<p class="why">وده كمان قرار</p><h2>النهاردة أجازة</h2><p>إنتي بتطبخي كتير، ومن حقك يوم راحة. اطلبوا من المكان اللي بتحبوه، واستمتعي.</p><a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('النهاردة أجازة من المطبخ، هنطلب ايه؟')}" target="_blank" rel="noopener">ابعتي على واتساب نطلب</a>`;r.scrollIntoView({behavior:'smooth'});return}
   const d=pick();shown.push(d.id);r.dataset.id=d.id;r.innerHTML=dishHTML(d,'ask');r.scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.addEventListener('click',e=>{
   if(e.target.id==='again'){bump('chg');const d=pick();shown.push(d.id);$('#result').dataset.id=d.id;$('#result').innerHTML=dishHTML(d,'ask');return}
-  const pp=e.target.closest('[data-ppl]');if(pp){prefs.ppl=+pp.dataset.ppl;store('prefs',prefs);const box=pp.closest('.dish'),d=dishes.find(x=>x.id===box.dataset.id);if(d){box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}$('#sPpl').value=prefs.ppl;return}
+  const pp=e.target.closest('[data-ppl]');if(pp){prefs.ppl=+pp.dataset.ppl;store('prefs',prefs);const box=pp.closest('.dish'),d=byId0(box.dataset.id);if(d){box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}$('#sPpl').value=prefs.ppl;return}
   const ms=e.target.closest('[data-miss]');if(ms){const box=ms.closest('.dish'),id=box.dataset.id,i=+ms.dataset.miss,a=missing[id]=missing[id]||[];
     const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);const d=byId0(id);if(d)box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel');return}
   const fb=e.target.closest('[data-fav]');if(fb){const id=fb.dataset.fav,k=fav.indexOf(id);k<0?fav.push(id):fav.splice(k,1);store('fav',fav);
@@ -941,11 +1005,11 @@ document.addEventListener('click',e=>{
 let wList=[],rot=0,spinning=false;
 const COLS=['var(--acc)','var(--rose)','var(--sage)','var(--card)'];
 function drawWheel(){
-  const pool=dishes.filter(d=>!recent().includes(d.id)&&(d.ml||'g').includes(ans.meal==='sw'?'g':ans.meal)),src=pool.length>=8?pool:dishes.slice();
+  const pool=dishes.filter(d=>!recent().includes(d.id)&&(d.ml||'g').includes(ans.meal==='sw'||ans.meal==='dr'?'g':ans.meal)),src=pool.length>=8?pool:dishes.slice();
   const sh=src.slice().sort(()=>Math.random()-.5),fv=sh.filter(d=>fav.includes(d.id)).slice(0,4);
   wList=fv.concat(sh.filter(d=>!fv.includes(d))).slice(0,Math.min(8,src.length)).sort(()=>Math.random()-.5);
   const n=wList.length,cx=150,cy=150,r=146,a=360/n,P=g=>[cx+r*Math.sin(g*Math.PI/180),cy-r*Math.cos(g*Math.PI/180)];
-  $('#wmeal').textContent='٨ أكلات تنفع '+MEAL[ans.meal==='sw'?'g':ans.meal];
+  $('#wmeal').textContent='٨ أكلات تنفع '+MEAL[ans.meal==='sw'||ans.meal==='dr'?'g':ans.meal];
   $('#wheel').innerHTML=wList.map((d,i)=>{const[x1,y1]=P(i*a),[x2,y2]=P((i+1)*a),mid=i*a+a/2,fill=COLS[i%(n%4===1?3:4)],dark=fill==='var(--acc)';
     const nm=d.n.length>15?d.n.slice(0,14)+'…':d.n;
     return `<path d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${a>180?1:0} 1 ${x2} ${y2}Z" fill="${fill}" stroke="var(--line)" stroke-width="2"/>
@@ -1076,7 +1140,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)re
 // ---- batch 2: sweets, pairing, ramadan, week, log
 function isRam(){const r=prefs.ram||'auto';if(r==='on')return true;if(r==='off')return false;const n=new Date();return n>=RAM_FROM&&n<=RAM_TO}
 function applyRam(){const on=isRam();
-  const lab={f:on?'سحور':'فطار',g:on?'فطار':'غدا',a:'عشا',sw:'حلو'};$$('#mealChips .chip').forEach(b=>{b.textContent=lab[b.dataset.v];b.hidden=on&&b.dataset.v==='a'});
+  const lab={f:on?'سحور':'فطار',g:on?'فطار':'غدا',a:'عشا',sw:'حلو',dr:'مشاريب'};$$('#mealChips .chip').forEach(b=>{b.textContent=lab[b.dataset.v];b.hidden=on&&b.dataset.v==='a'});
   if(on&&ans.meal==='a'){ans.meal='g';$$('#mealChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='g'))}
   MEAL.f=lab.f;MEAL.g=lab.g;greet()}
 function ramTable(){const soups=dishes.filter(d=>d.n.startsWith('شوربة'));const rs=SW.filter(s=>/قطايف|كنافة|بسبوسة|بلح الشام|رز بلبن|مهلبية|لقمة/.test(s.n));
@@ -1096,32 +1160,39 @@ let lastSw=null;
 // questions adapt to the meal: desserts get dessert ingredients and moods, breakfast gets breakfast ingredients
 const SWHAVE=[['دقيق',/دقيق/],['سميد',/سميد/],['لبن',/لبن/],['بيض',/بيض/],['زبدة / سمنة',/زبدة|سمن/],['شوكولاتة / كاكاو',/شوكولاتة|كاكاو/],['بسكويت / توست',/بسكويت|توست/],['قشطة / كريمة',/قشطة|كريمة/],['مكسرات',/مكسرات|عين جمل|فستق|لوز/],['فاكهة',/فاكهة|برتقال|موز|فراولة/],['كنافة / جلاش / قطايف / رقاق',/كنافة|جلاش|قطايف|رقاق/]];
 const SWMOOD=[['xc','حاجة ساقعة',/مهلبية|رز بلبن|كريم كراميل|تورتة البسكويت|سلطة فواكه|تشيز كيك|بودنج|عيش السرايا/],['xh','حاجة سخنة',/أم علي|بسبوسة|كنافة|بقلاوة|جلاش|مولتن|فطير بالسكر|بلح الشام|لقمة القاضي|قطايف/],['xn','من غير فرن',/مهلبية|رز بلبن|تورتة البسكويت|سلطة فواكه|تشيز كيك|بودنج|بلح الشام|لقمة القاضي|قطايف/],['xl','حاجة خفيفة',/سلطة فواكه|مهلبية|رز بلبن|كيكة الزبادي|كيكة برتقال|كريم كراميل/]];
+const DRHAVE=[['لبن',/لبن|آيس كريم/],['فواكه',/فاكهة|فراولة|مانجا|موز|جوافة|برتقال/],['ليمون',/ليمون/],['نعناع',/نعناع/],['قهوة / نسكافيه',/قهوة|نسكافيه|بن /],['شاي',/شاي/],['كاكاو / شوكولاتة',/كاكاو|شوكولاتة/],['زبادي',/زبادي/],['تمر',/تمر /],['عسل',/عسل/],['أعشاب (كركديه / ينسون / قرفة)',/كركديه|ينسون|قرفة|جنزبيل|عرقسوس|خروب|تمر هندي/]];
+const DRMOOD=[['xc','ساقع','c'],['xh','سخن','h'],['xn','عصير طبيعي','n'],['xs','صحي','s']];
 const FHAVE={بيض:'بيض',جبن:'جبن / لبن',بقول:'فول / عدس',خضار:'خضار',لحمة:'سجق / بسطرمة / كبدة'};
 const MOOD0=$('#moodChips').innerHTML;let askKind='';
-function adaptAsk(){const k=ans.meal==='sw'?'sw':ans.meal==='f'?'f':'main';
+function adaptAsk(){const k=ans.meal==='sw'?'sw':ans.meal==='dr'?'dr':ans.meal==='f'?'f':'main';
   if(k!==askKind){askKind=k;
-    if(k==='sw'){$('#haveChips').innerHTML=SWHAVE.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[0]}</button>`).join('');
+    if(k==='dr'){$('#haveChips').innerHTML=DRHAVE.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[0]}</button>`).join('');
+      $('#moodChips').innerHTML=DRMOOD.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[1]}</button>`).join('');$('#moodChips').dataset.g='drMood'}
+    else if(k==='sw'){$('#haveChips').innerHTML=SWHAVE.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[0]}</button>`).join('');
       $('#moodChips').innerHTML=SWMOOD.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[1]}</button>`).join('');$('#moodChips').dataset.g='swMood'}
     else{const T=k==='f'?TAGS.filter(t=>FHAVE[t[0]]).map(t=>[t[0],FHAVE[t[0]]]):TAGS;
       $('#haveChips').innerHTML=T.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[1]}</button>`).join('');
       $('#moodChips').innerHTML=MOOD0;$('#moodChips').dataset.g='mood';$$('#moodChips .chip').forEach(b=>{if(k==='f'&&b.dataset.v==='sw')b.hidden=true})}
-    $('#haveQ').firstChild.textContent=k==='sw'?'عندك ايه للحلو؟':'في البيت ايه؟'}
-  const hv=k==='sw'?(ans.swHave||[]):(ans.have||[]),md=k==='sw'?ans.swMood:ans.mood;
+    $('#haveQ').firstChild.textContent=k==='sw'?'عندك ايه للحلو؟':k==='dr'?'عندك ايه للمشروب؟':'في البيت ايه؟'}
+  const hv=k==='sw'?(ans.swHave||[]):k==='dr'?(ans.drHave||[]):(ans.have||[]),md=k==='sw'?ans.swMood:k==='dr'?ans.drMood:ans.mood;
   $$('#haveChips .chip').forEach(b=>b.setAttribute('aria-pressed',hv.includes(b.dataset.v)));
   $$('#moodChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===md))}
-function sweetPool(){const nr=a=>{const b=a.filter(s=>s.n!==lastSw);return b.length?b:a};let p=SW.filter(s=>!ans.time||s.t<=+ans.time);if(!p.length)p=SW.slice();if(ans.meal!=='sw')return nr(p);
+function sweetPool(){const nr=a=>{const b=a.filter(s=>s.n!==lastSw&&rate[s.id]!==-1);return b.length?b:a};let p=SW.filter(s=>!ans.time||s.t<=+ans.time);if(!p.length)p=SW.slice();if(ans.meal!=='sw')return nr(p);
   const m=SWMOOD.find(t=>t[0]===ans.swMood);if(m){const f=p.filter(s=>m[2].test(s.n));if(f.length)p=f}
   const hv=(ans.swHave||[]).map(v=>SWHAVE.find(t=>t[0]===v)).filter(Boolean);
   if(hv.length){const sc=s=>{const txt=s.ing.join('، ');return hv.filter(t=>t[1].test(txt)).length};const mx=Math.max(...p.map(sc));if(mx>0)p=p.filter(s=>sc(s)===mx)}
   return nr(p)}
 
-function showSweet(r,s0){const p=sweetPool();const s=s0||rnd(p.length?p:SW);r.hidden=false;lastSw=s.n;r.dataset.id='';
-  r.innerHTML=`<p class="why">حاجة حلوة تفرّح</p><h2>${esc(s.n)}</h2><div class="meta"><span class="tag">${TIME[s.t]}</span><span class="tag">حلو</span></div>
-  <h3>هتحتاجي${QTY[s.n]?' (صينية متوسطة)':''}</h3><ul>${(QTY[s.n]?ingOf(s,4):s.ing).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>الخطوات</h3><ol>${s.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${tipsHTML(s)}
-  <div class="row"><button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button></div>
-  <a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('إيه رأيك أعمل '+s.n+'؟')}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>`;
-  r.scrollIntoView({behavior:'smooth',block:'start'})}
-document.addEventListener('click',e=>{if(e.target.id==='againSw')showSweet($('#result'))});
+function showSweet(r,s0){const p=sweetPool();const s=s0||rnd(p.length?p:SW);r.hidden=false;lastSw=s.n;r.dataset.id=s.id;r.innerHTML=dishHTML(s,'ask');r.scrollIntoView({behavior:'smooth',block:'start'})}
+let lastDr=null;
+function drinkPool(){const nr=a=>{const b=a.filter(x=>x.n!==lastDr&&rate[x.id]!==-1);return b.length?b:a};let p=DR.filter(x=>!ans.time||x.t<=+ans.time);if(!p.length)p=DR.slice();
+  const m=DRMOOD.find(t=>t[0]===ans.drMood);if(m){const f=p.filter(x=>x.k.includes(m[2]));if(f.length)p=f}
+  const hv=(ans.drHave||[]).map(v=>DRHAVE.find(t=>t[0]===v)).filter(Boolean);
+  if(hv.length){const sc=x=>{const t=x.n+' '+x.ing.join('، ');return hv.filter(h=>h[1].test(t)).length};const mx=Math.max(...p.map(sc));if(mx>0)p=p.filter(x=>sc(x)===mx)}
+  const lk=p.filter(x=>rate[x.id]===1);if(lk.length&&Math.random()<.4)p=lk;
+  return nr(p)}
+function showDrink(r,x0){const p=drinkPool();const x=x0||rnd(p.length?p:DR);r.hidden=false;lastDr=x.n;r.dataset.id=x.id;r.innerHTML=dishHTML(x,'ask');r.scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',e=>{if(e.target.id==='againSw')showSweet($('#result'));if(e.target.id==='againDr')showDrink($('#result'))});
 
 // week plan
 const WD=['السبت','الحد','الاتنين','التلات','الأربع','الخميس','الجمعة'];
@@ -1174,19 +1245,20 @@ function openDish(d){show('ask');const r=$('#result');r.hidden=false;r.dataset.i
 function suggest(){const q=norm($('#q').value||'');if(!q){$('#sug').innerHTML='';return}
   const words=q.split(' ').filter(Boolean),hit=s=>{const n=norm(s);return words.every(w=>n.includes(w))};
   const all=BASE.concat(custom);
-  const ds=all.filter(d=>hit(d.n)).slice(0,6),ss=SW.filter(s=>hit(s.n)).slice(0,3);
-  const by=ds.length+ss.length?[]:all.filter(d=>words.every(w=>norm(d.ing.join(' ')).includes(w))).slice(0,5);
+  const ds=all.filter(d=>hit(d.n)).slice(0,6),ss=SW.filter(s=>hit(s.n)).slice(0,3),dd=DR.filter(s=>hit(s.n)).slice(0,3);
+  const by=ds.length+ss.length+dd.length?[]:all.filter(d=>words.every(w=>norm(d.ing.join(' ')).includes(w))).slice(0,5);
   const li=(k,v,n,sm)=>`<li><button class="nm lnk" data-${k}="${esc(v)}">${esc(n)}<span class="sm">${sm}</span></button></li>`;
-  let html=ds.map(d=>li('open',d.id,d.n,TIME[d.t]+(banned(d)?' · من الحاجات اللي مش بتحبوها':''))).join('')+ss.map(s=>li('opensw',s.n,s.n,'حلو · '+TIME[s.t])).join('');
+  let html=ds.map(d=>li('open',d.id,d.n,TIME[d.t]+(banned(d)?' · من الحاجات اللي مش بتحبوها':''))).join('')+ss.map(s=>li('opensw',s.n,s.n,'حلو · '+TIME[s.t])).join('')+dd.map(s=>li('opendr',s.n,s.n,'مشروب · '+TIME[s.t])).join('');
   if(by.length)html='<li><span class="nm sm">مالقيتش أكلة بالاسم ده، بس دي أكلات فيها «'+esc($('#q').value.trim())+'»:</span></li>'+by.map(d=>li('open',d.id,d.n,TIME[d.t])).join('');
   if(!html)html='<li><span class="nm">الأكلة دي مش في القاموس لسه. تقدري تضيفيها من تاب القاموس ← «ضيفي أكلة مش موجودة».</span></li>';
   $('#sug').innerHTML=html}
 $('#q').addEventListener('input',suggest);
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const d=BASE.concat(custom).find(x=>x.id===o.dataset.open);if(d){openDish(d);$('#sug').innerHTML='';$('#q').value=''}return}
-  const s=e.target.closest('[data-opensw]');if(s){const x=SW.find(y=>y.n===s.dataset.opensw);if(x){show('ask');showSweet($('#result'),x);$('#sug').innerHTML='';$('#q').value=''}}});
+  const s=e.target.closest('[data-opensw]');if(s){const x=SW.find(y=>y.n===s.dataset.opensw);if(x){show('ask');showSweet($('#result'),x);$('#sug').innerHTML='';$('#q').value=''}return}
+  const k=e.target.closest('[data-opendr]');if(k){const x=DR.find(y=>y.n===k.dataset.opendr);if(x){show('ask');showDrink($('#result'),x);$('#sug').innerHTML='';$('#q').value=''}}});
 
 // keep progress
-const byId=id=>dishes.find(d=>d.id===id);
+const byId=id=>dishes.find(d=>d.id===id)||EXTRA().find(d=>d.id===id);
 function save(){
   const m=menu&&menu.m1?{m1:menu.m1.id,m2:menu.m2&&menu.m2.id,side:menu.side.id,soup:menu.soup.id,rice:menu.rice,sweet:menu.sweet,sal:menu.sal}:null;
   store('state',{day:today(),tab:curTab,ans,res:$('#result').hidden?null:($('#result').dataset.id||(ans.mood==='d'?'d':null)),
