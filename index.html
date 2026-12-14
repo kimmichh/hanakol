@@ -18,7 +18,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4e6dc,#1d1716);--card:light-dark(#fffaf6,#2a211f);--ink:light-dark(#3b2a27,#f3e7df);
 --soft:light-dark(#8a6f66,#b9a39a);--rose:light-dark(#e9cbbd,#4a3530);--sage:light-dark(#9db59a,#7f9a7c);
---acc:light-dark(#c8743f,#e39a66);--line:light-dark(#ead6ca,#3a2d2a)}
+--acc:light-dark(#c8743f,#e39a66);--onacc:light-dark(#fff,#2a1810);--line:light-dark(#ead6ca,#3a2d2a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -67,10 +67,10 @@ svg.cpot .steam path{stroke-width:3}
 .q small{display:block;font-weight:400;color:var(--soft);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:16px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .chip:focus-visible,.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
 .step+.step{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
-.btn{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:18px;padding:14px 20px;min-height:52px;cursor:pointer;background:var(--acc);color:#fff;width:100%}
+.btn{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:18px;padding:14px 20px;min-height:52px;cursor:pointer;background:var(--acc);color:var(--onacc);width:100%}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
 .btn.sage{background:var(--sage);color:#1f2a1e}
 .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row>*{flex:1 1 140px}
@@ -138,7 +138,7 @@ textarea{min-height:80px;resize:vertical}
 .rate-sm{margin-top:6px;gap:6px}.rate-sm .chip{min-height:32px;padding:4px 10px;font-size:13px}
 #waRev .popbox{max-height:88vh;overflow:auto}.wr{display:flex;gap:8px;align-items:center;margin-top:8px}.wr input{flex:1;margin:0}.wr .x{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font-size:18px;cursor:pointer}
 #wrSend{text-align:center;text-decoration:none}
-#mealChips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#mealChips .chip{padding-inline:2px;justify-content:center;text-align:center;font-size:14px;min-width:0}
+#mealChips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}@media(max-width:380px){#mealChips{gap:4px}#mealChips .chip{font-size:13px;border-width:1px}}#mealChips .chip{padding-inline:2px;justify-content:center;text-align:center;font-size:14px;min-width:0}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
@@ -210,7 +210,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <section id="v-week" hidden>
   <div class="card" id="pCard">
-    <p class="q">الأساسيات في البيت<small id="pHint">علّمي مرة واحدة على اللي دايمًا عندكم. لما تدوسي «تمام، هنعمل دي» هخصم المقادير لوحدي، وأقولك لما حاجة تقرب تخلص.</small></p>
+    <p class="q">الأساسيات في البيت<small id="pHint">علّمي مرة واحدة على اللي دايمًا عندكم. لما تدوسي «خلصت» بعد الطبخ هخصم المقادير لوحدي، وأقولك لما حاجة تقرب تخلص.</small></p>
     <div class="chips" id="pChips"></div>
     <div id="pShopBox" hidden>
       <p class="f">محتاجين نشتري<small class="hint" style="display:block">دوسي على اللي اشتريتيه، وهيرجع مليان.</small></p>
@@ -219,7 +219,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     </div>
   </div>
   <div class="card">
-    <p class="q">خطة الأسبوع<small>غدا لكل يوم من السبت للجمعة، متنوع ومن غير تكرار. دوسي ↻ لأي يوم مش عاجبك.</small></p>
+    <p class="q">خطة الأسبوع<small>غدا لكل يوم من النهاردة لحد الجمعة، متنوع ومن غير تكرار. دوسي ↻ لأي يوم مش عاجبك.</small></p>
     <p class="f">عندك إيه في التلاجة والفريزر؟<small class="hint" style="display:block">اختاري، والخطة هتتعمل منه الأول. سيبيها فاضية لو هتشتري كل حاجة.</small></p>
     <div class="chips" id="wkHave"></div>
     <div class="row"><button class="btn" id="wkNew">اعمليلي خطة الأسبوع</button></div>
@@ -902,7 +902,7 @@ function fq(v,r){let u=r.split(' ')[0];
 function fw(n){const w=Math.floor(n),f=+(n-w).toFixed(2),fr={0.25:'ربع',0.5:'نص',0.75:'تلت ارباع'}[f]||'';
   if(!w)return fr;return AD(w)+(fr?' و'+fr:'')}
 function ingOf(d,n){const Q=QTY[d.n];if(!Q)return d.ing;n=n||prefs.ppl||4;return Q.map(x=>x.q==null?x.r+' (على حسب الدوق)':fq(x.q*n/4,x.r))}
-const SW=document.getElementById('sweets').textContent.trim().split('\n').map(l=>{const f=l.split('|');return{id:'s:'+f[0],kind:'sw',tg:[],n:f[0],t:+f[1],ing:f[2].split('، '),st:f[3].split('؛ ')}});
+const SW=document.getElementById('sweets').textContent.trim().split('\n').map(l=>{const f=l.split('|');const m=f[3].match(/التلاجة ([٠-٩\d]+) ساعات/),ch=m?+m[1].replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)):0;return{id:'s:'+f[0],kind:'sw',tg:[],n:f[0],t:+f[1],ch,ing:f[2].split('، '),st:f[3].split('؛ ')}});
 const DR=document.getElementById('drinks').textContent.trim().split('\n').map(l=>{const f=l.split('|');return{id:'k:'+f[0],kind:'dr',tg:[],k:f[2],n:f[0],t:+f[1],ing:f[3].split('، '),st:f[4].split('؛ ')}});
 const EXTRA=()=>SW.concat(DR);
 const JUICES='قمر الدين،تمر هندي،سوبيا،خروب،عرقسوس،كركديه،ليمون بالنعناع'.split('،');
@@ -987,6 +987,7 @@ document.addEventListener('click',e=>{
 const PROTS=['فراخ','لحمة','مفروم','سمك','بيض','طيور'];
 const fitsHave=(d,have)=>{if(!have.length)return true;const ps=d.tg.filter(t=>PROTS.includes(t));if(!ps.length)return true;
   return ps.every(t=>have.includes(t)||(t==='مفروم'&&have.includes('لحمة'))||(t==='لحمة'&&d.tg.includes('مفروم')&&have.includes('مفروم')&&!/لحمة،|لحمة$/.test(d.ing.join('،'))))};
+const SIDE=/^(رز بالخضار|رز بسمتي|تبولة|سلطة عدس|خضار سوتيه|بطاطا بالفرن|بطاطس محمرة|بابا غنوج|حمص بالطحينة)/;
 function askPool(){
   const rec=recent();
   let pool=dishes.filter(d=>!rec.includes(d.id));if(!pool.length)pool=dishes.slice();
@@ -998,6 +999,7 @@ function pick(cur){
   const fresh=pool.filter(d=>!shown.includes(d.id));if(fresh.length)pool=fresh;else{shown=[];const g=pool.filter(d=>d.id!==cur);if(g.length)pool=g}
   const sc=d=>{let s=Math.random()*1.5+(fav.includes(d.id)?2:0)+rv(d);
     if(ans.meal){s+=(d.ml||'g').includes(ans.meal)?5:-5}
+    if((!ans.meal||ans.meal==='g')&&SIDE.test(d.n))s-=7;
     if(ans.time){s+=d.t<=+ans.time?3:-4}
     if(ans.mood&&ans.mood!=='d'){s+=d.m===ans.mood?3:-3}
     if(ans.have.length){const hit=d.tg.filter(t=>ans.have.includes(t)).length,miss=d.tg.length-hit;s+=hit*2-miss*1.5;if(!miss)s+=3}
@@ -1025,7 +1027,7 @@ function tipsOf(d){const txt=d.n+'¦'+(d.ing||[]).join('، ');const ex=TIPS.filt
 function tipsHTML(d){const t=tipsOf(d);if(!t.length)return'';
   return `<details class="tips"><summary class="tbtn">💡 نصايح للأكلة دي (${t.length.toLocaleString('ar-EG')})</summary><dl>${t.map(x=>`<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl></details>`}
 function dishHTML(d,ctx){
-  const tags=(d.kind?[TIME[d.t],d.kind==='sw'?'حلو':'مشروب']:[TIME[d.t],MOOD[d.m]].concat((d.ml||'').split('').map(x=>MEAL[x]).filter(Boolean))).map(t=>`<span class="tag">${t}</span>`).join('');
+  const tags=(d.kind?[TIME[d.t]+(d.ch?' + تلاجة '+AD(d.ch)+' ساعات':''),d.kind==='sw'?'حلو':'مشروب']:[TIME[d.t],MOOD[d.m]].concat((d.ml||'').split('').map(x=>MEAL[x]).filter(Boolean))).map(t=>`<span class="tag">${t}</span>`).join('');
   const mis=missing[d.id]||[],fv=fav.includes(d.id);
   return `<p class="why">${d.kind?(d.kind==='sw'?'حاجة حلوة تفرّح':'مشروب يروّق'):ctx==='ask'?esc(why(d)):'العجلة اختارت'}</p><div class="ttl"><h2>${esc(d.n)}</h2><button class="heart" data-fav="${esc(d.id)}" aria-pressed="${fv}" aria-label="${fv?'شيليها من المفضلة':'ضيفيها للمفضلة'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div><div class="meta">${tags}</div>
   ${d.kind?'':`<p class="amt"><b>يمشي معاها:</b> ${esc(pair(d))}</p>`}${isRam()&&ctx==='ask'&&ans.meal==='g'?ramTable():''}
@@ -1041,7 +1043,7 @@ $('#go').addEventListener('click',()=>{
   const r=$('#result');r.hidden=false;
   if(ans.meal==='dr'){shuffle(()=>showDrink(r));return}
   if(ans.mood==='sw'||ans.meal==='sw'){shuffle(()=>showSweet(r));return}
-  if(ans.mood==='d'){r.innerHTML=`<p class="why">وده كمان قرار</p><h2>النهاردة أجازة</h2><p>إنتي بتطبخي كتير، ومن حقك يوم راحة. اطلبوا من المكان اللي بتحبوه، واستمتعي.</p><a class="wa" href="https://wa.me/${PH()}?text=${encodeURIComponent('النهاردة أجازة من المطبخ، هنطلب ايه؟')}" target="_blank" rel="noopener">ابعتي على واتساب نطلب</a>`;r.scrollIntoView({behavior:'smooth'});return}
+  if(ans.mood==='d'){r.dataset.id='';r.innerHTML=`<p class="why">وده كمان قرار</p><h2>النهاردة أجازة</h2><p>إنتي بتطبخي كتير، ومن حقك يوم راحة. اطلبوا من المكان اللي بتحبوه، واستمتعي.</p><a class="wa" href="https://wa.me/${PH()}?text=${encodeURIComponent('النهاردة أجازة من المطبخ، هنطلب ايه؟')}" target="_blank" rel="noopener">ابعتي على واتساب نطلب</a>`;if(!window.__rs)r.scrollIntoView({behavior:'smooth'});return}
   shuffle(()=>nextMain(false));
 });
 let shuffling=false;
@@ -1143,7 +1145,7 @@ let lastDel=null;
 $('#mine').addEventListener('click',e=>{
   const b=e.target.closest('[data-del]');if(!b)return;const i=dishes.findIndex(d=>d.id===b.dataset.del);if(i<0)return;
   const d=dishes[i];lastDel=d;if(d.id[0]==='u'){custom=custom.filter(x=>x.id!==d.id);store('custom',custom)}else{hidden.push(d.id);store('hidden',hidden)}rebuild();renderMine();drawWheel();
-  const t=$('#toast');t.innerHTML='اتشالت. <u style="cursor:pointer;pointer-events:auto" id="undo">رجّعيها</u>';t.style.pointerEvents='auto';t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('show');t.style.pointerEvents='none'},4000);
+  const t=$('#toast');t.innerHTML='اتشالت. <button id="undo" style="pointer-events:auto;font:inherit;font-weight:700;color:inherit;background:rgba(255,255,255,.18);border:0;border-radius:999px;padding:8px 16px;margin-inline-start:8px;min-height:40px;cursor:pointer">رجّعيها</button>';t.style.pointerEvents='auto';t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('show');t.style.pointerEvents='none'},4000);
 });
 $('#toast').addEventListener('click',e=>{if(e.target.id==='undo'&&lastDel){const d=lastDel;if(d.id[0]==='u'){custom.unshift(d);store('custom',custom)}else{hidden=hidden.filter(x=>x!==d.id);store('hidden',hidden)}lastDel=null;rebuild();renderMine();drawWheel();toast('رجعت')}});
 $('#add').addEventListener('click',()=>{
@@ -1164,7 +1166,7 @@ $('#dis').innerHTML=DISLIKE.map(w=>`<button class="chip" data-dis="${w}" aria-pr
 $('#dis').addEventListener('click',e=>{const b=e.target.closest('[data-dis]');if(!b)return;const w=b.dataset.dis,k=dislike.indexOf(w);k<0?dislike.push(w):dislike.splice(k,1);
   b.setAttribute('aria-pressed',k<0);store('dislike',dislike);rebuild();renderMine();drawWheel();toast(k<0?'مش هتظهر تاني':'رجعت')});
 function renderStats(){const wk=stats.days.filter(s=>daysAgo(s)<7).length,ar=x=>(x||0).toLocaleString('ar-EG');
-  $('#stats').innerHTML=`<li><span class="nm">أيام فتح التطبيق الأسبوع ده</span><b>${ar(wk)}</b></li><li><span class="nm">«تمام، هنعمل دي»</span><b>${ar(stats.ok)}</b></li><li><span class="nm">«لأ، غيرها»</span><b>${ar(stats.chg)}</b></li><li><span class="nm">لفّات العجلة</span><b>${ar(stats.spin)}</b></li><li><span class="nm">منيوهات العزومة</span><b>${ar(stats.feast)}</b></li>`}
+  $('#stats').innerHTML=`<li><span class="nm">أيام فتح التطبيق الأسبوع ده</span><b>${ar(wk)}</b></li><li><span class="nm">«بطبخها دلوقتي»</span><b>${ar(stats.ok)}</b></li><li><span class="nm">«لأ، غيرها»</span><b>${ar(stats.chg)}</b></li><li><span class="nm">لفّات العجلة</span><b>${ar(stats.spin)}</b></li><li><span class="nm">منيوهات العزومة</span><b>${ar(stats.feast)}</b></li>`}
 $('#sName').value=prefs.name||'';$('#sSex').value=prefs.sex==='m'?'m':'f';$('#sRam').value=prefs.ram||'auto';$('#sPpl').value=prefs.ppl;$('#sPhone').value=prefs.phone||'';
 $('#save').addEventListener('click',()=>{const sx0=prefs.sex==='m'?'m':'f',sx=$('#sSex').value;prefs={...prefs,sex:sx,skipName:true,name:$('#sName').value.trim(),phone:$('#sPhone').value.trim(),ppl:+$('#sPpl').value||4,ram:$('#sRam').value};applyRam();store('prefs',prefs);if(sx!==sx0){save();location.reload();return}greet();toast('اتحفظ')});
 
@@ -1180,11 +1182,11 @@ const RICE=['رز بسمتي بالبهارات والمكسرات','رز معم
 const fz={guests:8,fstyle:'mix'};let menu=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const has=(d,t)=>d.tg.includes(t)||(t==='لحمة'&&d.tg.includes('مفروم'));
-const mainPool=t=>{const p=dishes.filter(d=>d.t>=2&&(d.ml||'g').includes('g')&&has(d,t)&&!/محشي|بشاميل|بامية|فاصوليا|بسلة|ملوخية|سبانخ|قلقاس|مسقعة|عدس|لوبيا|شوربة|سندوتش|برجر|بيتزا|قوانص|ممبار|حواوشي|شاورما|ستريس|استربس|ناجتس|مكرونة|رز بال|خضار/.test(d.n));if(p.length)return p;const q=dishes.filter(d=>has(d,t));return q.length?q:dishes.filter(d=>d.m==='h'&&d.t>=2)};
+const mainPool=t=>{const p=dishes.filter(d=>d.t>=2&&(d.ml||'g').includes('g')&&has(d,t)&&!/محشي|بشاميل|بامية|فاصوليا|بسلة|ملوخية|سبانخ|قلقاس|مسقعة|عدس|لوبيا|شوربة|سندوتش|برجر|بيتزا|قوانص|ممبار|حواوشي|شاورما|ستريس|استربس|ناجتس|مكرونة|رز بال|خضار/.test(d.n));if(p.length>=3)return p;const p2=p.concat(dishes.filter(d=>!p.includes(d)&&(d.ml||'g').includes('g')&&has(d,t)&&!/شوربة|سندوتش|برجر|سلطة|رز بال/.test(d.n)));if(p2.length)return p2;const q=dishes.filter(d=>has(d,t));return q.length?q:dishes.filter(d=>d.m==='h'&&d.t>=2)};
 const sidePool=()=>dishes.filter(d=>/محشي كرنب|ورق عنب|محشي كوسة|محشي فلفل|محشي بصل|مكرونة بالبشاميل|رقاق|ممبار|كوسة بالبشاميل|بطاطس بالبشاميل|قرنبيط/.test(d.n));
 const soupPool=()=>dishes.filter(d=>d.n.startsWith('شوربة'));
 function roll(k){const s=fz.fstyle,ex=menu?[menu.m1,menu.m2,menu.side].filter(Boolean).map(d=>d.id):[];
-  const pick=(pool)=>{const p=pool.filter(d=>!ex.includes(d.id));return rnd(p.length?p:pool)};
+  const pick=(pool)=>{const cur=menu[k]&&menu[k].id,other=ex.filter(id=>id!==cur),p=pool.filter(d=>!ex.includes(d.id)),q=pool.filter(d=>!other.includes(d.id));return rnd(p.length?p:q.length?q:pool)};
   if(k==='m1')menu.m1=pick(mainPool(s==='mix'?'فراخ':s));
   if(k==='m2')menu.m2=s==='mix'?pick(mainPool('لحمة')):(s==='سمك'?pick(mainPool('سمك')):null);
   if(k==='side')menu.side=pick(sidePool());
@@ -1279,7 +1281,7 @@ function adaptAsk(){const k=ans.meal==='sw'?'sw':ans.meal==='dr'?'dr':ans.meal==
   $$('#haveChips .chip').forEach(b=>b.setAttribute('aria-pressed',hv.includes(b.dataset.v)));
   $$('#moodChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===md))}
 let shownSw=[],shownDr=[];
-function sweetPool(){const nr=a=>{const b=a.filter(s=>rate[s.id]!==-1);return b.length?b:a};let p=SW.filter(s=>!ans.time||s.t<=+ans.time);if(!p.length)p=SW.slice();if(ans.meal!=='sw')return nr(p);
+function sweetPool(){const nr=a=>{const b=a.filter(s=>rate[s.id]!==-1);return b.length?b:a};let p=SW.filter(s=>!ans.time||(s.t<=+ans.time&&(+ans.time>=3||!s.ch)));if(!p.length)p=SW.slice();if(ans.meal!=='sw')return nr(p);
   const m=SWMOOD.find(t=>t[0]===ans.swMood);if(m){const f=p.filter(s=>m[2].test(s.n));if(f.length)p=f}
   const hv=(ans.swHave||[]).map(v=>SWHAVE.find(t=>t[0]===v)).filter(Boolean);
   if(hv.length){const sc=s=>{const txt=s.ing.join('، ');return hv.filter(t=>t[1].test(txt)).length};const mx=Math.max(...p.map(sc));if(mx>0)p=p.filter(s=>sc(s)===mx)}
@@ -1305,7 +1307,7 @@ const WD=['السبت','الحد','الاتنين','التلات','الأربع'
 let week=load('week',null);
 const protOf=d=>['سمك','فراخ','لحمة','مفروم','بقول'].find(t=>d.tg.includes(t))||'خضار';
 const protKey=d=>{const p=protOf(d);return p==='مفروم'?'لحمة':p};
-const weekPool=()=>{const base=dishes.filter(d=>(d.ml||'g').includes('g')&&!/سندوتش|برجر|هوت دوج|بيتزا|كريب|سلطة|بطاطس محمرة|بابا غنوج|حمص بالطحينة|بطارخ|بطاطا|خضار سوتيه|زبادي/.test(d.n));if(!wkHave.some(t=>PROTS.includes(t)))return base;const f=base.filter(d=>fitsHave(d,wkHave));return f.length>=7?f:base};
+const weekPool=()=>{const base=dishes.filter(d=>(d.ml||'g').includes('g')&&!/سندوتش|برجر|هوت دوج|بيتزا|كريب|سلطة|بطاطس محمرة|بابا غنوج|حمص بالطحينة|بطارخ|بطاطا|خضار سوتيه|زبادي|رز بالخضار|رز بسمتي|تبولة/.test(d.n));if(!wkHave.some(t=>PROTS.includes(t)))return base;const f=base.filter(d=>fitsHave(d,wkHave));return f.length>=7?f:base};
 function fitDay(i,days,pool){const used=days.filter(Boolean).map(x=>x.id),cnt={};days.forEach((x,j)=>{if(x&&j!==i){const k=protKey(x);cnt[k]=(cnt[k]||0)+1}});
   const prev=days[i-1],next=days[i+1],rec=recent();
   const ok=pool.filter(d=>!used.includes(d.id)&&!rec.includes(d.id)&&(!prev||protKey(prev)!==protKey(d))&&(!next||protKey(next)!==protKey(d))&&(cnt[protKey(d)]||0)<(wkHave.some(t=>PROTS.includes(t))?3:(protKey(d)==='سمك'?1:2)));
@@ -1313,19 +1315,19 @@ function fitDay(i,days,pool){const used=days.filter(Boolean).map(x=>x.id),cnt={}
   const c=(ok.length?ok:pool.filter(d=>!used.includes(d.id)));return c.sort((a,b)=>sc(b)-sc(a))[0]}
 function satOf(dt){const d=new Date(dt);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d}
 const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function newWeek(){const pool=weekPool(),days=Array(7).fill(null);for(let i=0;i<7;i++)days[i]=fitDay(i,days,pool);
-  week={start:key(satOf(new Date())),ids:days.map(d=>d.id)};store('week',week)}
+function newWeek(){const pool=weekPool(),days=Array(7).fill(null),ti=(new Date().getDay()+1)%7;for(let i=ti;i<7;i++)days[i]=fitDay(i,days,pool)||null;
+  week={start:key(satOf(new Date())),ids:days.map(d=>d?d.id:null)};store('week',week)}
 function weekDays(){return week?week.ids.map(byId0):[]}
 function renderWeek(){
   if(!week||week.start!==key(satOf(new Date()))){$('#wk').innerHTML='<li><span class="nm">مافيش خطة للأسبوع ده لسه. دوسي الزرار وأنا أعملهالك.</span></li>';$('#wkShopCard').hidden=true;return}
   const days=weekDays(),ti=(new Date().getDay()+1)%7;
-  $('#wk').innerHTML=days.map((d,i)=>`<li class="${i===ti?'tdy':''}"><span class="dn">${WD[i]}</span><button class="nm lnk" data-wkopen="${i}">${d?esc(d.n):'—'}<span class="sm">${d?TIME[d.t]:''}${i===ti?' · النهاردة':''}</span></button><button class="x" data-wkre="${i}" aria-label="غيّري أكلة ${WD[i]}">↻</button></li>`).join('');
-  renderShop(days)}
+  $('#wk').innerHTML=days.map((d,i)=>i<ti?'':`<li class="${i===ti?'tdy':''}"><span class="dn">${WD[i]}</span><button class="nm lnk" data-wkopen="${i}">${d?esc(d.n):'—'}<span class="sm">${d?TIME[d.t]:''}${i===ti?' · النهاردة':''}</span></button><button class="x" data-wkre="${i}" aria-label="غيّري أكلة ${WD[i]}">↻</button></li>`).join('');
+  renderShop(days.map((d,i)=>i<ti?null:d))}
 let wkHave=load('wkhave',[]);
 $('#wkHave').innerHTML=TAGS.map(t=>`<button class="chip" data-wh="${t[0]}" aria-pressed="${wkHave.includes(t[0])}">${t[1]}</button>`).join('');
 $('#wkHave').addEventListener('click',e=>{const b=e.target.closest('[data-wh]');if(!b)return;const v=b.dataset.wh,k=wkHave.indexOf(v);k<0?wkHave.push(v):wkHave.splice(k,1);b.setAttribute('aria-pressed',k<0);store('wkhave',wkHave)});
 $('#wkNew').addEventListener('click',()=>{newWeek();renderWeek();$('#wkDish').hidden=true;toast('خطة الأسبوع جاهزة')});
-$('#wk').addEventListener('click',e=>{const re=e.target.closest('[data-wkre]');if(re){const i=+re.dataset.wkre,days=weekDays();days[i]=null;days[i]=fitDay(i,days,weekPool());week.ids=days.map(d=>d.id);store('week',week);renderWeek();return}
+$('#wk').addEventListener('click',e=>{const re=e.target.closest('[data-wkre]');if(re){const i=+re.dataset.wkre,days=weekDays();days[i]=null;days[i]=fitDay(i,days,weekPool())||null;week.ids=days.map(d=>d?d.id:null);store('week',week);renderWeek();return}
   const op=e.target.closest('[data-wkopen]');if(op){const d=weekDays()[+op.dataset.wkopen];if(!d)return;const b=$('#wkDish');b.hidden=false;b.dataset.id=d.id;b.innerHTML=dishHTML(d,'wheel').replace('العجلة اختارت','أكلة '+WD[+op.dataset.wkopen]);b.scrollIntoView({behavior:'smooth',block:'start'})}});
 
 // cook log
@@ -1505,7 +1507,8 @@ function sLabel(it){const k=it.k,v=it.v,nm=it.n;
   if(k==='egg'){const n=Math.ceil(v);return n>15?AD(Math.ceil(n/30))+' طبق بيض':AD(n)+' بيضة'}
   if(k==='pc'){const n=Math.max(1,Math.ceil(v-.05));return AD(n)+' '+(it.o.lb?plu(n,it.o.lb)+' ':'')+nm}
   const n=Math.max(1,Math.ceil(v-.02));return AD(n)+' '+plu(n,it.o.lb||'علبة')+' '+nm}
-let inv=load('inv',{have:[],out:[]});if(!inv.have)inv.have=[];if(!inv.out)inv.out=[];
+let inv=load('inv',{have:[],out:[]});if(!inv.have)inv.have=[];if(!inv.out)inv.out=[];if(!inv.at)inv.at={};
+{const T=today();inv.have.forEach(k=>{if(!inv.at[k])inv.at[k]=T});const keep=inv.have.filter(k=>daysAgo(inv.at[k])<(k[0]==='s'?60:30));inv.have.filter(k=>!keep.includes(k)).forEach(k=>delete inv.at[k]);if(keep.length!==inv.have.length){inv.have=keep}store('inv',inv)}
 const saveInv=()=>store('inv',inv);
 const PERM='gs';
 function shopItems(days){const n=prefs.ppl||4,M={};
@@ -1526,14 +1529,14 @@ function hasWhy(it){
   const st=STAP.find(s=>s.re.test(it.raw)||s.re.test(it.n));if(st&&pantry.lv[st.k]!=null&&pantry.lv[st.k]>=st.low)return 'pantry';
   return ''}
 function gotIt(it,on){const st=STAP.find(s=>s.re.test(it.raw)||s.re.test(it.n));
-  if(on){if(it.bas){inv.out=inv.out.filter(x=>x!==it.bas)}else if(it.c==='s'||(it.c==='g'&&it.k!=='wt')){if(!inv.have.includes(it.key))inv.have.push(it.key)}else{week.got=week.got||[];if(!week.got.includes(it.key))week.got.push(it.key)}
+  if(on){if(it.bas){inv.out=inv.out.filter(x=>x!==it.bas)}else if(it.c==='s'||(it.c==='g'&&it.k!=='wt')){if(!inv.have.includes(it.key))inv.have.push(it.key);inv.at[it.key]=today()}else{week.got=week.got||[];if(!week.got.includes(it.key))week.got.push(it.key)}
     if(st&&pantry.lv[st.k]!=null)pantry.lv[st.k]=st.full}
   else{if(it.bas){if(!inv.out.includes(it.bas))inv.out.push(it.bas)}inv.have=inv.have.filter(x=>x!==it.key);if(week)week.got=(week.got||[]).filter(x=>x!==it.key);
     const tg=it.t;if(tg){wkHave=wkHave.filter(x=>x!==tg&&!(tg==='مفروم'&&x==='لحمة'));store('wkhave',wkHave);$$('#wkHave .chip').forEach(b=>b.setAttribute('aria-pressed',wkHave.includes(b.dataset.wh)))}
     if(st&&pantry.lv[st.k]!=null)pantry.lv[st.k]=0}
   saveInv();if(week)store('week',week);savePantry();renderPantry()}
 let SHOP=[];
-function renderShop(days){days=days||weekDays();const n=prefs.ppl||4;SHOP=shopItems(days);
+function renderShop(days){days=days||weekDays().map((d,i)=>i<(new Date().getDay()+1)%7?null:d);const n=prefs.ppl||4;SHOP=shopItems(days);
   const need=SHOP.filter(it=>!hasWhy(it)),had=SHOP.filter(it=>hasWhy(it));
   const groups=SORD.split('').map(c=>[c,need.filter(it=>it.c===c).sort((a,b)=>a.n.localeCompare(b.n,'ar'))]).filter(g=>g[1].length);
   $('#wkPpl').textContent=need.length?('محتاجين '+AD(need.length)+' حاجة، محسوبة على '+AD(n)+' أفراد'):'كل اللي محتاجاه عندك';
@@ -1617,7 +1620,7 @@ function restore(){
     Object.assign(ans,S.ans||{});shown=S.shown||[];
     for(const g of ['meal','time','mood'])$$(`[data-g=${g}] .chip`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ans[g]));
     $$('#haveChips .chip').forEach(b=>b.setAttribute('aria-pressed',(ans.have||[]).includes(b.dataset.v)));
-    if(S.res==='d'){$('#go').click()}else if(S.res&&byId(S.res)){const r=$('#result');r.hidden=false;r.dataset.id=S.res;r.innerHTML=dishHTML(byId(S.res),'ask')}
+    if(S.res==='d'){window.__rs=1;$('#go').click();window.__rs=0}else if(S.res&&byId(S.res)){const r=$('#result');r.hidden=false;r.dataset.id=S.res;r.innerHTML=dishHTML(byId(S.res),'ask')}
     if(S.wres&&byId(S.wres)){const r=$('#wres');r.hidden=false;r.dataset.id=S.wres;r.innerHTML=dishHTML(byId(S.wres),'wheel')}
     if(S.fz){Object.assign(fz,S.fz);$$('[data-g=guests] .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===fz.guests));$$('[data-g=fstyle] .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fz.fstyle))}
     const M=S.menu;if(M&&byId(M.m1)&&byId(M.side)&&byId(M.soup)){menu={m1:byId(M.m1),m2:M.m2?byId(M.m2):null,side:byId(M.side),soup:byId(M.soup),rice:M.rice,sweet:M.sweet,sal:M.sal};$('#feast').hidden=false;renderFeast()}
