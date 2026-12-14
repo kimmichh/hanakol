@@ -93,9 +93,9 @@ textarea{min-height:80px;resize:vertical}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;white-space:nowrap}
 .toast.show{opacity:1}
-.tips{margin-top:16px;background:var(--soft);border-radius:16px;padding:12px 14px}.tips-h{font-weight:700;margin:0}.tips dl{margin:0}.tips .tbtn{margin-top:10px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);display:inline-flex;gap:6px;font-size:15px;list-style:none}.tips .tbtn::-webkit-details-marker{display:none}.tips .tbtn::after{content:'▾'}.tips details[open] .tbtn::after{content:'▴'}.tips dt{font-weight:700;margin-top:10px}.tips dd{margin:4px 0 0;line-height:1.7}
+.tips{margin-top:16px}.tips dl{margin:0;padding:4px 14px 12px;background:color-mix(in srgb,var(--acc) 7%,var(--card));border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px}.tips .tbtn{min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--acc) 7%,var(--card));display:flex;justify-content:space-between;align-items:center;font-weight:700;list-style:none;cursor:pointer}.tips .tbtn::-webkit-details-marker{display:none}.tips .tbtn::after{content:'▾';color:var(--acc);font-size:20px}.tips[open] .tbtn{border-radius:16px 16px 0 0}.tips[open] .tbtn::after{content:'▴'}.tips dt{font-weight:700;margin-top:10px}.tips dd{margin:4px 0 0;line-height:1.7}
 .chip .lv{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}.chip .lv i{display:block;height:100%;background:var(--sage)}.chip.low .lv i{background:var(--rose)}
-.low-ask{margin-top:10px;padding:12px;border-radius:14px;background:var(--soft);line-height:1.7}.low-ask .btn{margin-top:8px}
+.low-ask{margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 7%,var(--card));line-height:1.7}.low-ask .btn{margin-top:8px}
 .cstep{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;font:inherit;color:inherit;cursor:pointer;line-height:1.7}
 .cstep .bx{flex:none;width:24px;height:24px;border:2px solid var(--line);border-radius:8px;margin-top:2px;display:grid;place-items:center;font-size:15px}
 .cstep[aria-pressed=true]{opacity:.55;text-decoration:line-through}.cstep[aria-pressed=true] .bx{background:var(--sage);border-color:var(--sage);color:#fff}
@@ -955,8 +955,8 @@ function waMiss(d){const L=ingOf(d),items=(missing[d.id]||[]).map(i=>L[i]);
   return 'https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('هنعمل '+d.n+'، ومحتاجين:\n- '+items.join('\n- '))}
 const TIPS=$('#tips').textContent.trim().split('\n').map(l=>{const p=l.split('|'),a=p.pop(),q=p.pop(),k=p.join('|');return k[0]==='='?{n:k.slice(1),q,a}:{re:new RegExp(k),q,a}});
 function tipsOf(d){const txt=d.n+'¦'+(d.ing||[]).join('، ');const ex=TIPS.filter(t=>t.n===d.n),ot=TIPS.filter(t=>t.re&&t.re.test(txt));const seen=new Set();return ex.concat(ot).filter(t=>!seen.has(t.q)&&seen.add(t.q)).slice(0,4)}
-function tipsHTML(d){const t=tipsOf(d);if(!t.length)return'';const dl=a=>`<dl>${a.map(x=>`<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl>`;
-  return `<div class="tips"><p class="tips-h">💡 ${t.length>1?'نصايح للأكلة دي':'نصيحة للأكلة دي'}</p>${dl(t.slice(0,1))}${t.length>1?`<details><summary class="tbtn">اعرضي ${(t.length-1).toLocaleString('ar-EG')} ${t.length-1>1?'نصايح كمان':'نصيحة كمان'}</summary>${dl(t.slice(1))}</details>`:''}</div>`}
+function tipsHTML(d){const t=tipsOf(d);if(!t.length)return'';
+  return `<details class="tips"><summary class="tbtn">💡 نصايح للأكلة دي (${t.length.toLocaleString('ar-EG')})</summary><dl>${t.map(x=>`<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl></details>`}
 function dishHTML(d,ctx){
   const tags=(d.kind?[TIME[d.t],d.kind==='sw'?'حلو':'مشروب']:[TIME[d.t],MOOD[d.m]].concat((d.ml||'').split('').map(x=>MEAL[x]).filter(Boolean))).map(t=>`<span class="tag">${t}</span>`).join('');
   const mis=missing[d.id]||[],fv=fav.includes(d.id);
@@ -968,7 +968,7 @@ function dishHTML(d,ctx){
   ${mis.length?`<a class="wa" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>`:''}`:''}
   ${d.st.length&&d.st[0]?`<h3>الخطوات</h3><ol>${d.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${tipsHTML(d)}
   <div class="row">${cooking&&cooking.id===d.id?'<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>':`<button class="btn" data-cook="${esc(d.id)}">بطبخها دلوقتي</button>`}${ctx==='ask'?(d.kind==='sw'?'<button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button>':d.kind==='dr'?'<button class="btn ghost" id="againDr">لأ، مشروب تاني</button>':'<button class="btn ghost" id="again">لأ، غيرها</button>'):''}</div>
-  <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>`;
+  <a class="wa" data-share="${esc(d.id)}" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>`;
 }
 $('#go').addEventListener('click',()=>{
   const r=$('#result');r.hidden=false;
@@ -1317,6 +1317,34 @@ function renderCook(){const c=$('#cookCard'),d=cooking&&byId0(cooking.id);if(!d)
   ${tipsHTML(d)}
   <div class="row"><button class="btn sage" id="cDone">خلصت</button><button class="btn ghost" id="cStop">لغيت</button></div>`}
 renderCook();
+// share the recipe as an image (same content as the card) with the WhatsApp opinion message
+function recipeCanvas(d){const W=1080,P=70,F='Tajawal, "Segoe UI", Tahoma, sans-serif',H1='"El Messiri", '+'Tajawal, sans-serif';
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  const wrap=(t,font,max)=>{x.font=font;const out=[];let line='';t.split(' ').forEach(w=>{const tr=line?line+' '+w:w;if(x.measureText(tr).width>max&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out};
+  const n=prefs.ppl||4,ing=ingOf(d,n),st=(d.st||[]).filter(Boolean),blocks=[];
+  blocks.push({f:'700 64px '+H1,lines:wrap(d.n,'700 64px '+H1,W-2*P),lh:84,col:'#3b2a27'});
+  blocks.push({f:'500 34px '+F,lines:[(d.kind==='dr'?'لـ ':'بنطبخ لـ ')+n.toLocaleString('ar-EG')+' أفراد'],lh:50,col:'#8a6f66',gap:10});
+  if(ing.length&&ing[0]){blocks.push({f:'700 42px '+H1,lines:['المكونات'],lh:60,col:'#c8743f',gap:30});
+    ing.forEach(i=>blocks.push({f:'400 36px '+F,lines:wrap(i,'400 36px '+F,W-2*P-34),lh:54,col:'#3b2a27',dot:1}))}
+  if(st.length){blocks.push({f:'700 42px '+H1,lines:['الخطوات'],lh:60,col:'#c8743f',gap:30});
+    st.forEach((t,i)=>blocks.push({f:'400 36px '+F,lines:wrap((i+1).toLocaleString('ar-EG')+'. '+t,'400 36px '+F,W-2*P),lh:54,col:'#3b2a27',gap:8}))}
+  let h=P;blocks.forEach(b=>h+=(b.gap||0)+b.lines.length*b.lh);h+=110;
+  c.width=W;c.height=h;x.fillStyle='#f4e6dc';x.fillRect(0,0,W,h);x.fillStyle='#fffaf6';
+  if(x.roundRect){x.beginPath();x.roundRect(24,24,W-48,h-48,40);x.fill()}else x.fillRect(24,24,W-48,h-48);
+  x.direction='rtl';x.textAlign='right';x.textBaseline='top';let y=P;
+  blocks.forEach(b=>{y+=b.gap||0;x.font=b.f;b.lines.forEach((l,k)=>{if(b.dot&&!k){x.fillStyle='#c8743f';x.beginPath();x.arc(W-P-6,y+21,6,0,7);x.fill()}x.fillStyle=b.col;x.fillText(l,b.dot?W-P-34:W-P,y);y+=b.lh})});
+  x.font='500 30px '+F;x.fillStyle='#8a6f66';x.textAlign='center';x.fillText('هناكل ايه انهاردة؟',W/2,h-90);
+  return c}
+function recipeFile(d){const u=recipeCanvas(d).toDataURL('image/png'),b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+  return new File([a],(d.n.replace(/\s+/g,'-'))+'.png',{type:'image/png'})}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-share]');if(!a)return;const d=byId0(a.dataset.share);if(!d)return;
+  let f;try{f=recipeFile(d)}catch(x){return}
+  const msg='إيه رأيك نعمل '+d.n+' النهاردة؟';
+  if(navigator.canShare&&navigator.canShare({files:[f]})){e.preventDefault();navigator.share({files:[f],text:msg}).catch(()=>{});return}
+  // no file sharing here: save the picture, then WhatsApp opens with the text so she can attach it
+  const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;document.body.appendChild(l);l.click();l.remove();
+  toast('اتحفظت صورة الوصفة، ابعتيها في نفس الشات')},true);
+
 // review WhatsApp lists before sending
 let wrBase='';
 function wrHref(){const out=[...$('#wrList').children].map(c=>c.classList.contains('wrh')?'\n'+c.textContent:(c.querySelector('input').value.trim()?'- '+c.querySelector('input').value.trim():null)).filter(x=>x!=null);$('#wrSend').href=wrBase+encodeURIComponent(out.join('\n').trim())}
