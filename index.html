@@ -31,6 +31,33 @@ svg.pot{width:min(260px,70vw);display:block;margin:6px auto -6px}
 .steam path:nth-child(2){animation-delay:.8s}.steam path:nth-child(3){animation-delay:1.6s}
 @keyframes rise{0%{transform:translateY(8px);opacity:0}40%{opacity:.6}100%{transform:translateY(-14px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.steam path{animation:none;opacity:.4}*{transition:none!important}}
+/* ---- motion ---- */
+.chip,.btn,.tab,.cstep,.heart{transition:transform .14s ease,background-color .2s,border-color .2s,color .2s}
+.chip:active,.btn:active,.tab:active,.heart:active{transform:scale(.95)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.vin{animation:vin .35s ease both}
+@keyframes hpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}.heart.hpop svg{animation:hpop .4s ease}
+.toast{transform:translate(-50%,16px);transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.3,1.2)}.toast.show{transform:translate(-50%,0)}
+@keyframes jig{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) translateY(-3px)}75%{transform:rotate(4deg) translateY(-3px)}}
+svg.pot .lid{transform-box:fill-box;transform-origin:50% 100%}svg.pot.jig .lid{animation:jig .18s linear infinite}svg.pot.jig .steam path{animation-duration:1s}
+.shufT{filter:blur(.4px);opacity:.75}
+.chead{display:flex;align-items:center;gap:12px}.chead>div{flex:1}.chead .why{margin:0}
+svg.cpot{width:78px;flex:none;overflow:visible}
+svg.cpot .steam path{stroke-width:3}
+.cpot .bub circle{fill:var(--rose);animation:bub 1.6s ease-in infinite}.cpot .bub circle:nth-child(2){animation-delay:.5s}.cpot .bub circle:nth-child(3){animation-delay:1s}
+@keyframes bub{0%{transform:translateY(4px);opacity:0}30%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.cpot .fl path{fill:#f2a33a;transform-box:fill-box;transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}.cpot .fl path:nth-child(2){fill:var(--acc);animation-delay:.2s}.cpot .fl path:nth-child(3){animation-delay:.35s}
+@keyframes fl{from{transform:scaleY(.8)}to{transform:scaleY(1.15)}}
+.cprog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.cprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sage),var(--acc));transition:width .6s cubic-bezier(.2,.8,.3,1)}
+@keyframes tick{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}.cstep.tpop .bx{animation:tick .45s ease}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sage) 55%,transparent)}50%{box-shadow:0 0 0 12px transparent}}#cDone.pulse{animation:pulse 1.4s ease-in-out infinite}
+.burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:99}
+.burst i{position:absolute;width:8px;height:12px;border-radius:2px;animation:conf 1.2s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}55%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1}100%{transform:translate(calc(var(--x)*1.1),calc(var(--y) + 140px)) rotate(calc(var(--r)*2));opacity:0}}
+@keyframes cele{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}.done{animation:cele .5s cubic-bezier(.2,.8,.3,1.3) both}
+.done .big{display:block;font-size:44px;animation:bob 1.2s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-6px) rotate(6deg)}}
+.chip.sh.gone{transform:scale(.6);opacity:0;transition:transform .18s,opacity .18s}
+@media(prefers-reduced-motion:reduce){.vin,.done,.done .big,.cstep.tpop .bx,#cDone.pulse,.cpot *{animation:none!important}}
+
 .card{background:var(--card);border-radius:24px;padding:22px 20px;margin-top:18px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgb(80 40 20/.35)}
 .q{font-weight:700;font-size:19px;margin:0 0 12px}
 .q small{display:block;font-weight:400;color:var(--soft);font-size:15px}
@@ -123,8 +150,8 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <path d="M48 76h164v14H48z" fill="#000" opacity=".12"/>
     <path d="M172 92h28v38c0 10-6 18-16 20h-12z" fill="#000" opacity=".1"/>
     <path d="M60 96c0 0 2 30 24 36" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".35"/>
-    <path d="M40 74c0-10 40-18 90-18s90 8 90 18c0 4-4 6-10 6H50c-6 0-10-2-10-6z" fill="var(--rose)"/>
-    <rect x="118" y="44" width="24" height="14" rx="7" fill="var(--soft)"/>
+    <g class="lid"><path d="M40 74c0-10 40-18 90-18s90 8 90 18c0 4-4 6-10 6H50c-6 0-10-2-10-6z" fill="var(--rose)"/>
+    <rect x="118" y="44" width="24" height="14" rx="7" fill="var(--soft)"/></g>
   </svg>
   <h1>هناكل ايه انهاردة؟</h1>
   <p class="hello" id="hello">أهلًا بيكي</p>
@@ -917,6 +944,12 @@ let shown=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daysAgo=s=>{const[a,b,c]=s.split('-').map(Number);return Math.round((new Date().setHours(0,0,0,0)-new Date(a,b-1,c))/864e5)};
 const recent=()=>hist.filter(h=>daysAgo(h.d)<7).map(h=>h.id);
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function burst(x,y,n,big){if(RM)return;const b=document.createElement('div');b.className='burst';b.style.left=x+'px';b.style.top=y+'px';
+  const cols=['var(--acc)','var(--rose)','var(--sage)','#f2c14e'];for(let i=0;i<n;i++){const e=document.createElement('i'),a=Math.random()*Math.PI*2,d=(big?90:30)+Math.random()*(big?150:40);
+    e.style.setProperty('--x',Math.cos(a)*d+'px');e.style.setProperty('--y',(Math.sin(a)*d-(big?90:25))+'px');e.style.setProperty('--r',(Math.random()*540-270)+'deg');e.style.background=cols[i%4];e.style.animationDelay=Math.random()*90+'ms';if(!big){e.style.width='6px';e.style.height='6px';e.style.borderRadius='50%'}b.appendChild(e)}
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1500)}
+const burstAt=(el,n,big)=>{if(!el)return;const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n,big)};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)};
 
 function greet(){
@@ -995,11 +1028,16 @@ function dishHTML(d,ctx){
 }
 $('#go').addEventListener('click',()=>{
   const r=$('#result');r.hidden=false;
-  if(ans.meal==='dr'){showDrink(r);return}
-  if(ans.mood==='sw'||ans.meal==='sw'){showSweet(r);return}
+  if(ans.meal==='dr'){shuffle(()=>showDrink(r));return}
+  if(ans.mood==='sw'||ans.meal==='sw'){shuffle(()=>showSweet(r));return}
   if(ans.mood==='d'){r.innerHTML=`<p class="why">وده كمان قرار</p><h2>النهاردة أجازة</h2><p>إنتي بتطبخي كتير، ومن حقك يوم راحة. اطلبوا من المكان اللي بتحبوه، واستمتعي.</p><a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('النهاردة أجازة من المطبخ، هنطلب ايه؟')}" target="_blank" rel="noopener">ابعتي على واتساب نطلب</a>`;r.scrollIntoView({behavior:'smooth'});return}
-  nextMain(false);
+  shuffle(()=>nextMain(false));
 });
+let shuffling=false;
+function shuffle(fn){if(RM){fn();return}if(shuffling)return;shuffling=true;const r=$('#result');r.hidden=false;r.dataset.id='';
+  r.innerHTML='<p class="why">بدوّرلك على حاجة حلوة…</p><h2 class="shufT">…</h2>';flip(r);const pot=$('svg.pot');if(pot)pot.classList.add('jig');
+  const src=ans.meal==='dr'?DR:(ans.meal==='sw'||ans.mood==='sw')?SW:dishes,h=r.querySelector('.shufT');let n=0;
+  const t=setInterval(()=>{h.textContent=src[Math.floor(Math.random()*src.length)].n;if(++n>9){clearInterval(t);if(pot)pot.classList.remove('jig');shuffling=false;fn()}},65)}
 function flip(r){r.scrollIntoView({behavior:'smooth',block:'start'});r.classList.remove('flip');void r.offsetWidth;r.classList.add('flip')}
 function nextMain(ag){const r=$('#result'),cur=r.dataset.id;r.hidden=false;
   if(ag){if(cur&&!shown.includes(cur))shown.push(cur);const p=askPool();if(p.every(d=>shown.includes(d.id))&&outOf('main',p.length))return}
@@ -1025,6 +1063,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-loosen]');
     if(g==='time')$$('[data-g=time] .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
     toast('وسّعنا '+LOOSE[k][g][1]+'، يلا نشوف')}
   if(k==='sw')showSweet(r);else if(k==='dr')showDrink(r);else nextMain(false)});
+document.addEventListener('click',e=>{const hf=e.target.closest('.heart');if(hf&&!RM){setTimeout(()=>{const id=hf.dataset.fav,n=id&&document.querySelector(`.heart[data-fav="${CSS.escape(id)}"]`);if(n){n.classList.add('hpop');if(n.getAttribute('aria-pressed')==='true')burstAt(n,8)}},0)}},true);
 document.addEventListener('click',e=>{
   if(e.target.id==='again'){bump('chg');nextMain(true);return}
   const pp=e.target.closest('[data-ppl]');if(pp){prefs.ppl=+pp.dataset.ppl;store('prefs',prefs);const box=pp.closest('.dish'),d=byId0(box.dataset.id);if(d){box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}$('#sPpl').value=prefs.ppl;return}
@@ -1038,12 +1077,13 @@ document.addEventListener('click',e=>{
     show('ask');toast(pickOne(['يلا بينا يا '+CHEF()+'، الأكلة متثبتة فوق','على بركة الله يا '+CHEF()+'، أنا معاكي خطوة بخطوة','ريحتها هتملى البيت يا '+CHEF()]));return
   }
   const cm=e.target.closest('[data-cmiss]');if(cm&&cooking){const i=+cm.dataset.cmiss,k=cooking.miss.indexOf(i);k<0?cooking.miss.push(i):cooking.miss.splice(k,1);store('cooking',cooking);renderCook();return}
-  const cs=e.target.closest('[data-cstep]');if(cs&&cooking){const i=+cs.dataset.cstep,k=cooking.steps.indexOf(i);k<0?cooking.steps.push(i):cooking.steps.splice(k,1);store('cooking',cooking);renderCook();return}
+  const cs=e.target.closest('[data-cstep]');if(cs&&cooking){const i=+cs.dataset.cstep,k=cooking.steps.indexOf(i);k<0?cooking.steps.push(i):cooking.steps.splice(k,1);if(k<0)$('#cookCard')._tick=i;store('cooking',cooking);renderCook();return}
   const cp=e.target.closest('[data-cppl]');if(cp&&cooking){cooking.ppl=+cp.dataset.cppl;store('cooking',cooking);renderCook();return}
   if(e.target.id==='cDone'&&cooking){const d=byId0(cooking.id),t=today();
     hist=hist.filter(h=>h.d!==t);hist.push({id:cooking.id,d:t});hist=hist.filter(h=>daysAgo(h.d)<30);store('hist',hist);greet();
     const lowK=d?cookPantry(d,cooking.ppl):[];cooking=null;store('cooking',null);
-    $('#cookCard').innerHTML=`<div class="done">${esc(pickOne(['تسلم إيدك يا '+CHEF()+'، بالهنا والشفا.','عاش يا '+CHEF()+'! أكلة كمان تتسجل باسمك.','بالهنا والشفا يا '+CHEF()+'، تعبك باين في كل لقمة.']))} مش هقترحها تاني الأسبوع ده.</div><div class="low-ask rate-ask">عجبتكم؟${rateBtns(d?d.id:'')}</div>`+(lowK.length?`<div class="low-ask">${joinAr(lowK.map(k=>STAP.find(t=>t.k===k).lb))} ${lowK.length>1?'قربوا يخلصوا':'قرب يخلص'}. أضيف${lowK.length>1?'هم':'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`:'')+'<div class="row"><button class="btn ghost" id="cClose">تمام</button></div>';
+    $('#toast').classList.remove('show');setTimeout(()=>{$('#cookCard').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});setTimeout(()=>burstAt($('#cookCard .done'),60,true),RM?0:380)},0);$('#cookCard')._pct=null;
+    $('#cookCard').innerHTML=`<div class="done"><span class="big">🍽️</span>${esc(pickOne(['تسلم إيدك يا '+CHEF()+'، بالهنا والشفا.','عاش يا '+CHEF()+'! أكلة كمان تتسجل باسمك.','بالهنا والشفا يا '+CHEF()+'، تعبك باين في كل لقمة.']))} مش هقترحها تاني الأسبوع ده.</div><div class="low-ask rate-ask">عجبتكم؟${rateBtns(d?d.id:'')}</div>`+(lowK.length?`<div class="low-ask">${joinAr(lowK.map(k=>STAP.find(t=>t.k===k).lb))} ${lowK.length>1?'قربوا يخلصوا':'قرب يخلص'}. أضيف${lowK.length>1?'هم':'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`:'')+'<div class="row"><button class="btn ghost" id="cClose">تمام</button></div>';
     ['result','wres'].forEach(x=>{const b=$('#'+x),dd=b.dataset.id&&byId0(b.dataset.id);if(dd&&!b.hidden)b.innerHTML=dishHTML(dd,x==='result'?'ask':'wheel')});return}
   if(e.target.id==='cClose'){$('#cookCard').hidden=true;return}
   if(e.target.id==='cStop'&&cooking){cooking=null;store('cooking',null);renderCook();['result','wres'].forEach(x=>{const b=$('#'+x),dd=b.dataset.id&&byId0(b.dataset.id);if(dd&&!b.hidden)b.innerHTML=dishHTML(dd,x==='result'?'ask':'wheel')});toast('اتلغت، ومخصمتش حاجة');return}
@@ -1117,7 +1157,7 @@ $('#save').addEventListener('click',()=>{const sx0=prefs.sex==='m'?'m':'f',sx=$(
 
 // tabs
 let curTab='ask';
-function show(t){curTab=t;if(t==='mine')renderLog();if(t==='week')renderWeek();if(t==='mine')renderStats();$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['ask','week','wheel','feast','mine'].forEach(v=>$('#v-'+v).hidden=v!==t);if(t==='wheel'&&!spinning)drawWheel();window.scrollTo(0,0)}
+function show(t){curTab=t;if(t==='mine')renderLog();if(t==='week')renderWeek();if(t==='mine')renderStats();$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['ask','week','wheel','feast','mine'].forEach(v=>$('#v-'+v).hidden=v!==t);{const v=$('#v-'+t);v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}if(t==='wheel'&&!spinning)drawWheel();window.scrollTo(0,0)}
 $$('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
 
 // feast
@@ -1492,9 +1532,9 @@ function renderShop(days){days=days||weekDays();const n=prefs.ppl||4;SHOP=shopIt
   $('#wkWa').hidden=!need.length;$('#wkBought').hidden=!need.length;
   $('#wkShopCard').hidden=false}
 $('#wkShopCard').addEventListener('click',e=>{const g=e.target.closest('[data-got]'),u=e.target.closest('[data-ungot]');
-  if(g){const it=SHOP.find(x=>x.key===g.dataset.got);if(it){gotIt(it,true);renderShop();toast('تمام، '+it.n+' عندك')}return}
+  if(g){const it=SHOP.find(x=>x.key===g.dataset.got);if(it){const go=()=>{gotIt(it,true);renderShop();toast('تمام، '+it.n+' عندك')};if(RM)go();else{g.classList.add('gone');setTimeout(go,180)}}return}
   if(u){const it=SHOP.find(x=>x.key===u.dataset.ungot);if(it){gotIt(it,false);renderShop();const d=$('#wkShopCard details.have');toast('رجّعنا '+it.n+' للقايمة')}return}
-  if(e.target.id==='wkBought'){SHOP.filter(it=>!hasWhy(it)).forEach(it=>gotIt(it,true));renderShop();toast('تسلم إيدك يا '+CHEF()+'، المطبخ اتملا')}});
+  if(e.target.id==='wkBought'){burstAt(e.target,40,true);SHOP.filter(it=>!hasWhy(it)).forEach(it=>gotIt(it,true));renderShop();toast('تسلم إيدك يا '+CHEF()+'، المطبخ اتملا')}});
 
 // backup
 $('#bkSave').addEventListener('click',()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('hnakl.'))o[k]=localStorage.getItem(k)}
@@ -1506,13 +1546,16 @@ $('#bkFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)retur
 renderPantry();
 function renderCook(){const c=$('#cookCard'),d=cooking&&byId0(cooking.id);if(!d){c.hidden=true;return}c.hidden=false;c.dataset.id='';
   const L=ingOf(d,cooking.ppl),st=(d.st||[]).filter(Boolean),dn=cooking.steps.filter(i=>i<st.length).length,ms=cooking.miss.filter(i=>i<L.length);
-  c.innerHTML=`<p class="why">بتطبخي دلوقتي</p><div class="ttl"><h2>${esc(d.n)}</h2></div>
+  const pct=st.length?Math.round(100*dn/st.length):0,p0=c._pct==null?pct:c._pct;c._pct=pct;
+  c.innerHTML=`<div class="chead"><svg class="cpot" viewBox="0 0 120 96" aria-hidden="true"><g class="steam"><path d="M48 30c-6-8 6-12 0-22"/><path d="M60 28c-6-8 6-12 0-22"/><path d="M72 30c-6-8 6-12 0-22"/></g><g class="bub"><circle cx="48" cy="42" r="3"/><circle cx="61" cy="41" r="2.4"/><circle cx="73" cy="42" r="3.2"/></g><g class="fl"><path d="M44 95c-5-5 0-9-1-15 6 4 8 10 1 15z"/><path d="M60 95c-6-6 0-11-1-18 7 5 9 12 1 18z"/><path d="M76 95c-5-5 0-9-1-15 6 4 8 10 1 15z"/></g><path d="M24 44h72v24c0 9-7 15-16 15H40c-9 0-16-6-16-15z" fill="var(--acc)"/><path d="M20 44h80" stroke="var(--rose)" stroke-width="6" stroke-linecap="round"/><rect x="14" y="50" width="10" height="6" rx="3" fill="var(--soft)"/><rect x="96" y="50" width="10" height="6" rx="3" fill="var(--soft)"/></svg><div><p class="why">بتطبخي دلوقتي${st.length?' · '+AD(pct)+'٪':''}</p><div class="cprog"><i style="width:${p0}%"></i></div></div></div><div class="ttl"><h2>${esc(d.n)}</h2></div>
   <div class="chips ppl">${[2,3,4,5,6,8].map(n=>`<button class="chip" data-cppl="${n}" aria-pressed="${n===cooking.ppl}">${n.toLocaleString('ar-EG')} أفراد</button>`).join('')}</div>
   ${L.length&&L[0]?`<h3>المكونات</h3><p class="hint">علّمي على اللي ناقص.</p><div class="chips ing">${L.map((x,i)=>`<button class="chip" data-cmiss="${i}" aria-pressed="${ms.includes(i)}">${esc(x)}</button>`).join('')}</div>
   ${ms.length?`<a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('ناقصني عشان '+d.n+':\n'+ms.map(i=>'- '+L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${ms.length.toLocaleString('ar-EG')})</a>`:''}`:''}
   ${st.length?`<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}${dn===st.length?' · خلصتي كل الخطوات يا '+esc(CHEF())+'، دوسي «خلصت»':dn&&dn===st.length-1?' · فاضل خطوة واحدة':''}</small></h3>${st.map((x,i)=>`<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i)?'✓':''}</span><span>${esc(x)}</span></button>`).join('')}`:''}
   ${tipsHTML(d)}
-  <div class="row"><button class="btn sage" id="cDone">خلصت</button><button class="btn ghost" id="cStop">لغيت</button></div>`}
+  <div class="row"><button class="btn sage${st.length&&dn===st.length?' pulse':''}" id="cDone">خلصت</button><button class="btn ghost" id="cStop">لغيت</button></div>`;
+  requestAnimationFrame(()=>{const b=c.querySelector('.cprog i');if(b)b.style.width=pct+'%'});
+  if(c._tick!=null){const el=c.querySelector(`[data-cstep="${c._tick}"]`);c._tick=null;if(el){el.classList.add('tpop');burstAt(el.querySelector('.bx'),10)}if(st.length&&dn===st.length){burstAt(c.querySelector('#cDone'),40,true);toast(pickOne(['كل الخطوات خلصت، عاش يا '+CHEF()+'!','برافو يا '+CHEF()+'، فاضل تدوسي «خلصت»']))}}}
 renderCook();
 // share the recipe as an image (same content as the card) with the WhatsApp opinion message
 function recipeCanvas(d){const W=1080,P=70,F='Tajawal, "Segoe UI", Tahoma, sans-serif',H1='"El Messiri", '+'Tajawal, sans-serif';
