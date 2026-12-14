@@ -806,6 +806,8 @@ const fmt=n=>{n=Math.round(n*2)/2;const w=Math.floor(n),f=n-w;return (w?w.toLoca
 const kilo=g=>g>=1000?fmt(g/1000)+' كيلو':(Math.round(g/50)*50).toLocaleString('ar-EG')+' جم';
 function amounts(d,n){return d.tg.filter(t=>PER[t]).map(t=>{const[q,u]=PER[t],tot=q*n;
   if(u.startsWith('جم'))return kilo(tot)+u.slice(2);return fmt(tot)+' '+u})}
+const CHEF=()=>prefs.name?'شيف '+prefs.name:'شيف';
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const NUDGES=['كام سؤال صغيرين، وأنا أختارلك.','مافيش قرار غلط النهاردة، أي حاجة من إيدك حلوة.','خدي نفس، واختاري على مهلك.','قرار واحد بس، وبعدين الباقي سهل.'];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -836,10 +838,10 @@ const recent=()=>hist.filter(h=>daysAgo(h.d)<7).map(h=>h.id);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)};
 
 function greet(){
-  const h=new Date().getHours(),nm=prefs.name?(' يا '+prefs.name):'';
+  const h=new Date().getHours(),nm=prefs.name?(' يا شيف '+prefs.name):' يا شيف';
   $('#hello').textContent=(isRam()?'رمضان كريم':h<12?'صباح الفل':h<17?'نهارك سعيد':'مساء الورد')+nm;
   const n=hist.filter(x=>daysAgo(x.d)<7).length;
-  $('#nudge').textContent=n>=3?('طبختي '+n+' مرات الأسبوع ده، تسلم إيدك.'):NUDGES[new Date().getDate()%NUDGES.length];
+  $('#nudge').textContent=n>=5?('طبختي '+n.toLocaleString('ar-EG')+' مرات الأسبوع ده. مطبخك منوّر يا '+CHEF()+'.'):n>=3?('طبختي '+n.toLocaleString('ar-EG')+' مرات الأسبوع ده، تسلم إيدك.'):NUDGES[new Date().getDate()%NUDGES.length];
   const names=['حد','اتنين','تلات','أربع','خميس','جمعة','سبت'],w=[];
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
     w.push(`<div class="day${i===0?' today':''}${hist.some(x=>x.d===k)?' on':''}">${names[d.getDay()]}<i></i></div>`)}
@@ -921,7 +923,7 @@ document.addEventListener('click',e=>{
   const ck=e.target.closest('[data-cook]');if(ck){bump('ok');const id=ck.dataset.cook;
     cooking={id,ppl:prefs.ppl||4,miss:(missing[id]||[]).slice(),steps:[],at:today()};store('cooking',cooking);renderCook();
     ['result','wres','wkDish'].forEach(x=>{const b=$('#'+x),d=b&&b.dataset.id&&byId0(b.dataset.id);if(d&&!b.hidden&&b.id!=='wkDish')b.innerHTML=dishHTML(d,x==='result'?'ask':'wheel')});
-    show('ask');toast('يلا بينا، الأكلة متثبتة فوق لحد ما تخلصي');return
+    show('ask');toast(pickOne(['يلا بينا يا '+CHEF()+'، الأكلة متثبتة فوق','على بركة الله يا '+CHEF()+'، أنا معاكي خطوة بخطوة','ريحتها هتملى البيت يا '+CHEF()]));return
   }
   const cm=e.target.closest('[data-cmiss]');if(cm&&cooking){const i=+cm.dataset.cmiss,k=cooking.miss.indexOf(i);k<0?cooking.miss.push(i):cooking.miss.splice(k,1);store('cooking',cooking);renderCook();return}
   const cs=e.target.closest('[data-cstep]');if(cs&&cooking){const i=+cs.dataset.cstep,k=cooking.steps.indexOf(i);k<0?cooking.steps.push(i):cooking.steps.splice(k,1);store('cooking',cooking);renderCook();return}
@@ -929,7 +931,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='cDone'&&cooking){const d=byId0(cooking.id),t=today();
     hist=hist.filter(h=>h.d!==t);hist.push({id:cooking.id,d:t});hist=hist.filter(h=>daysAgo(h.d)<30);store('hist',hist);greet();
     const lowK=d?cookPantry(d,cooking.ppl):[];cooking=null;store('cooking',null);
-    $('#cookCard').innerHTML=`<div class="done">بالهنا والشفا، تسلم إيدك. مش هقترحها تاني الأسبوع ده.</div><div class="low-ask rate-ask">عجبتكم؟${rateBtns(d?d.id:'')}</div>`+(lowK.length?`<div class="low-ask">${joinAr(lowK.map(k=>STAP.find(t=>t.k===k).lb))} ${lowK.length>1?'قربوا يخلصوا':'قرب يخلص'}. أضيف${lowK.length>1?'هم':'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`:'')+'<div class="row"><button class="btn ghost" id="cClose">تمام</button></div>';
+    $('#cookCard').innerHTML=`<div class="done">${esc(pickOne(['تسلم إيدك يا '+CHEF()+'، بالهنا والشفا.','عاش يا '+CHEF()+'! أكلة كمان تتسجل باسمك.','بالهنا والشفا يا '+CHEF()+'، تعبك باين في كل لقمة.']))} مش هقترحها تاني الأسبوع ده.</div><div class="low-ask rate-ask">عجبتكم؟${rateBtns(d?d.id:'')}</div>`+(lowK.length?`<div class="low-ask">${joinAr(lowK.map(k=>STAP.find(t=>t.k===k).lb))} ${lowK.length>1?'قربوا يخلصوا':'قرب يخلص'}. أضيف${lowK.length>1?'هم':'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`:'')+'<div class="row"><button class="btn ghost" id="cClose">تمام</button></div>';
     ['result','wres'].forEach(x=>{const b=$('#'+x),dd=b.dataset.id&&byId0(b.dataset.id);if(dd&&!b.hidden)b.innerHTML=dishHTML(dd,x==='result'?'ask':'wheel')});return}
   if(e.target.id==='cClose'){$('#cookCard').hidden=true;return}
   if(e.target.id==='cStop'&&cooking){cooking=null;store('cooking',null);renderCook();['result','wres'].forEach(x=>{const b=$('#'+x),dd=b.dataset.id&&byId0(b.dataset.id);if(dd&&!b.hidden)b.innerHTML=dishHTML(dd,x==='result'?'ask':'wheel')});toast('اتلغت، ومخصمتش حاجة');return}
@@ -1217,7 +1219,7 @@ function renderCook(){const c=$('#cookCard'),d=cooking&&byId0(cooking.id);if(!d)
   <div class="chips ppl">${[2,3,4,5,6,8].map(n=>`<button class="chip" data-cppl="${n}" aria-pressed="${n===cooking.ppl}">${n.toLocaleString('ar-EG')} أفراد</button>`).join('')}</div>
   ${L.length&&L[0]?`<h3>المكونات</h3><p class="hint">علّمي على اللي ناقص.</p><div class="chips ing">${L.map((x,i)=>`<button class="chip" data-cmiss="${i}" aria-pressed="${ms.includes(i)}">${esc(x)}</button>`).join('')}</div>
   ${ms.length?`<a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('ناقصني عشان '+d.n+':\n'+ms.map(i=>'- '+L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${ms.length.toLocaleString('ar-EG')})</a>`:''}`:''}
-  ${st.length?`<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}</small></h3>${st.map((x,i)=>`<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i)?'✓':''}</span><span>${esc(x)}</span></button>`).join('')}`:''}
+  ${st.length?`<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}${dn===st.length?' · خلصتي كل الخطوات يا '+esc(CHEF())+'، دوسي «خلصت»':dn&&dn===st.length-1?' · فاضل خطوة واحدة':''}</small></h3>${st.map((x,i)=>`<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i)?'✓':''}</span><span>${esc(x)}</span></button>`).join('')}`:''}
   ${tipsHTML(d)}
   <div class="row"><button class="btn sage" id="cDone">خلصت</button><button class="btn ghost" id="cStop">لغيت</button></div>`}
 renderCook();
@@ -1249,14 +1251,14 @@ function restore(){
 }
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rate]');if(!r||!r.dataset.rid)return;const id=r.dataset.rid,v=+r.dataset.rate;
   if(rate[id]===v)delete rate[id];else rate[id]=v;store('rate',rate);renderLog();
-  const ra=r.closest('.rate-ask');if(ra)ra.innerHTML=rate[id]===1?'هتطلعلك أكتر بعد كده 😋':rate[id]===-1?'تمام، مش هقترحها كتير بعد كده.':'اتسجل، شكرًا.';
+  const ra=r.closest('.rate-ask');if(ra)ra.innerHTML=rate[id]===1?'يبقى نعيدها قريب يا '+esc(CHEF())+' 😋':rate[id]===-1?'ولا يهمك، مش كل أكلة لازم تعجب. مش هقترحها كتير بعد كده.':'اتسجل. المرة الجاية هنلاقي حاجة تعجبكم أكتر.';
   else toast('اتسجل')});
 document.addEventListener('click',()=>setTimeout(save,0));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 applyRam();greet();renderMine();drawWheel();restore();if(cooking)show('ask');
 if(!prefs.name&&!prefs.skipName){$('#nameAsk').hidden=false;setTimeout(()=>$('#naIn').focus(),300)}
-const naDone=n=>{if(n){prefs.name=n;$('#sName').value=n}else prefs.skipName=true;store('prefs',prefs);greet();$('#nameAsk').hidden=true;if(n)toast('أهلًا يا '+n)};
+const naDone=n=>{if(n){prefs.name=n;$('#sName').value=n}else prefs.skipName=true;store('prefs',prefs);greet();$('#nameAsk').hidden=true;if(n)toast('أهلًا يا شيف '+n+'، المطبخ مطبخك')};
 $('#naOk').addEventListener('click',()=>{const n=$('#naIn').value.trim();if(!n){$('#naIn').focus();return}naDone(n)});
 $('#naIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#naOk').click()});
 $('#naSkip').addEventListener('click',()=>naDone(''));
