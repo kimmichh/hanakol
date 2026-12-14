@@ -103,6 +103,8 @@ textarea{min-height:80px;resize:vertical}
 .pop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:20;padding:20px}.pop[hidden]{display:none}
 .popbox{background:var(--card);border-radius:22px;padding:22px;width:min(360px,100%);box-shadow:0 10px 40px rgba(0,0,0,.2)}
 .rate-sm{margin-top:6px;gap:6px}.rate-sm .chip{min-height:32px;padding:4px 10px;font-size:13px}
+#waRev .popbox{max-height:88vh;overflow:auto}.wr{display:flex;gap:8px;align-items:center;margin-top:8px}.wr input{flex:1;margin:0}.wr .x{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font-size:18px;cursor:pointer}
+#wrSend{text-align:center;text-decoration:none}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
@@ -287,6 +289,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <button class="tab" role="tab" data-t="mine" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>القاموس</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="pop" id="waRev" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="wrT">
+  <p class="q" id="wrT">راجعي قبل ما تبعتي<small>عدّلي الكمية زي ما انتي عايزة، أو امسحي اللي مش محتاجاه.</small></p>
+  <div id="wrList"></div>
+  <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
+  <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+</div></div>
 <div class="pop" id="nameAsk" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="naT">
   <p class="q" id="naT">أهلًا بيكي 🌿<small>اسمك إيه عشان أسلّم عليكي؟</small></p>
   <input type="text" id="naIn" maxlength="20" placeholder="اسمك" autocomplete="given-name">
@@ -1103,9 +1111,11 @@ function renderWeek(){
   renderShop(days)}
 function renderShop(days){const n=prefs.ppl||4,tot={},other={};const hv=t=>wkHave.includes(t)||(t==='مفروم'&&wkHave.includes('لحمة'));
   days.filter(Boolean).forEach(d=>{d.tg.filter(t=>['فراخ','لحمة','مفروم','سمك'].includes(t)&&!hv(t)).forEach(t=>tot[t]=(tot[t]||0)+PER[t][0]*n);
-    d.ing.forEach(x=>{const w=x.trim();if(!/فراخ|فرخة|لحمة|سمك|جمبري|كبدة|كفتة|مفروم|ستيك|أوراك|صدور|ريش|عكاوي|كوارع|بطة|حمام|أرنب|كاليماري|سردين|فيليه|بلطي|سجق|بسطرمة/.test(w))other[w]=(other[w]||0)+1})});
+    const PR=/فراخ|فرخة|لحمة|سمك|جمبري|كبدة|كفتة|مفروم|ستيك|أوراك|صدور|ريش|عكاوي|كوارع|بطة|حمام|أرنب|كاليماري|سردين|فيليه|بلطي|سجق|بسطرمة|^مية|مرقة/;
+    if(QTY[d.n])QTY[d.n].forEach(x=>{if(PR.test(x.r))return;if(x.q==null){if(!(x.r in other))other[x.r]=null}else other[x.r]=(other[x.r]||0)+x.q*n/4});
+    else d.ing.forEach(x=>{const w=x.trim();if(!PR.test(w)&&!(w in other))other[w]=null})});
   const main=Object.keys(tot).map(t=>kilo(tot[t])+PER[t][1].slice(2));
-  const rest=Object.keys(other).sort((a,b)=>other[b]-other[a]);
+  const rest=Object.keys(other).sort((a,b)=>(other[b]!=null)-(other[a]!=null)).map(r=>other[r]==null?r:fq(other[r],r));
   $('#wkPpl').textContent='محسوبة على '+n.toLocaleString('ar-EG')+' أفراد، ومن غير اللي قلتي إنه عندك';
   $('#wkShop').innerHTML=`<h3>الجزارة والفراخ والسمك</h3><p class="amt">${main.map(esc).join('، ')||'مافيش'}</p><h3>الخضار والبقالة</h3><p class="amt">${rest.map(esc).join('، ')}</p>`;
   $('#wkWa').href='https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('مشتريات الأسبوع:\n'+main.map(x=>'- '+x).join('\n')+'\n\nوكمان:\n'+rest.map(x=>'- '+x).join('\n'));
@@ -1150,18 +1160,18 @@ function save(){
 
 // pantry: staples tracked in base units, deducted automatically when she cooks
 const STAP=[
- {k:'رز',re:/^رز( بسمتي| مصري)?$|^رز /,u:{'كوباية':1,'كيلو':5,'جم':.005},full:10,low:2,lb:'رز'},
- {k:'مكرونة',re:/مكرونة|إسباجتي|اسباجتي|لسان عصفور|شعرية/,u:{'جم':1,'كيلو':1000,'كوباية':100},full:1000,low:250,lb:'مكرونة'},
- {k:'زيت',re:/^زيت(?! زيتون)/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':16},full:66,low:10,lb:'زيت'},
- {k:'سمنة',re:/^سمن/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':16},full:64,low:8,lb:'سمنة'},
- {k:'سكر',re:/^سكر$|^سكر /,u:{'كوباية':1,'معلقة كبيرة':1/16,'معلقة صغيرة':1/48,'جم':.005,'كيلو':5},full:5,low:1,lb:'سكر'},
- {k:'دقيق',re:/^دقيق/,u:{'كوباية':1,'معلقة كبيرة':1/16,'معلقة صغيرة':1/48,'جم':1/140,'كيلو':7},full:7,low:1.5,lb:'دقيق'},
- {k:'بصل',re:/^بصل(ة)?( (?!أخضر)|$)/,u:{'حبة':1,'كيلو':8,'جم':.008},full:10,low:3,lb:'بصل'},
- {k:'طماطم',re:/^طماطم|^طماطماية/,u:{'حبة':1,'كيلو':8,'جم':.008},full:12,low:3,lb:'طماطم'},
- {k:'توم',re:/^توم/,u:{'فص':1,'راس':10,'رأس':10},full:30,low:6,lb:'توم'},
- {k:'صلصة',re:/^صلصة/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':4,'علبة':20},full:20,low:4,lb:'صلصة'},
- {k:'بيض',re:/^بيض(ة)?$/,u:{'حبة':1},full:30,low:4,lb:'بيض'},
- {k:'لبن',re:/^لبن$|^لبن /,u:{'كوباية':1,'لتر':4},full:4,low:1,lb:'لبن'}];
+ {k:'رز',re:/^رز( بسمتي| مصري)?$|^رز /,u:{'كوباية':1,'كيلو':5,'جم':.005},full:10,low:2,lb:'رز',buy:'٢ كيلو رز مصري'},
+ {k:'مكرونة',re:/مكرونة|إسباجتي|اسباجتي|لسان عصفور|شعرية/,u:{'جم':1,'كيلو':1000,'كوباية':100},full:1000,low:250,lb:'مكرونة',buy:'٢ كيس مكرونة (نص كيلو)'},
+ {k:'زيت',re:/^زيت(?! زيتون)/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':16},full:66,low:10,lb:'زيت',buy:'١ لتر زيت عباد الشمس'},
+ {k:'سمنة',re:/^سمن/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':16},full:64,low:8,lb:'سمنة',buy:'١ كيلو سمنة'},
+ {k:'سكر',re:/^سكر$|^سكر /,u:{'كوباية':1,'معلقة كبيرة':1/16,'معلقة صغيرة':1/48,'جم':.005,'كيلو':5},full:5,low:1,lb:'سكر',buy:'٢ كيلو سكر أبيض'},
+ {k:'دقيق',re:/^دقيق/,u:{'كوباية':1,'معلقة كبيرة':1/16,'معلقة صغيرة':1/48,'جم':1/140,'كيلو':7},full:7,low:1.5,lb:'دقيق',buy:'١ كيلو دقيق أبيض متعدد الاستخدامات'},
+ {k:'بصل',re:/^بصل(ة)?( (?!أخضر)|$)/,u:{'حبة':1,'كيلو':8,'جم':.008},full:10,low:3,lb:'بصل',buy:'٢ كيلو بصل أحمر'},
+ {k:'طماطم',re:/^طماطم|^طماطماية/,u:{'حبة':1,'كيلو':8,'جم':.008},full:12,low:3,lb:'طماطم',buy:'٢ كيلو طماطم'},
+ {k:'توم',re:/^توم/,u:{'فص':1,'راس':10,'رأس':10},full:30,low:6,lb:'توم',buy:'٣ رؤوس توم بلدي'},
+ {k:'صلصة',re:/^صلصة/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':4,'علبة':20},full:20,low:4,lb:'صلصة',buy:'١ برطمان صلصة طماطم'},
+ {k:'بيض',re:/^بيض(ة)?$/,u:{'حبة':1},full:30,low:4,lb:'بيض',buy:'١ طبق بيض (٣٠ بيضة)'},
+ {k:'لبن',re:/^لبن$|^لبن /,u:{'كوباية':1,'لتر':4},full:4,low:1,lb:'لبن',buy:'١ لتر لبن كامل الدسم'}];
 let pantry=load('pantry',{lv:{},shop:[],asked:[]});if(!pantry.lv)pantry.lv={};if(!pantry.shop)pantry.shop=[];if(!pantry.asked)pantry.asked=[];
 const savePantry=()=>store('pantry',pantry);
 function useOf(d,n){const Q=QTY[d.n];if(!Q)return{};const out={};Q.forEach(x=>{if(x.q==null)return;let r=x.r,unit='';
@@ -1176,7 +1186,7 @@ function renderPantry(){const tr=STAP.filter(t=>pantry.lv[t.k]!=null);
     return `<button class="chip${on&&pantry.lv[t.k]<t.low?' low':''}" data-pk="${t.k}" aria-pressed="${on}">${t.lb}${on?`<span class="lv"><i style="width:${Math.max(4,Math.min(100,pc))}%"></i></span>`:''}</button>`}).join('');
   $('#pShopBox').hidden=!pantry.shop.length;
   $('#pShop').innerHTML=pantry.shop.map(k=>`<button class="chip" data-pbuy="${k}" aria-pressed="false">${STAP.find(t=>t.k===k).lb} ✓</button>`).join('');
-  $('#pWa').href='https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('محتاجين نشتري:\n'+pantry.shop.map(k=>'- '+STAP.find(t=>t.k===k).lb).join('\n'))}
+  $('#pWa').href='https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('محتاجين نشتري:\n'+pantry.shop.map(k=>'- '+STAP.find(t=>t.k===k).buy).join('\n'))}
 document.addEventListener('click',e=>{
   const pk=e.target.closest('[data-pk]');if(pk){const k=pk.dataset.pk,st=STAP.find(t=>t.k===k);pantry.asked=pantry.asked.filter(x=>x!==k);if(pantry.lv[k]==null){pantry.lv[k]=st.full}else{delete pantry.lv[k];pantry.shop=pantry.shop.filter(x=>x!==k)}savePantry();renderPantry();return}
   const pb=e.target.closest('[data-pbuy]');if(pb){const k=pb.dataset.pbuy,st=STAP.find(t=>t.k===k);pantry.shop=pantry.shop.filter(x=>x!==k);pantry.asked=pantry.asked.filter(x=>x!==k);if(pantry.lv[k]!=null)pantry.lv[k]=st.full;savePantry();renderPantry();toast(st.lb+' رجع مليان');return}
@@ -1200,6 +1210,19 @@ function renderCook(){const c=$('#cookCard'),d=cooking&&byId0(cooking.id);if(!d)
   ${tipsHTML(d)}
   <div class="row"><button class="btn sage" id="cDone">خلصت</button><button class="btn ghost" id="cStop">لغيت</button></div>`}
 renderCook();
+// review WhatsApp lists before sending
+let wrBase='';
+function wrHref(){const out=[...$('#wrList').children].map(c=>c.classList.contains('wrh')?'\n'+c.textContent:(c.querySelector('input').value.trim()?'- '+c.querySelector('input').value.trim():null)).filter(x=>x!=null);$('#wrSend').href=wrBase+encodeURIComponent(out.join('\n').trim())}
+function wrRow(v){return `<div class="wr"><input type="text" value="${esc(v)}" aria-label="الحاجة والكمية"><button class="x" data-wrx aria-label="امسحي">×</button></div>`}
+document.addEventListener('click',e=>{const a=e.target.closest('a.wa');if(!a||!/الناقص|المشتريات|المنيو/.test(a.textContent)||!a.href.includes('text='))return;
+  const txt=decodeURIComponent(a.href.split('text=')[1]||''),ls=txt.split('\n');if(!ls.some(l=>l.startsWith('- ')))return;e.preventDefault();
+  wrBase=a.href.split('text=')[0]+'text=';
+  $('#wrList').innerHTML=ls.filter(l=>l.trim()).map(l=>l.startsWith('- ')?wrRow(l.slice(2)):`<p class="f wrh">${esc(l)}</p>`).join('');$('#waRev').hidden=false;wrHref()},true);
+$('#wrList').addEventListener('input',wrHref);
+$('#wrList').addEventListener('click',e=>{const x=e.target.closest('[data-wrx]');if(x){x.closest('.wr').remove();wrHref()}});
+$('#wrAdd').addEventListener('click',()=>{$('#wrList').insertAdjacentHTML('beforeend',wrRow(''));const ins=$$('#wrList input');ins[ins.length-1].focus()});
+$('#wrBack').addEventListener('click',()=>$('#waRev').hidden=true);
+$('#wrSend').addEventListener('click',()=>setTimeout(()=>$('#waRev').hidden=true,300));
 function restore(){
   const S=load('state',null);if(!S)return;
   if(S.day===today()){
