@@ -94,6 +94,8 @@ textarea{min-height:80px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;white-space:nowrap}
 .toast.show{opacity:1}
 .tips{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}.tips dt{font-weight:700;margin-top:10px}.tips dd{margin:4px 0 0;line-height:1.7}
+.chip .lv{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}.chip .lv i{display:block;height:100%;background:var(--sage)}.chip.low .lv i{background:var(--rose)}
+.low-ask{margin-top:10px;padding:12px;border-radius:14px;background:var(--soft);line-height:1.7}.low-ask .btn{margin-top:8px}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
@@ -161,6 +163,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </section>
 
 <section id="v-week" hidden>
+  <div class="card" id="pCard">
+    <p class="q">الأساسيات في البيت<small id="pHint">علّمي مرة واحدة على اللي دايمًا عندكم. لما تدوسي «تمام، هنعمل دي» هخصم المقادير لوحدي، وأقولك لما حاجة تقرب تخلص.</small></p>
+    <div class="chips" id="pChips"></div>
+    <div id="pShopBox" hidden>
+      <p class="f">محتاجين نشتري<small class="hint" style="display:block">دوسي على اللي اشتريتيه، وهيرجع مليان.</small></p>
+      <div class="chips" id="pShop"></div>
+      <a class="wa" id="pWa" target="_blank" rel="noopener">ابعتي الناقص على واتساب</a>
+    </div>
+  </div>
   <div class="card">
     <p class="q">خطة الأسبوع<small>غدا لكل يوم من السبت للجمعة، متنوع ومن غير تكرار. دوسي ↻ لأي يوم مش عاجبك.</small></p>
     <p class="f">عندك إيه في التلاجة والفريزر؟<small class="hint" style="display:block">اختاري، والخطة هتتعمل منه الأول. سيبيها فاضية لو هتشتري كل حاجة.</small></p>
@@ -249,6 +260,11 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <input type="tel" id="sPhone" inputmode="tel" placeholder="2010xxxxxxxx" dir="ltr">
     <p class="hint">بالكود الدولي من غير +. لو سبتيه فاضي، واتساب هيسألك تبعتي لمين.</p>
     <div class="row"><button class="btn sage" id="save">حفظ</button></div>
+    <details style="margin-top:14px"><summary>نسخة احتياطية</summary>
+      <p class="hint">احفظي ملف فيه كل حاجة (أكلاتك، المفضلة، المخزن، الإعدادات)، عشان لو غيرتي الموبايل أو اتمسح المتصفح.</p>
+      <div class="row"><button class="btn sage" id="bkSave">احفظي نسخة</button><button class="btn ghost" id="bkLoad">رجّعي من ملف</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </details>
     <details style="margin-top:14px"><summary>إحصائيات الاستخدام</summary><ul class="list" id="stats"></ul></details>
     <p class="hint">كل حاجة متسجلة على الموبايل ده بس. ضيفي الصفحة للشاشة الرئيسية من قايمة المتصفح عشان تفتح زي التطبيق.</p>
   </div>
@@ -868,7 +884,8 @@ document.addEventListener('click',e=>{
     const box=fb.closest('.dish');if(box){const d=byId0(id);if(d)box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}renderMine();toast(k<0?'اتضافت للمفضلة':'اتشالت من المفضلة');return}
   const ck=e.target.closest('[data-cook]');if(ck){bump('ok');
     const id=ck.dataset.cook,t=today();hist=hist.filter(h=>h.d!==t);hist.push({id,d:t});hist=hist.filter(h=>daysAgo(h.d)<30);store('hist',hist);greet();
-    ck.closest('.row').insertAdjacentHTML('afterend','<div class="done">بالهنا والشفا. مش هقترحها تاني الأسبوع ده.</div>');ck.disabled=true;
+    const dd=byId0(id),lowK=dd?cookPantry(dd):[];
+    ck.closest('.row').insertAdjacentHTML('afterend','<div class="done">بالهنا والشفا. مش هقترحها تاني الأسبوع ده.</div>'+(lowK.length?`<div class="low-ask">${joinAr(lowK.map(k=>STAP.find(t=>t.k===k).lb))} ${lowK.length>1?'قربوا يخلصوا':'قرب يخلص'}. أضيف${lowK.length>1?'هم':'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`:''));ck.disabled=true;
   }
 });
 
@@ -1103,6 +1120,49 @@ function save(){
   store('state',{day:today(),tab:curTab,ans,res:$('#result').hidden?null:($('#result').dataset.id||(ans.mood==='d'?'d':null)),
     wres:$('#wres').hidden?null:$('#wres').dataset.id,menu:m,fz,shown});
 }
+
+// pantry: staples tracked in base units, deducted automatically when she cooks
+const STAP=[
+ {k:'رز',re:/^رز( بسمتي| مصري)?$|^رز /,u:{'كوباية':1,'كيلو':5,'جم':.005},full:10,low:2,lb:'رز'},
+ {k:'مكرونة',re:/مكرونة|إسباجتي|اسباجتي|لسان عصفور|شعرية/,u:{'جم':1,'كيلو':1000,'كوباية':100},full:1000,low:250,lb:'مكرونة'},
+ {k:'زيت',re:/^زيت(?! زيتون)/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':16},full:66,low:10,lb:'زيت'},
+ {k:'سمنة',re:/^سمن/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':16},full:64,low:8,lb:'سمنة'},
+ {k:'سكر',re:/^سكر$|^سكر /,u:{'كوباية':1,'معلقة كبيرة':1/16,'معلقة صغيرة':1/48,'جم':.005,'كيلو':5},full:5,low:1,lb:'سكر'},
+ {k:'دقيق',re:/^دقيق/,u:{'كوباية':1,'معلقة كبيرة':1/16,'معلقة صغيرة':1/48,'جم':1/140,'كيلو':7},full:7,low:1.5,lb:'دقيق'},
+ {k:'بصل',re:/^بصل(ة)?( (?!أخضر)|$)/,u:{'حبة':1,'كيلو':8,'جم':.008},full:10,low:3,lb:'بصل'},
+ {k:'طماطم',re:/^طماطم|^طماطماية/,u:{'حبة':1,'كيلو':8,'جم':.008},full:12,low:3,lb:'طماطم'},
+ {k:'توم',re:/^توم/,u:{'فص':1,'راس':10,'رأس':10},full:30,low:6,lb:'توم'},
+ {k:'صلصة',re:/^صلصة/,u:{'معلقة كبيرة':1,'معلقة صغيرة':1/3,'كوباية':4,'علبة':20},full:20,low:4,lb:'صلصة'},
+ {k:'بيض',re:/^بيض(ة)?$/,u:{'حبة':1},full:30,low:4,lb:'بيض'},
+ {k:'لبن',re:/^لبن$|^لبن /,u:{'كوباية':1,'لتر':4},full:4,low:1,lb:'لبن'}];
+let pantry=load('pantry',{lv:{},shop:[],asked:[]});if(!pantry.lv)pantry.lv={};if(!pantry.shop)pantry.shop=[];if(!pantry.asked)pantry.asked=[];
+const savePantry=()=>store('pantry',pantry);
+function useOf(d,n){const Q=QTY[d.n];if(!Q)return{};const out={};Q.forEach(x=>{if(x.q==null)return;let r=x.r,unit='';
+  for(const u of ['معلقة كبيرة','معلقة صغيرة','كوباية','كيلو','جم','حبة','فص','علبة','لتر','راس','رأس'])if(r.startsWith(u+' ')){unit=u;r=r.slice(u.length+1);break}
+  const st=STAP.find(t=>t.re.test(r));if(!st)return;const f=st.u[unit];if(f==null)return;out[st.k]=(out[st.k]||0)+x.q*n/4*f});return out}
+function cookPantry(d){const used=useOf(d,prefs.ppl||4),low=[];Object.keys(used).forEach(k=>{if(pantry.lv[k]==null)return;const st=STAP.find(t=>t.k===k);
+  const was=pantry.lv[k];pantry.lv[k]=Math.max(0,was-used[k]);if(pantry.lv[k]<st.low&&!pantry.shop.includes(k)&&!pantry.asked.includes(k)){low.push(k);pantry.asked.push(k)}});savePantry();renderPantry();return low}
+const joinAr=a=>a.length<2?a.join(''):a.slice(0,-1).join('، ')+' و'+a[a.length-1];
+function renderPantry(){const tr=STAP.filter(t=>pantry.lv[t.k]!=null);
+  $('#pHint').hidden=tr.length>0;
+  $('#pChips').innerHTML=STAP.map(t=>{const on=pantry.lv[t.k]!=null,pc=on?Math.round(100*pantry.lv[t.k]/t.full):0;
+    return `<button class="chip${on&&pantry.lv[t.k]<t.low?' low':''}" data-pk="${t.k}" aria-pressed="${on}">${t.lb}${on?`<span class="lv"><i style="width:${Math.max(4,Math.min(100,pc))}%"></i></span>`:''}</button>`}).join('');
+  $('#pShopBox').hidden=!pantry.shop.length;
+  $('#pShop').innerHTML=pantry.shop.map(k=>`<button class="chip" data-pbuy="${k}" aria-pressed="false">${STAP.find(t=>t.k===k).lb} ✓</button>`).join('');
+  $('#pWa').href='https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('محتاجين نشتري:\n'+pantry.shop.map(k=>'- '+STAP.find(t=>t.k===k).lb).join('\n'))}
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pk]');if(pk){const k=pk.dataset.pk,st=STAP.find(t=>t.k===k);pantry.asked=pantry.asked.filter(x=>x!==k);if(pantry.lv[k]==null){pantry.lv[k]=st.full}else{delete pantry.lv[k];pantry.shop=pantry.shop.filter(x=>x!==k)}savePantry();renderPantry();return}
+  const pb=e.target.closest('[data-pbuy]');if(pb){const k=pb.dataset.pbuy,st=STAP.find(t=>t.k===k);pantry.shop=pantry.shop.filter(x=>x!==k);pantry.asked=pantry.asked.filter(x=>x!==k);if(pantry.lv[k]!=null)pantry.lv[k]=st.full;savePantry();renderPantry();toast(st.lb+' رجع مليان');return}
+  const ps=e.target.closest('[data-pshop]');if(ps){ps.dataset.pshop.split(',').forEach(k=>{if(!pantry.shop.includes(k))pantry.shop.push(k)});savePantry();renderPantry();ps.closest('.low-ask').innerHTML='تمام، بقى في قايمة «محتاجين نشتري» في صفحة الأسبوع.';return}
+});
+// backup
+$('#bkSave').addEventListener('click',()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('hnakl.'))o[k]=localStorage.getItem(k)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'hanakol',v:1,at:new Date().toISOString(),data:o})],{type:'application/json'}));a.download='hanakol-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('اتحفظ الملف')});
+$('#bkLoad').addEventListener('click',()=>$('#bkFile').click());
+$('#bkFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='hanakol'||!j.data)throw 0;
+  Object.keys(j.data).forEach(k=>{if(k.startsWith('hnakl.'))localStorage.setItem(k,j.data[k])});toast('رجعت كل حاجة');setTimeout(()=>location.reload(),800)}catch(x){toast('الملف ده مش نسخة من التطبيق')}};r.readAsText(f);e.target.value=''});
+
+renderPantry();
 function restore(){
   const S=load('state',null);if(!S)return;
   if(S.day===today()){
