@@ -268,6 +268,8 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <input type="text" id="sName" maxlength="20">
     <label class="f" for="sRam">وضع رمضان</label>
     <select id="sRam"><option value="auto">تلقائي (يشتغل لوحده في رمضان)</option><option value="on">شغال دلوقتي</option><option value="off">مقفول</option></select>
+    <label class="f" for="sSex">نكلمك إزاي؟</label>
+    <select id="sSex"><option value="f">ست</option><option value="m">راجل</option></select>
     <label class="f" for="sPpl">بنطبخ عادةً لكام فرد؟</label>
     <select id="sPpl"><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option><option value="5">٥</option><option value="6">٦</option><option value="8">٨</option></select>
     <label class="f" for="sPhone">رقم واتساب اللي هتبعتي له (اختياري)</label>
@@ -300,8 +302,9 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
 </div></div>
 <div class="pop" id="nameAsk" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="naT">
-  <p class="q" id="naT">أهلًا بيكي 🌿<small>اسمك إيه عشان أسلّم عليكي؟</small></p>
+  <p class="q" id="naT">أهلًا وسهلًا 🌿<small>اسمك إيه عشان أسلّم عليك؟</small></p>
   <input type="text" id="naIn" maxlength="20" placeholder="اسمك" autocomplete="given-name">
+  <div class="chips" id="naSex" style="margin:14px 0 4px"><button class="chip" data-sx="f" aria-pressed="true">أنا ست</button><button class="chip" data-sx="m" aria-pressed="false">أنا راجل</button></div>
   <div class="row"><button class="btn" id="naOk">يلا بينا</button><button class="btn ghost" id="naSkip">بعدين</button></div>
 </div></div>
 
@@ -888,6 +891,20 @@ const bump=k=>{stats[k]=(stats[k]||0)+1;store('stats',stats)};
 let hist=load('hist',[]);
 {const t0=new Date(),k=t0.getFullYear()+'-'+(t0.getMonth()+1)+'-'+t0.getDate();if(!stats.days.includes(k)){stats.days.push(k);stats.days=stats.days.slice(-60);store('stats',stats)}}
 let prefs=load('prefs',{name:'',phone:''});if(!prefs.ppl)prefs.ppl=4;
+const GM={"بيكي":"بيك","اكتبي":"اكتب","عايزة":"عايز","دوسي":"دوس","سيبيها":"سيبها","علّمي":"علّم","تدوسي":"تدوس","اشتريتيه":"اشتريته","ابعتي":"ابعت","اختاري":"اختار","اعمليلي":"اعملّي","تجاوبي":"تجاوب","لفّي":"لفّ","إنتي":"إنت","ضيفي":"ضيف","احفظيها":"احفظها","دوري":"دور","رجّعي":"رجّع","طبختي":"طبخت","عليكي":"عليك","هتبعتي":"هتبعت","سبتيه":"سبته","تبعتي":"تبعت","احفظي":"احفظ","غيرتي":"غيرت","راجعي":"راجع","عدّلي":"عدّل","انتي":"انت","امسحي":"امسح","محتاجاه":"محتاجه","جهّزي":"جهّز","وابعتي":"وابعت","اغسليه":"اغسله","ونقّيه":"ونقّه","نقعتيه":"نقعته","قلّبيه":"قلّبه","زودي":"زود","وطلّعيه":"وطلّعه","وزودي":"وزود","تنزلي":"تنزل","انقعيه":"انقعه","وغيري":"وغير","استعملي":"استعمل","وانقعيه":"وانقعه","وحطي":"وحط","املي":"املا","رصيه":"رصه","اسلقي":"اسلق","وقشري":"وقشر","اقطعي":"اقطع","اسلقيه":"اسلقه","اقلبيه":"اقلبه","واغسليه":"واغسله","وكرري":"وكرر","اغسليها":"اغسلها","ونشفيها":"ونشفها","تقطعيها":"تقطعها","حطيها":"حطها","شيليها":"شيلها","وقلبي":"وقلب","قطعيه":"قطعه","ورشي":"ورش","وسيبيه":"وسيبه","ونشفيه":"ونشفه","ادهنيه":"ادهنه","البسي":"البس","وانتي":"وانت","بتقشري":"بتقشر","وقشريه":"وقشره","اغسلي":"اغسل","نضفيها":"نضفها","وشوّحيها":"وشوّحها","شوّحيها":"شوّحها","سخني":"سخن","سيبيه":"سيبه","فكّيه":"فكّه","اعصري":"اعصر","واعجني":"واعجن","وحطيها":"وحطها","اعرفي":"اعرف","شكيتي":"شكيت","رتبي":"رتب","ودوسي":"ودوس","وحطيه":"وحطه","اطحني":"اطحن","نشفيه":"نشفه","حمري":"حمر","صبي":"صب","بتقلبي":"بتقلب","اضربيه":"اضربه","طلعيها":"طلعها","حطي":"حط","وسيبيها":"وسيبها","حمصيه":"حمصه","وصبي":"وصب","وقلبيهم":"وقلبهم","ابشري":"ابشر","وسيبيهم":"وسيبهم","عايزاه":"عايزه","اعملي":"اعمل","واكسري":"واكسر","وغطي":"وغط","سيبي":"سيب","انقعيها":"انقعها","ابدأي":"ابدأ","حابة":"حابب","شوحي":"شوح","حمريه":"حمره","اسلقيها":"اسلقها","وشيلي":"وشيل","ادخليها":"ادخلها","تقطعيه":"تقطعه","وقطعيها":"وقطعها","تدخلي":"تدخل","جمديها":"جمدها","وزوديها":"وزودها","شوحيه":"شوحه","كملي":"كمل","حمصي":"حمص","بتصبيه":"بتصبه","وافركي":"وافرك","تفرديها":"تفردها","اقفليها":"اقفلها","واضغطي":"واضغط","ادهني":"ادهن","وارفعي":"وارفع","نزلتيه":"نزلته","دوبي":"دوب","حطيه":"حطه","حركي":"حرك","شيليه":"شيله","ادخلي":"ادخل","وطلعيها":"وطلعها","تحطي":"تحط","وغطسيه":"وغطسه","افردي":"افرد","وادهني":"وادهن","تطبقيها":"تطبقها","قطعيها":"قطعها","وتتبليها":"وتتبلها","شيلي":"شيل","وحمريها":"وحمرها","بتشتغلي":"بتشتغل","وادهنيه":"وادهنه","غطسي":"غطس","وصبيها":"وصبها","وافركيه":"وافركه","سقعيه":"سقعه","وشيليها":"وشيلها","قشري":"قشر","وقطعيه":"وقطعه","وصبيه":"وصبه","وقطعي":"وقطع","اضربيها":"اضربها","صبيه":"صبه","وقدميه":"وقدمه","اعصريه":"اعصره","ودوقيه":"ودوقه","تضيفي":"تضيف","قدميه":"قدمه","قدميها":"قدمها","اضربي":"اضرب","اضربيهم":"اضربهم","انقعي":"انقع","افركيه":"افركه","واعصريه":"واعصره","وقدميها":"وقدمها","قطعي":"قطع","بلّي":"بلّ","واعجنيه":"واعجنه","واربطيه":"واربطه","بتعصري":"بتعصر","وضيفي":"وضيف","اخلطي":"اخلط","اخفقيهم":"اخفقهم","واخفقيه":"واخفقه","قلبي":"قلب","كسريه":"كسره","ووزعي":"ووزع","وزعي":"وزع","افرديها":"افردها","واسلقيه":"واسلقه","وضيفيه":"وضيفه","وزعيه":"وزعه","وزعيها":"وزعها","وافركيها":"وافركها","ادهنيها":"ادهنها","غطسيها":"غطسها","واخفقي":"واخفق","واعصري":"واعصر","رصي":"رص","وحمصي":"وحمص","واطحنيه":"واطحنه","سيحي":"سيح","وافرديه":"وافرده","صبيها":"صبها","اغرفي":"اغرف","وقلبيها":"وقلبها","ولفيه":"ولفه","اخفقي":"اخفق","لفي":"لف","واقلبيه":"واقلبه","غمسي":"غمس","شكلي":"شكل","وافرديها":"وافردها","وادخلي":"وادخل","واخلطيه":"واخلطه","ودوسيه":"ودوسه","اقلبيها":"اقلبها","اهرسيه":"اهرسه","واهرسيه":"واهرسه","رشي":"رش","وشوحي":"وشوح","افرميه":"افرمه","اكسري":"اكسر","تقلبي":"تقلب","طلعيه":"طلعه","وحركي":"وحرك","وحمريه":"وحمره","اهرسيها":"اهرسها","افرمي":"افرم","اهرسي":"اهرس","نشفيها":"نشفها","وقلبيه":"وقلبه","قشريه":"قشره","بتضيفي":"بتضيف","واضربي":"واضرب","افرديه":"افرده","واعملي":"واعمل","افتحي":"افتح","وافردي":"وافرد","ورصيه":"ورصه","وادهنيها":"وادهنها","واقلبيها":"واقلبها","اعجني":"اعجن","قسميها":"قسمها","ورصي":"ورص","اعجنيها":"اعجنها","واقفليها":"واقفلها","بتدوسي":"بتدوس","ولفي":"ولف","ورجعيها":"ورجعها","تبليها":"تبلها","لفيها":"لفها","واعصريها":"واعصرها","تحركيها":"تحركها","تبلي":"تبل","رجعي":"رجع","واضغطيها":"واضغطها","طلعي":"طلع","وحمري":"وحمر","وطلعيه":"وطلعه","وتبليها":"وتبلها","ورصيها":"ورصها","وادخليها":"وادخلها","تشكي":"تشك","ورصيهم":"ورصهم","اكشفيها":"اكشفها","اشبكيها":"اشبكها","حمريها":"حمرها","ورجعي":"ورجع","جهزي":"جهز","رصيها":"رصها","واحتفظي":"واحتفظ","نضفي":"نضف","واغسليها":"واغسلها","وخيطي":"وخيط","اطبخي":"اطبخ","اكشفيه":"اكشفه","اخلطيهم":"اخلطهم","وحمصيه":"وحمصه","تحركيه":"تحركه","اقلبي":"اقلب","اربطي":"اربط","واربطي":"واربط","اخرميه":"اخرمه","واسلقيها":"واسلقها","وشوحيها":"وشوحها","هتستعمليها":"هتستعملها","وفكيها":"وفكها","اخلطيها":"اخلطها","دقي":"دق","افصلي":"افصل","ولفيها":"ولفها","افرشي":"افرش","واقفلي":"واقفل","بتعمليه":"بتعمله","قوري":"قور","وسيبي":"وسيب","تضغطي":"تضغط","ونضفيها":"ونضفها","تفتحي":"تفتح","وضيفيها":"وضيفها","ضيفيه":"ضيفه","تبليه":"تبله","وانفضيه":"وانفضه","وافتحيه":"وافتحه","لفيه":"لفه","واقفليه":"واقفله","ونضفيه":"ونضفه","وشيليه":"وشيله","نشفي":"نشف","وانفضيها":"وانفضها","وطلعيهم":"وطلعهم","زيني":"زين","وصبيهم":"وصبهم","رجعيها":"رجعها","عايزاها":"عايزها","وحمصيها":"وحمصها","وافرميه":"وافرمه","واخلطي":"واخلط","وشوحيهم":"وشوحهم","قلبيها":"قلبها","واغمسيها":"واغمسها","شكليها":"شكلها","فكيه":"فكه","قدمي":"قدم","وقيسي":"وقيس","ورشيهم":"ورشهم","واهرسيها":"واهرسها","وقوريها":"وقورها","واطبخيه":"واطبخه","خدي":"خد","واختاري":"واختار","ضيفيها":"ضيفها","هتحتاجي":"هتحتاج","وابعتيه":"وابعته","بتطبخيها":"بتطبخها","بتطبخي":"بتطبخ","واستمتعي":"واستمتع","شفتي":"شفت","وسّعي":"وسّع","معاكي":"معاك","رجّعيها":"رجّعها","متأكدة":"متأكد","غيّري":"غيّر","تغيّريه":"تغيّره","قلتي":"قلت","طلبتي":"طلبت","تقدري":"تقدر","تضيفيها":"تضيفها","خلصتي":"خلصت","ابعتيها":"ابعتها","ليكي":"ليك"};
+const M=t=>prefs.sex==='m'&&t?String(t).replace(/[\u0621-\u064A\u0651]+/g,w=>GM[w]||w):t;
+function mascify(root){if(prefs.sex!=='m'||!root)return;
+  if(root.nodeType===3){const v=M(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return}
+  if(root.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.tagName))return;
+  const fix=el=>{['placeholder','aria-label','title'].forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(v){const n=M(v);if(n!==v)el.setAttribute(a,n)}})};
+  fix(root);root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(fix);
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)?2:1});
+  const ns=[];while(tw.nextNode())ns.push(tw.currentNode);ns.forEach(n=>{const v=M(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v})}
+let genObs=null;
+function startMasc(){if(prefs.sex!=='m'||genObs)return;mascify(document.body);
+  genObs=new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')mascify(m.target);else m.addedNodes.forEach(mascify)}));
+  genObs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+document.addEventListener('DOMContentLoaded',startMasc);setTimeout(startMasc,0);
 let cooking=load('cooking',null);
 let rate=load('rate',{});const rv=d=>rate[d.id]===1?3:rate[d.id]===-1?-8:0;
 const RATES=[[1,'😋 عجبتنا'],[0,'😐 عادي'],[-1,'👎 مش عاجبانا']];
@@ -1093,8 +1110,8 @@ $('#dis').addEventListener('click',e=>{const b=e.target.closest('[data-dis]');if
   b.setAttribute('aria-pressed',k<0);store('dislike',dislike);rebuild();renderMine();drawWheel();toast(k<0?'مش هتظهر تاني':'رجعت')});
 function renderStats(){const wk=stats.days.filter(s=>daysAgo(s)<7).length,ar=x=>(x||0).toLocaleString('ar-EG');
   $('#stats').innerHTML=`<li><span class="nm">أيام فتح التطبيق الأسبوع ده</span><b>${ar(wk)}</b></li><li><span class="nm">«تمام، هنعمل دي»</span><b>${ar(stats.ok)}</b></li><li><span class="nm">«لأ، غيرها»</span><b>${ar(stats.chg)}</b></li><li><span class="nm">لفّات العجلة</span><b>${ar(stats.spin)}</b></li><li><span class="nm">منيوهات العزومة</span><b>${ar(stats.feast)}</b></li>`}
-$('#sName').value=prefs.name||'';$('#sRam').value=prefs.ram||'auto';$('#sPpl').value=prefs.ppl;$('#sPhone').value=prefs.phone||'';
-$('#save').addEventListener('click',()=>{prefs={...prefs,skipName:true,name:$('#sName').value.trim(),phone:$('#sPhone').value.trim(),ppl:+$('#sPpl').value||4,ram:$('#sRam').value};applyRam();store('prefs',prefs);greet();toast('اتحفظ')});
+$('#sName').value=prefs.name||'';$('#sSex').value=prefs.sex==='m'?'m':'f';$('#sRam').value=prefs.ram||'auto';$('#sPpl').value=prefs.ppl;$('#sPhone').value=prefs.phone||'';
+$('#save').addEventListener('click',()=>{const sx0=prefs.sex==='m'?'m':'f',sx=$('#sSex').value;prefs={...prefs,sex:sx,skipName:true,name:$('#sName').value.trim(),phone:$('#sPhone').value.trim(),ppl:+$('#sPpl').value||4,ram:$('#sRam').value};applyRam();store('prefs',prefs);if(sx!==sx0){save();location.reload();return}greet();toast('اتحفظ')});
 
 // tabs
 let curTab='ask';
@@ -1366,7 +1383,7 @@ function recipeCanvas(d){const W=1080,P=70,F='Tajawal, "Segoe UI", Tahoma, sans-
   c.width=W;c.height=h;x.fillStyle='#f4e6dc';x.fillRect(0,0,W,h);x.fillStyle='#fffaf6';
   if(x.roundRect){x.beginPath();x.roundRect(24,24,W-48,h-48,40);x.fill()}else x.fillRect(24,24,W-48,h-48);
   x.direction='rtl';x.textAlign='right';x.textBaseline='top';let y=P;
-  blocks.forEach(b=>{y+=b.gap||0;x.font=b.f;b.lines.forEach((l,k)=>{if(b.dot&&!k){x.fillStyle='#c8743f';x.beginPath();x.arc(W-P-6,y+21,6,0,7);x.fill()}x.fillStyle=b.col;x.fillText(l,b.dot?W-P-34:W-P,y);y+=b.lh})});
+  blocks.forEach(b=>{y+=b.gap||0;x.font=b.f;b.lines.forEach((l,k)=>{if(b.dot&&!k){x.fillStyle='#c8743f';x.beginPath();x.arc(W-P-6,y+21,6,0,7);x.fill()}x.fillStyle=b.col;x.fillText(M(l),b.dot?W-P-34:W-P,y);y+=b.lh})});
   x.font='500 30px '+F;x.fillStyle='#8a6f66';x.textAlign='center';x.fillText('هناكل ايه انهاردة؟',W/2,h-90);
   return c}
 function recipeFile(d){const u=recipeCanvas(d).toDataURL('image/png'),b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
@@ -1414,7 +1431,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 applyRam();greet();renderMine();drawWheel();restore();adaptAsk();if(cooking)show('ask');
 if(!prefs.name&&!prefs.skipName){$('#nameAsk').hidden=false;setTimeout(()=>$('#naIn').focus(),300)}
-const naDone=n=>{if(n){prefs.name=n;$('#sName').value=n}else prefs.skipName=true;store('prefs',prefs);greet();$('#nameAsk').hidden=true;if(n)toast('أهلًا يا شيف '+n+'، المطبخ مطبخك')};
+$('#naSex').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;e.stopPropagation();$$('#naSex .chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+const naDone=n=>{const sx=($('#naSex .chip[aria-pressed=true]')||{}).dataset;prefs.sex=sx&&sx.sx==='m'?'m':'f';$('#sSex').value=prefs.sex;if(n){prefs.name=n;$('#sName').value=n}else prefs.skipName=true;startMasc();store('prefs',prefs);greet();$('#nameAsk').hidden=true;if(n)toast('أهلًا يا شيف '+n+'، المطبخ مطبخك')};
 $('#naOk').addEventListener('click',()=>{const n=$('#naIn').value.trim();if(!n){$('#naIn').focus();return}naDone(n)});
 $('#naIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#naOk').click()});
 $('#naSkip').addEventListener('click',()=>naDone(''));
