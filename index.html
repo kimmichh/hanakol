@@ -43,6 +43,7 @@ svg.pot{width:min(260px,70vw);display:block;margin:6px auto -6px}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
 .btn.sage{background:var(--sage);color:#1f2a1e}
 .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+@keyframes flipIn{from{opacity:.15;transform:translateY(10px)}to{opacity:1;transform:none}}.dish.flip{animation:flipIn .4s ease}@media (prefers-reduced-motion:reduce){.dish.flip{animation:none}}
 .dish h2{font-size:34px;margin:4px 0 8px;color:var(--acc)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .tag{background:var(--rose);border-radius:999px;padding:3px 12px;font-size:14px}
@@ -923,12 +924,15 @@ document.addEventListener('click',e=>{
 const PROTS=['فراخ','لحمة','مفروم','سمك','بيض','طيور'];
 const fitsHave=(d,have)=>{if(!have.length)return true;const ps=d.tg.filter(t=>PROTS.includes(t));if(!ps.length)return true;
   return ps.every(t=>have.includes(t)||(t==='مفروم'&&have.includes('لحمة'))||(t==='لحمة'&&d.tg.includes('مفروم')&&have.includes('مفروم')&&!/لحمة،|لحمة$/.test(d.ing.join('،'))))};
-function pick(){
+function askPool(){
   const rec=recent();
   let pool=dishes.filter(d=>!rec.includes(d.id));if(!pool.length)pool=dishes.slice();
   if(ans.have.length){const hp=ans.have.filter(t=>PROTS.includes(t)).concat(ans.have.includes('لحمة')?['مفروم']:[]),f=pool.filter(d=>fitsHave(d,ans.have)&&(hp.length?d.tg.some(t=>hp.includes(t)):d.tg.some(t=>ans.have.includes(t))));if(f.length)pool=f}
   if(ans.mood&&ans.mood!=='d'){const f=pool.filter(d=>d.m===ans.mood&&(!ans.meal||(d.ml||'g').includes(ans.meal)));if(f.length)pool=f}
-  const fresh=pool.filter(d=>!shown.includes(d.id));if(fresh.length)pool=fresh;else shown=[];
+  return pool}
+function pick(cur){
+  let pool=askPool();
+  const fresh=pool.filter(d=>!shown.includes(d.id));if(fresh.length)pool=fresh;else{shown=[];const g=pool.filter(d=>d.id!==cur);if(g.length)pool=g}
   const sc=d=>{let s=Math.random()*1.5+(fav.includes(d.id)?2:0)+rv(d);
     if(ans.meal){s+=(d.ml||'g').includes(ans.meal)?5:-5}
     if(ans.time){s+=d.t<=+ans.time?3:-4}
@@ -975,10 +979,35 @@ $('#go').addEventListener('click',()=>{
   if(ans.meal==='dr'){showDrink(r);return}
   if(ans.mood==='sw'||ans.meal==='sw'){showSweet(r);return}
   if(ans.mood==='d'){r.innerHTML=`<p class="why">وده كمان قرار</p><h2>النهاردة أجازة</h2><p>إنتي بتطبخي كتير، ومن حقك يوم راحة. اطلبوا من المكان اللي بتحبوه، واستمتعي.</p><a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('النهاردة أجازة من المطبخ، هنطلب ايه؟')}" target="_blank" rel="noopener">ابعتي على واتساب نطلب</a>`;r.scrollIntoView({behavior:'smooth'});return}
-  const d=pick();shown.push(d.id);r.dataset.id=d.id;r.innerHTML=dishHTML(d,'ask');r.scrollIntoView({behavior:'smooth',block:'start'});
+  nextMain(false);
 });
+function flip(r){r.scrollIntoView({behavior:'smooth',block:'start'});r.classList.remove('flip');void r.offsetWidth;r.classList.add('flip')}
+function nextMain(ag){const r=$('#result'),cur=r.dataset.id;r.hidden=false;
+  if(ag){if(cur&&!shown.includes(cur))shown.push(cur);const p=askPool();if(p.every(d=>shown.includes(d.id))&&outOf('main',p.length))return}
+  const d=pick(cur);shown.push(d.id);r.dataset.id=d.id;r.innerHTML=dishHTML(d,'ask');flip(r)}
+const LOOSE={main:{mood:['mood','المزاج'],have:['have','اللي في البيت'],time:['time','الوقت']},sw:{mood:['swMood','المزاج'],have:['swHave','اللي عندك'],time:['time','الوقت']},dr:{mood:['drMood','المزاج'],have:['drHave','اللي عندك'],time:['time','الوقت']}};
+const poolOf=k=>k==='sw'?sweetPool():k==='dr'?drinkPool():askPool();
+function outOf(k,n){
+  const L=LOOSE[k];let opt=null;
+  for(const g of ['mood','have','time']){const key=L[g][0],v=ans[key];if(!v||(Array.isArray(v)&&!v.length)||v==='d')continue;
+    ans[key]=Array.isArray(v)?[]:null;const m=poolOf(k).length;ans[key]=v;if(m>n){opt=[g,L[g][1],m];break}}
+  if(!opt)return false;
+  const N=x=>x.toLocaleString('ar-EG'),one={main:'أكلة واحدة',sw:'حاجة حلوة واحدة',dr:'مشروب واحد'}[k],many=n>10?{main:'أكلة',sw:'حاجة حلوة',dr:'مشروب'}[k]:{main:'أكلات',sw:'حاجات حلوة',dr:'مشاريب'}[k];
+  const r=$('#result');r.dataset.id='';r.hidden=false;
+  r.innerHTML=`<p class="why outmsg">${n===1?'مفيش غير '+one+' على الاختيارات دي يا '+CHEF()+'.':'كده شفتي الـ'+N(n)+' '+many+' اللي على الاختيارات دي يا '+CHEF()+'.'}</p>
+  <h2>نوسّع ${opt[1]}؟</h2><p class="amt">لو شلنا ${opt[1]} هيبقى قدامك ${N(opt[2])} اختيار.</p>
+  <div class="row"><button class="btn" data-loosen="${opt[0]}" data-kind="${k}">وسّعي ${opt[1]}</button><button class="btn ghost" data-loosen="again" data-kind="${k}">لفّي عليهم تاني</button></div>`;
+  flip(r);return true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-loosen]');if(!b)return;const k=b.dataset.kind,g=b.dataset.loosen,r=$('#result');
+  if(g==='again'){if(k==='sw')shownSw=[];else if(k==='dr')shownDr=[];else{const p=askPool().map(d=>d.id);shown=shown.filter(id=>!p.includes(id))}}
+  else{const key=LOOSE[k][g][0];ans[key]=Array.isArray(ans[key])?[]:null;
+    if(g==='have')$$('#haveChips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    if(g==='mood')$$('#moodChips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    if(g==='time')$$('[data-g=time] .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    toast('وسّعنا '+LOOSE[k][g][1]+'، يلا نشوف')}
+  if(k==='sw')showSweet(r);else if(k==='dr')showDrink(r);else nextMain(false)});
 document.addEventListener('click',e=>{
-  if(e.target.id==='again'){bump('chg');const d=pick();shown.push(d.id);$('#result').dataset.id=d.id;$('#result').innerHTML=dishHTML(d,'ask');return}
+  if(e.target.id==='again'){bump('chg');nextMain(true);return}
   const pp=e.target.closest('[data-ppl]');if(pp){prefs.ppl=+pp.dataset.ppl;store('prefs',prefs);const box=pp.closest('.dish'),d=byId0(box.dataset.id);if(d){box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}$('#sPpl').value=prefs.ppl;return}
   const ms=e.target.closest('[data-miss]');if(ms){const box=ms.closest('.dish'),id=box.dataset.id,i=+ms.dataset.miss,a=missing[id]=missing[id]||[];
     const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);const d=byId0(id);if(d)box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel');return}
@@ -1177,22 +1206,27 @@ function adaptAsk(){const k=ans.meal==='sw'?'sw':ans.meal==='dr'?'dr':ans.meal==
   const hv=k==='sw'?(ans.swHave||[]):k==='dr'?(ans.drHave||[]):(ans.have||[]),md=k==='sw'?ans.swMood:k==='dr'?ans.drMood:ans.mood;
   $$('#haveChips .chip').forEach(b=>b.setAttribute('aria-pressed',hv.includes(b.dataset.v)));
   $$('#moodChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===md))}
-function sweetPool(){const nr=a=>{const b=a.filter(s=>s.n!==lastSw&&rate[s.id]!==-1);return b.length?b:a};let p=SW.filter(s=>!ans.time||s.t<=+ans.time);if(!p.length)p=SW.slice();if(ans.meal!=='sw')return nr(p);
+let shownSw=[],shownDr=[];
+function sweetPool(){const nr=a=>{const b=a.filter(s=>rate[s.id]!==-1);return b.length?b:a};let p=SW.filter(s=>!ans.time||s.t<=+ans.time);if(!p.length)p=SW.slice();if(ans.meal!=='sw')return nr(p);
   const m=SWMOOD.find(t=>t[0]===ans.swMood);if(m){const f=p.filter(s=>m[2].test(s.n));if(f.length)p=f}
   const hv=(ans.swHave||[]).map(v=>SWHAVE.find(t=>t[0]===v)).filter(Boolean);
   if(hv.length){const sc=s=>{const txt=s.ing.join('، ');return hv.filter(t=>t[1].test(txt)).length};const mx=Math.max(...p.map(sc));if(mx>0)p=p.filter(s=>sc(s)===mx)}
   return nr(p)}
 
-function showSweet(r,s0){const p=sweetPool();const s=s0||rnd(p.length?p:SW);r.hidden=false;lastSw=s.n;r.dataset.id=s.id;r.innerHTML=dishHTML(s,'ask');r.scrollIntoView({behavior:'smooth',block:'start'})}
+function showSweet(r,s0,ag){let s=s0;if(!s){const p=sweetPool(),cur=r.dataset.id;let f=p.filter(x=>!shownSw.includes(x.id)&&x.id!==cur);
+    if(!f.length){if(ag&&outOf('sw',p.length))return;shownSw=[];f=p.filter(x=>x.id!==cur);if(!f.length)f=p}s=rnd(f)}
+  shownSw.push(s.id);r.hidden=false;lastSw=s.n;r.dataset.id=s.id;r.innerHTML=dishHTML(s,'ask');flip(r)}
 let lastDr=null;
-function drinkPool(){const nr=a=>{const b=a.filter(x=>x.n!==lastDr&&rate[x.id]!==-1);return b.length?b:a};let p=DR.filter(x=>!ans.time||x.t<=+ans.time);if(!p.length)p=DR.slice();
+function drinkPool(){const nr=a=>{const b=a.filter(x=>rate[x.id]!==-1);return b.length?b:a};let p=DR.filter(x=>!ans.time||x.t<=+ans.time);if(!p.length)p=DR.slice();
   const m=DRMOOD.find(t=>t[0]===ans.drMood);if(m){const f=p.filter(x=>x.k.includes(m[2]));if(f.length)p=f}
   const hv=(ans.drHave||[]).map(v=>DRHAVE.find(t=>t[0]===v)).filter(Boolean);
   if(hv.length){const sc=x=>{const t=x.n+' '+x.ing.join('، ');return hv.filter(h=>h[1].test(t)).length};const mx=Math.max(...p.map(sc));if(mx>0)p=p.filter(x=>sc(x)===mx)}
-  const lk=p.filter(x=>rate[x.id]===1);if(lk.length&&Math.random()<.4)p=lk;
   return nr(p)}
-function showDrink(r,x0){const p=drinkPool();const x=x0||rnd(p.length?p:DR);r.hidden=false;lastDr=x.n;r.dataset.id=x.id;r.innerHTML=dishHTML(x,'ask');r.scrollIntoView({behavior:'smooth',block:'start'})}
-document.addEventListener('click',e=>{if(e.target.id==='againSw')showSweet($('#result'));if(e.target.id==='againDr')showDrink($('#result'))});
+function showDrink(r,x0,ag){let x=x0;if(!x){const p=drinkPool(),cur=r.dataset.id;let f=p.filter(y=>!shownDr.includes(y.id)&&y.id!==cur);
+    if(!f.length){if(ag&&outOf('dr',p.length))return;shownDr=[];f=p.filter(y=>y.id!==cur);if(!f.length)f=p}
+    const lk=f.filter(y=>rate[y.id]===1);x=rnd(lk.length&&Math.random()<.4?lk:f)}
+  shownDr.push(x.id);r.hidden=false;lastDr=x.n;r.dataset.id=x.id;r.innerHTML=dishHTML(x,'ask');flip(r)}
+document.addEventListener('click',e=>{if(e.target.id==='againSw')showSweet($('#result'),null,true);if(e.target.id==='againDr')showDrink($('#result'),null,true)});
 
 // week plan
 const WD=['السبت','الحد','الاتنين','التلات','الأربع','الخميس','الجمعة'];
