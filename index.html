@@ -196,7 +196,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <input type="text" id="sName" maxlength="20">
     <label class="f" for="sPpl">بنطبخ عادةً لكام فرد؟</label>
     <select id="sPpl"><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option><option value="5">٥</option><option value="6">٦</option><option value="8">٨</option></select>
-    <label class="f" for="sPhone">رقم كريم على واتساب</label>
+    <label class="f" for="sPhone">رقم واتساب اللي هتبعتي له (اختياري)</label>
     <input type="tel" id="sPhone" inputmode="tel" placeholder="2010xxxxxxxx" dir="ltr">
     <p class="hint">بالكود الدولي من غير +. لو سبتيه فاضي، واتساب هيسألك تبعتي لمين.</p>
     <div class="row"><button class="btn sage" id="save">حفظ</button></div>
@@ -448,7 +448,7 @@ function why(d){
   return p.length?p.join(' '):'اختيار حلو لليوم';
 }
 function waLink(d){
-  const msg='يا كريم، إيه رأيك نعمل '+d.n+' النهاردة؟';
+  const msg='إيه رأيك نعمل '+d.n+' النهاردة؟';
   const ph=(prefs.phone||'').replace(/\D/g,'');
   return 'https://wa.me/'+ph+'?text='+encodeURIComponent(msg);
 }
@@ -460,11 +460,11 @@ function dishHTML(d,ctx){
   ${d.ing.length&&d.ing[0]?`<h3>هتحتاجي</h3><ul>${d.ing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   ${d.st.length&&d.st[0]?`<h3>الخطوات</h3><ol>${d.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
   <div class="row"><button class="btn" data-cook="${esc(d.id)}">تمام، هنعمل دي</button>${ctx==='ask'?'<button class="btn ghost" id="again">لأ، غيرها</button>':''}</div>
-  <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">اسألي كريم على واتساب</a>`;
+  <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">اسألي على واتساب</a>`;
 }
 $('#go').addEventListener('click',()=>{
   const r=$('#result');r.hidden=false;
-  if(ans.mood==='d'){r.innerHTML=`<p class="why">وده كمان قرار</p><h2>النهاردة أجازة</h2><p>إنتي بتطبخي كتير، ومن حقك يوم راحة. اطلبوا من المكان اللي بتحبوه، واستمتعي.</p><a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('يا كريم، النهاردة أجازة من المطبخ، هنطلب ايه؟')}" target="_blank" rel="noopener">قولي لكريم يطلب</a>`;r.scrollIntoView({behavior:'smooth'});return}
+  if(ans.mood==='d'){r.innerHTML=`<p class="why">وده كمان قرار</p><h2>النهاردة أجازة</h2><p>إنتي بتطبخي كتير، ومن حقك يوم راحة. اطلبوا من المكان اللي بتحبوه، واستمتعي.</p><a class="wa" href="https://wa.me/${(prefs.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('النهاردة أجازة من المطبخ، هنطلب ايه؟')}" target="_blank" rel="noopener">ابعتي على واتساب نطلب</a>`;r.scrollIntoView({behavior:'smooth'});return}
   const d=pick();shown.push(d.id);r.dataset.id=d.id;r.innerHTML=dishHTML(d,'ask');r.scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.addEventListener('click',e=>{
@@ -493,7 +493,7 @@ $('#spin').addEventListener('click',()=>{
   if(spinning||!wList.length)return;spinning=true;$('#wres').hidden=true;
   rot+=1440+Math.random()*360;const w=$('#wheel');w.style.transform=`rotate(${rot}deg)`;
   const fin=()=>{spinning=false;const n=wList.length,at=(360-rot%360)%360,d=wList[Math.floor(at/(360/n))];
-    const r=$('#wres');r.hidden=false;r.dataset.id=d.id;r.innerHTML=dishHTML(d,'wheel');r.scrollIntoView({behavior:'smooth',block:'start'})};
+    const r=$('#wres');r.hidden=false;r.dataset.id=d.id;r.innerHTML=dishHTML(d,'wheel');save();r.scrollIntoView({behavior:'smooth',block:'start'})};
   matchMedia('(prefers-reduced-motion: reduce)').matches?fin():setTimeout(fin,4300);
 });
 $('#shuffle').addEventListener('click',()=>{if(!spinning){drawWheel();$('#wres').hidden=true}});
@@ -533,7 +533,8 @@ $('#sName').value=prefs.name||'';$('#sPpl').value=prefs.ppl;$('#sPhone').value=p
 $('#save').addEventListener('click',()=>{prefs={name:$('#sName').value.trim(),phone:$('#sPhone').value.trim(),ppl:+$('#sPpl').value||4};store('prefs',prefs);greet();toast('اتحفظ')});
 
 // tabs
-function show(t){$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['ask','wheel','feast','mine'].forEach(v=>$('#v-'+v).hidden=v!==t);if(t==='wheel'&&!spinning)drawWheel();window.scrollTo(0,0)}
+let curTab='ask';
+function show(t){curTab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['ask','wheel','feast','mine'].forEach(v=>$('#v-'+v).hidden=v!==t);if(t==='wheel'&&!spinning)drawWheel();window.scrollTo(0,0)}
 $$('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
 
 // feast
@@ -586,13 +587,13 @@ function renderFeast(){
   <li>يوم العزومة الصبح: ${esc(menu.side.n)} والشوربة. وقبل الضيوف بساعتين: الرئيسي والرز.</li>
   <li>آخر ربع ساعة: تتبيل السلطات وتسخين العيش.</li></ol>
   <div class="row"><button class="btn ghost" id="feastAll">منيو تاني خالص</button></div>
-  <a class="wa" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والمشتريات لكريم</a>
+  <a class="wa" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والمشتريات على واتساب</a>
   <p class="hint">دوسي ↻ جنب أي صنف عشان تغيّريه لوحده.</p>`;
 }
 function waFeast(){
   const n=fz.guests,mains=[menu.m1,menu.m2].filter(Boolean),share=mains.length>1?0.6:0.9;
   const buy=shopping();
-  const msg='يا كريم، منيو العزومة ('+n.toLocaleString('ar-EG')+' أفراد):\n- '+[menu.m1.n,menu.m2&&menu.m2.n,menu.side.n,menu.rice,menu.soup.n,menu.sal.join('، '),menu.sweet].filter(Boolean).join('\n- ')+(buy.length?'\n\nمحتاجين تقريبًا:\n- '+buy.join('\n- '):'');
+  const msg='منيو العزومة ('+n.toLocaleString('ar-EG')+' أفراد):\n- '+[menu.m1.n,menu.m2&&menu.m2.n,menu.side.n,menu.rice,menu.soup.n,menu.sal.join('، '),menu.sweet].filter(Boolean).join('\n- ')+(buy.length?'\n\nمحتاجين تقريبًا:\n- '+buy.join('\n- '):'');
   return 'https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
 }
 $('#feastGo').addEventListener('click',()=>{menu={};['m1','m2','side','rice','soup','sal','sweet'].forEach(roll);const f=$('#feast');f.hidden=false;renderFeast();f.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -601,7 +602,30 @@ $('#feast').addEventListener('click',e=>{const b=e.target.closest('[data-re]');i
 document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const g=c.parentElement.dataset.g;
   if(g==='guests')fz.guests=+c.dataset.v;if(g==='fstyle')fz.fstyle=c.dataset.v;});
 
-greet();renderMine();drawWheel();
+// keep progress
+const byId=id=>dishes.find(d=>d.id===id);
+function save(){
+  const m=menu&&menu.m1?{m1:menu.m1.id,m2:menu.m2&&menu.m2.id,side:menu.side.id,soup:menu.soup.id,rice:menu.rice,sweet:menu.sweet,sal:menu.sal}:null;
+  store('state',{day:today(),tab:curTab,ans,res:$('#result').hidden?null:($('#result').dataset.id||(ans.mood==='d'?'d':null)),
+    wres:$('#wres').hidden?null:$('#wres').dataset.id,menu:m,fz,shown});
+}
+function restore(){
+  const S=load('state',null);if(!S)return;
+  if(S.day===today()){
+    Object.assign(ans,S.ans||{});shown=S.shown||[];
+    for(const g of ['meal','time','mood'])$$(`[data-g=${g}] .chip`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ans[g]));
+    $$('#haveChips .chip').forEach(b=>b.setAttribute('aria-pressed',(ans.have||[]).includes(b.dataset.v)));
+    if(S.res==='d'){$('#go').click()}else if(S.res&&byId(S.res)){const r=$('#result');r.hidden=false;r.dataset.id=S.res;r.innerHTML=dishHTML(byId(S.res),'ask')}
+    if(S.wres&&byId(S.wres)){const r=$('#wres');r.hidden=false;r.dataset.id=S.wres;r.innerHTML=dishHTML(byId(S.wres),'wheel')}
+    if(S.fz){Object.assign(fz,S.fz);$$('[data-g=guests] .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===fz.guests));$$('[data-g=fstyle] .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fz.fstyle))}
+    const M=S.menu;if(M&&byId(M.m1)&&byId(M.side)&&byId(M.soup)){menu={m1:byId(M.m1),m2:M.m2?byId(M.m2):null,side:byId(M.side),soup:byId(M.soup),rice:M.rice,sweet:M.sweet,sal:M.sal};$('#feast').hidden=false;renderFeast()}
+  }
+  if(S.tab&&document.getElementById('v-'+S.tab))show(S.tab);
+}
+document.addEventListener('click',()=>setTimeout(save,0));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+greet();renderMine();drawWheel();restore();
 }
 </script>
 </body>
