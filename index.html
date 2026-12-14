@@ -485,7 +485,7 @@ function dishHTML(d,ctx){
   ${mis.length?`<a class="wa" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>`:''}`:''}
   ${d.st.length&&d.st[0]?`<h3>الخطوات</h3><ol>${d.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
   <div class="row"><button class="btn" data-cook="${esc(d.id)}">تمام، هنعمل دي</button>${ctx==='ask'?'<button class="btn ghost" id="again">لأ، غيرها</button>':''}</div>
-  <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">اسألي على واتساب</a>`;
+  <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>`;
 }
 $('#go').addEventListener('click',()=>{
   const r=$('#result');r.hidden=false;
