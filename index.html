@@ -155,12 +155,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       </div>
     </div>
     <div class="step">
-      <p class="q">في البيت ايه؟<small>دوسي على كل اللي موجود، أو سيبيها فاضية</small></p>
+      <p class="q" id="haveQ">في البيت ايه؟<small>دوسي على كل اللي موجود، أو سيبيها فاضية</small></p>
       <div class="chips" data-g="have" id="haveChips"></div>
     </div>
     <div class="step">
       <p class="q">والمزاج؟</p>
-      <div class="chips" data-g="mood">
+      <div class="chips" data-g="mood" id="moodChips">
         <button class="chip" data-v="l" aria-pressed="false">حاجة خفيفة</button>
         <button class="chip" data-v="h" aria-pressed="false">حاجة دسمة</button>
         <button class="chip" data-v="s" aria-pressed="false">صحي</button>
@@ -854,8 +854,8 @@ $$('#mealChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===an
 document.addEventListener('click',e=>{
   const c=e.target.closest('.chip');if(!c)return;
   const g=c.parentElement.dataset.g;
-  if(g==='have'||g==='ntags'){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');if(g==='have')ans.have=$$('#haveChips .chip[aria-pressed=true]').map(b=>b.dataset.v);return}
-  $$(`[data-g=${g}] .chip`).forEach(b=>b.setAttribute('aria-pressed',b===c));ans[g]=c.dataset.v;
+  if(g==='have'||g==='ntags'){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');if(g==='have'){const sel=$$('#haveChips .chip[aria-pressed=true]').map(b=>b.dataset.v);if(ans.meal==='sw')ans.swHave=sel;else ans.have=sel}return}
+  $$(`[data-g=${g}] .chip`).forEach(b=>b.setAttribute('aria-pressed',b===c));ans[g]=c.dataset.v;if(g==='meal')adaptAsk();
 });
 
 const PROTS=['فراخ','لحمة','مفروم','سمك','بيض','طيور'];
@@ -1093,7 +1093,29 @@ function pair(d){const t=d.tg,n=d.n;
   if(t.includes('بقول'))return 'عيش بلدي، وسلطة خضرا، وبصل أخضر';
   return 'سلطة خضرا بلدي'}
 let lastSw=null;
-function showSweet(r,s0){const p=SW.filter(s=>s.n!==lastSw&&(!ans.time||s.t<=+ans.time));const s=s0||rnd(p.length?p:SW);r.hidden=false;lastSw=s.n;r.dataset.id='';
+// questions adapt to the meal: desserts get dessert ingredients and moods, breakfast gets breakfast ingredients
+const SWHAVE=[['دقيق',/دقيق/],['سميد',/سميد/],['لبن',/لبن/],['بيض',/بيض/],['زبدة / سمنة',/زبدة|سمن/],['شوكولاتة / كاكاو',/شوكولاتة|كاكاو/],['بسكويت / توست',/بسكويت|توست/],['قشطة / كريمة',/قشطة|كريمة/],['مكسرات',/مكسرات|عين جمل|فستق|لوز/],['فاكهة',/فاكهة|برتقال|موز|فراولة/],['كنافة / جلاش / قطايف / رقاق',/كنافة|جلاش|قطايف|رقاق/]];
+const SWMOOD=[['xc','حاجة ساقعة',/مهلبية|رز بلبن|كريم كراميل|تورتة البسكويت|سلطة فواكه|تشيز كيك|بودنج|عيش السرايا/],['xh','حاجة سخنة',/أم علي|بسبوسة|كنافة|بقلاوة|جلاش|مولتن|فطير بالسكر|بلح الشام|لقمة القاضي|قطايف/],['xn','من غير فرن',/مهلبية|رز بلبن|تورتة البسكويت|سلطة فواكه|تشيز كيك|بودنج|بلح الشام|لقمة القاضي|قطايف/],['xl','حاجة خفيفة',/سلطة فواكه|مهلبية|رز بلبن|كيكة الزبادي|كيكة برتقال|كريم كراميل/]];
+const FHAVE={بيض:'بيض',جبن:'جبن / لبن',بقول:'فول / عدس',خضار:'خضار',لحمة:'سجق / بسطرمة / كبدة'};
+const MOOD0=$('#moodChips').innerHTML;let askKind='';
+function adaptAsk(){const k=ans.meal==='sw'?'sw':ans.meal==='f'?'f':'main';
+  if(k!==askKind){askKind=k;
+    if(k==='sw'){$('#haveChips').innerHTML=SWHAVE.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[0]}</button>`).join('');
+      $('#moodChips').innerHTML=SWMOOD.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[1]}</button>`).join('');$('#moodChips').dataset.g='swMood'}
+    else{const T=k==='f'?TAGS.filter(t=>FHAVE[t[0]]).map(t=>[t[0],FHAVE[t[0]]]):TAGS;
+      $('#haveChips').innerHTML=T.map(t=>`<button class="chip" data-v="${t[0]}" aria-pressed="false">${t[1]}</button>`).join('');
+      $('#moodChips').innerHTML=MOOD0;$('#moodChips').dataset.g='mood';$$('#moodChips .chip').forEach(b=>{if(k==='f'&&b.dataset.v==='sw')b.hidden=true})}
+    $('#haveQ').firstChild.textContent=k==='sw'?'عندك ايه للحلو؟':'في البيت ايه؟'}
+  const hv=k==='sw'?(ans.swHave||[]):(ans.have||[]),md=k==='sw'?ans.swMood:ans.mood;
+  $$('#haveChips .chip').forEach(b=>b.setAttribute('aria-pressed',hv.includes(b.dataset.v)));
+  $$('#moodChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===md))}
+function sweetPool(){const nr=a=>{const b=a.filter(s=>s.n!==lastSw);return b.length?b:a};let p=SW.filter(s=>!ans.time||s.t<=+ans.time);if(!p.length)p=SW.slice();if(ans.meal!=='sw')return nr(p);
+  const m=SWMOOD.find(t=>t[0]===ans.swMood);if(m){const f=p.filter(s=>m[2].test(s.n));if(f.length)p=f}
+  const hv=(ans.swHave||[]).map(v=>SWHAVE.find(t=>t[0]===v)).filter(Boolean);
+  if(hv.length){const sc=s=>{const txt=s.ing.join('، ');return hv.filter(t=>t[1].test(txt)).length};const mx=Math.max(...p.map(sc));if(mx>0)p=p.filter(s=>sc(s)===mx)}
+  return nr(p)}
+
+function showSweet(r,s0){const p=sweetPool();const s=s0||rnd(p.length?p:SW);r.hidden=false;lastSw=s.n;r.dataset.id='';
   r.innerHTML=`<p class="why">حاجة حلوة تفرّح</p><h2>${esc(s.n)}</h2><div class="meta"><span class="tag">${TIME[s.t]}</span><span class="tag">حلو</span></div>
   <h3>هتحتاجي${QTY[s.n]?' (صينية متوسطة)':''}</h3><ul>${(QTY[s.n]?ingOf(s,4):s.ing).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>الخطوات</h3><ol>${s.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${tipsHTML(s)}
   <div class="row"><button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button></div>
@@ -1256,7 +1278,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-rate]');if
 document.addEventListener('click',()=>setTimeout(save,0));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
-applyRam();greet();renderMine();drawWheel();restore();if(cooking)show('ask');
+applyRam();greet();renderMine();drawWheel();restore();adaptAsk();if(cooking)show('ask');
 if(!prefs.name&&!prefs.skipName){$('#nameAsk').hidden=false;setTimeout(()=>$('#naIn').focus(),300)}
 const naDone=n=>{if(n){prefs.name=n;$('#sName').value=n}else prefs.skipName=true;store('prefs',prefs);greet();$('#nameAsk').hidden=true;if(n)toast('أهلًا يا شيف '+n+'، المطبخ مطبخك')};
 $('#naOk').addEventListener('click',()=>{const n=$('#naIn').value.trim();if(!n){$('#naIn').focus();return}naDone(n)});
