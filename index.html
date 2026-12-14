@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="هناكل ايه">
 <title>هناكل ايه انهاردة</title>
-<meta name="claude:search" content="تطبيق موبايل بالعربي يقترح أكلة واحدة للطبخ النهاردة بعد أسئلة قصيرة: الوجبة، الوقت، اللي في البيت، والمزاج. فيه قاموس أكثر من ١٥٠ أكلة مصرية وبيتي بمقادير تقريبية حسب عدد الأفراد بالمكونات والخطوات. فيه وضع عزومة يعمل منيو كامل بالمقادير حسب عدد الضيوف، وعجلة حظ لأكلات البيت، قايمة أكلات تتعدل، ومنع تكرار نفس الأكلة في الأسبوع، وزرار مشاركة على واتساب. شكل هادي بألوان دافية ورسمة حلة بتطلع بخار.">
+<meta name="claude:search" content="تطبيق موبايل بالعربي يقترح أكلة واحدة للطبخ النهاردة بعد أسئلة قصيرة: الوجبة، الوقت، اللي في البيت، والمزاج. فيه قاموس أكثر من ١٥٠ أكلة مصرية وبيتي بمقادير تقريبية حسب عدد الأفراد، ومفضلة، وقايمة ناقص تتبعت على واتساب بالمكونات والخطوات. فيه وضع عزومة يعمل منيو كامل بالمقادير حسب عدد الضيوف، وعجلة حظ لأكلات البيت، قايمة أكلات تتعدل، ومنع تكرار نفس الأكلة في الأسبوع، وزرار مشاركة على واتساب. شكل هادي بألوان دافية ورسمة حلة بتطلع بخار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,14 @@ svg.pot{width:min(260px,70vw);display:block;margin:6px auto -6px}
 .amt{background:var(--bg);border-radius:14px;padding:10px 14px;margin:10px 0 0}
 .feast .sm2{min-width:36px;min-height:36px;font-size:16px;margin-inline-start:auto}
 .feast li{flex-wrap:wrap}
+.ttl{display:flex;align-items:flex-start;gap:10px}.ttl h2{flex:1}
+.heart{background:none;border:1.5px solid var(--line);border-radius:50%;width:44px;height:44px;min-width:44px;cursor:pointer;display:grid;place-items:center;margin-top:6px}
+.heart svg{width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:1.8}
+.heart[aria-pressed=true]{border-color:var(--acc)}.heart[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
+.x.sm3{margin:0;border-radius:12px}
+.chips.ing .chip{font-size:15px;padding:7px 14px;min-height:40px}
+.chips.ing .chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--ink);text-decoration:line-through}
+#stats b{color:var(--acc);font-size:20px}
 .why{color:var(--soft);font-size:15px;margin:0}
 .wa{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#25d366;color:#0d2b17;border-radius:18px;min-height:52px;font-weight:700;margin-top:10px}
 .done{background:var(--rose);border-radius:18px;padding:14px;text-align:center;margin-top:12px;font-weight:500}
@@ -186,9 +194,14 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="card">
     <p class="q">قاموس الأكلات <small id="cnt"></small></p>
     <input type="text" id="find" placeholder="دوري على أكلة أو مكون…" aria-label="دوري على أكلة">
+    <div class="chips" style="margin-top:10px"><button class="chip" id="favOnly" aria-pressed="false">المفضلة بس</button></div>
     <ul class="list" id="mine"></ul>
     <p class="hint" id="more"></p>
     <div class="row"><button class="btn ghost" id="reset">رجّعي كل الأكلات اللي اتشالت</button></div>
+  </div>
+  <div class="card">
+    <p class="q">حاجات مش بنحبها<small>اختاري اللي مش بيتاكل عندكم، والأكلات اللي فيها مش هتظهر خالص</small></p>
+    <div class="chips" id="dis"></div>
   </div>
   <div class="card">
     <p class="q">إعدادات صغيرة</p>
@@ -200,6 +213,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <input type="tel" id="sPhone" inputmode="tel" placeholder="2010xxxxxxxx" dir="ltr">
     <p class="hint">بالكود الدولي من غير +. لو سبتيه فاضي، واتساب هيسألك تبعتي لمين.</p>
     <div class="row"><button class="btn sage" id="save">حفظ</button></div>
+    <details style="margin-top:14px"><summary>إحصائيات الاستخدام</summary><ul class="list" id="stats"></ul></details>
     <p class="hint">كل حاجة متسجلة على الموبايل ده بس. ضيفي الصفحة للشاشة الرئيسية من قايمة المتصفح عشان تفتح زي التطبيق.</p>
   </div>
 </section>
@@ -394,8 +408,15 @@ const load=(k,d)=>{try{const v=localStorage.getItem('hnakl.'+k);return v?JSON.pa
 const store=(k,v)=>{try{localStorage.setItem('hnakl.'+k,JSON.stringify(v))}catch(e){}};
 const BASE=RAW.map(l=>{const f=l.split('|');return{id:'b:'+f[0],n:f[0],tg:f[1].split(' '),t:+f[2],m:f[3],ml:f[4],ing:f[5].split('، '),st:f[6].split('؛ ')}});
 let custom=load('custom',[]),hidden=load('hidden',[]);
-let dishes;const rebuild=()=>{dishes=custom.concat(BASE.filter(d=>!hidden.includes(d.id)))};rebuild();
+const DISLIKE=['سمك','جمبري','بتنجان','كبدة','كوارع','أرانب','حمام','بامية','ملوخية','مشروم','قلقاس','سبانخ'];
+let dislike=load('dislike',[]),fav=load('fav',[]),missing={};
+const banned=d=>dislike.some(w=>d.n.includes(w)||d.ing.join(' ').includes(w)||(w==='سمك'&&d.tg.includes('سمك')));
+let dishes;const rebuild=()=>{dishes=custom.concat(BASE.filter(d=>!hidden.includes(d.id))).filter(d=>!banned(d))};rebuild();
+const byId0=id=>dishes.find(d=>d.id===id);
+const stats=load('stats',{days:[],ok:0,chg:0,spin:0,feast:0});
+const bump=k=>{stats[k]=(stats[k]||0)+1;store('stats',stats)};
 let hist=load('hist',[]);
+{const t0=new Date(),k=t0.getFullYear()+'-'+(t0.getMonth()+1)+'-'+t0.getDate();if(!stats.days.includes(k)){stats.days.push(k);stats.days=stats.days.slice(-60);store('stats',stats)}}
 let prefs=load('prefs',{name:'',phone:''});if(!prefs.ppl)prefs.ppl=4;
 const hr=new Date().getHours();
 const ans={meal:hr<11?'f':hr<18?'g':'a',time:null,have:[],mood:null};
@@ -430,7 +451,7 @@ function pick(){
   const rec=recent();
   let pool=dishes.filter(d=>!rec.includes(d.id));if(!pool.length)pool=dishes.slice();
   const fresh=pool.filter(d=>!shown.includes(d.id));if(fresh.length)pool=fresh;else shown=[];
-  const sc=d=>{let s=Math.random()*1.5;
+  const sc=d=>{let s=Math.random()*1.5+(fav.includes(d.id)?2:0);
     if(ans.meal){s+=(d.ml||'g').includes(ans.meal)?5:-5}
     if(ans.time){s+=d.t<=+ans.time?3:-4}
     if(ans.mood&&ans.mood!=='d'){s+=d.m===ans.mood?3:0}
@@ -452,12 +473,16 @@ function waLink(d){
   const ph=(prefs.phone||'').replace(/\D/g,'');
   return 'https://wa.me/'+ph+'?text='+encodeURIComponent(msg);
 }
+function waMiss(d){const items=(missing[d.id]||[]).map(i=>d.ing[i]);
+  return 'https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('هنعمل '+d.n+'، ومحتاجين:\n- '+items.join('\n- '))}
 function dishHTML(d,ctx){
   const tags=[TIME[d.t],MOOD[d.m]].concat((d.ml||'').split('').map(x=>MEAL[x]).filter(Boolean)).map(t=>`<span class="tag">${t}</span>`).join('');
-  return `<p class="why">${ctx==='ask'?esc(why(d)):'العجلة اختارت'}</p><h2>${esc(d.n)}</h2><div class="meta">${tags}</div>
+  const mis=missing[d.id]||[],fv=fav.includes(d.id);
+  return `<p class="why">${ctx==='ask'?esc(why(d)):'العجلة اختارت'}</p><div class="ttl"><h2>${esc(d.n)}</h2><button class="heart" data-fav="${esc(d.id)}" aria-pressed="${fv}" aria-label="${fv?'شيليها من المفضلة':'ضيفيها للمفضلة'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div><div class="meta">${tags}</div>
   <h3>بنطبخ لـ</h3><div class="chips ppl">${[2,3,4,5,6,8].map(n=>`<button class="chip" data-ppl="${n}" aria-pressed="${n===prefs.ppl}">${n.toLocaleString('ar-EG')} أفراد</button>`).join('')}</div>
   ${amounts(d,prefs.ppl).length?`<p class="amt"><b>تقريبًا:</b> ${amounts(d,prefs.ppl).map(esc).join('، ')}</p>`:''}
-  ${d.ing.length&&d.ing[0]?`<h3>هتحتاجي</h3><ul>${d.ing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${d.ing.length&&d.ing[0]?`<h3>هتحتاجي</h3><p class="hint">دوسي على اللي مش عندك، وابعتيه على واتساب.</p><div class="chips ing">${d.ing.map((x,i)=>`<button class="chip" data-miss="${i}" aria-pressed="${mis.includes(i)}">${esc(x)}</button>`).join('')}</div>
+  ${mis.length?`<a class="wa" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>`:''}`:''}
   ${d.st.length&&d.st[0]?`<h3>الخطوات</h3><ol>${d.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
   <div class="row"><button class="btn" data-cook="${esc(d.id)}">تمام، هنعمل دي</button>${ctx==='ask'?'<button class="btn ghost" id="again">لأ، غيرها</button>':''}</div>
   <a class="wa" href="${waLink(d)}" target="_blank" rel="noopener">اسألي على واتساب</a>`;
@@ -468,9 +493,13 @@ $('#go').addEventListener('click',()=>{
   const d=pick();shown.push(d.id);r.dataset.id=d.id;r.innerHTML=dishHTML(d,'ask');r.scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.addEventListener('click',e=>{
-  if(e.target.id==='again'){const d=pick();shown.push(d.id);$('#result').dataset.id=d.id;$('#result').innerHTML=dishHTML(d,'ask');return}
+  if(e.target.id==='again'){bump('chg');const d=pick();shown.push(d.id);$('#result').dataset.id=d.id;$('#result').innerHTML=dishHTML(d,'ask');return}
   const pp=e.target.closest('[data-ppl]');if(pp){prefs.ppl=+pp.dataset.ppl;store('prefs',prefs);const box=pp.closest('.dish'),d=dishes.find(x=>x.id===box.dataset.id);if(d){box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}$('#sPpl').value=prefs.ppl;return}
-  const ck=e.target.closest('[data-cook]');if(ck){
+  const ms=e.target.closest('[data-miss]');if(ms){const box=ms.closest('.dish'),id=box.dataset.id,i=+ms.dataset.miss,a=missing[id]=missing[id]||[];
+    const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);const d=byId0(id);if(d)box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel');return}
+  const fb=e.target.closest('[data-fav]');if(fb){const id=fb.dataset.fav,k=fav.indexOf(id);k<0?fav.push(id):fav.splice(k,1);store('fav',fav);
+    const box=fb.closest('.dish');if(box){const d=byId0(id);if(d)box.innerHTML=dishHTML(d,box.id==='result'?'ask':'wheel')}renderMine();toast(k<0?'اتضافت للمفضلة':'اتشالت من المفضلة');return}
+  const ck=e.target.closest('[data-cook]');if(ck){bump('ok');
     const id=ck.dataset.cook,t=today();hist=hist.filter(h=>h.d!==t);hist.push({id,d:t});hist=hist.filter(h=>daysAgo(h.d)<30);store('hist',hist);greet();
     ck.closest('.row').insertAdjacentHTML('afterend','<div class="done">بالهنا والشفا. مش هقترحها تاني الأسبوع ده.</div>');ck.disabled=true;
   }
@@ -481,7 +510,8 @@ let wList=[],rot=0,spinning=false;
 const COLS=['var(--acc)','var(--rose)','var(--sage)','var(--card)'];
 function drawWheel(){
   const pool=dishes.filter(d=>!recent().includes(d.id)&&(d.ml||'g').includes(ans.meal)),src=pool.length>=8?pool:dishes.slice();
-  wList=src.sort(()=>Math.random()-.5).slice(0,Math.min(8,src.length));
+  const sh=src.slice().sort(()=>Math.random()-.5),fv=sh.filter(d=>fav.includes(d.id)).slice(0,4);
+  wList=fv.concat(sh.filter(d=>!fv.includes(d))).slice(0,Math.min(8,src.length)).sort(()=>Math.random()-.5);
   const n=wList.length,cx=150,cy=150,r=146,a=360/n,P=g=>[cx+r*Math.sin(g*Math.PI/180),cy-r*Math.cos(g*Math.PI/180)];
   $('#wmeal').textContent='٨ أكلات تنفع '+MEAL[ans.meal];
   $('#wheel').innerHTML=wList.map((d,i)=>{const[x1,y1]=P(i*a),[x2,y2]=P((i+1)*a),mid=i*a+a/2,fill=COLS[i%(n%4===1?3:4)],dark=fill==='var(--acc)';
@@ -491,7 +521,7 @@ function drawWheel(){
 }
 $('#spin').addEventListener('click',()=>{
   if(spinning||!wList.length)return;spinning=true;$('#wres').hidden=true;
-  rot+=1440+Math.random()*360;const w=$('#wheel');w.style.transform=`rotate(${rot}deg)`;
+  bump('spin');rot+=1440+Math.random()*360;const w=$('#wheel');w.style.transform=`rotate(${rot}deg)`;
   const fin=()=>{spinning=false;const n=wList.length,at=(360-rot%360)%360,d=wList[Math.floor(at/(360/n))];
     const r=$('#wres');r.hidden=false;r.dataset.id=d.id;r.innerHTML=dishHTML(d,'wheel');save();r.scrollIntoView({behavior:'smooth',block:'start'})};
   matchMedia('(prefers-reduced-motion: reduce)').matches?fin():setTimeout(fin,4300);
@@ -499,15 +529,19 @@ $('#spin').addEventListener('click',()=>{
 $('#shuffle').addEventListener('click',()=>{if(!spinning){drawWheel();$('#wres').hidden=true}});
 
 // mine
+let onlyFav=false;
 function renderMine(){
   const q=($('#find').value||'').trim();
-  const list=q?dishes.filter(d=>d.n.includes(q)||d.ing.join(' ').includes(q)):dishes;
+  let list=q?dishes.filter(d=>d.n.includes(q)||d.ing.join(' ').includes(q)):dishes;
+  if(onlyFav)list=list.filter(d=>fav.includes(d.id));
   $('#cnt').textContent=dishes.length+' أكلة'+(hidden.length?(' ('+hidden.length+' متشالة)'):'');
   const lim=q?list.length:40;
-  $('#mine').innerHTML=list.slice(0,lim).map(d=>`<li><span class="nm">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0]==='u'?' · من إيدك':''}</span></span><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`).join('');
+  $('#mine').innerHTML=list.slice(0,lim).map(d=>`<li><span class="nm">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0]==='u'?' · من إيدك':''}</span></span><button class="x heart sm3" data-fav="${esc(d.id)}" aria-pressed="${fav.includes(d.id)}" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`).join('');
   $('#more').textContent=list.length>lim?('وكمان '+(list.length-lim)+' أكلة، دوري بالاسم أو بمكون زي «فراخ».'):'';
 }
 $('#find').addEventListener('input',renderMine);
+$('#favOnly').addEventListener('click',e=>{onlyFav=!onlyFav;e.currentTarget.setAttribute('aria-pressed',onlyFav);renderMine()});
+
 let lastDel=null;
 $('#mine').addEventListener('click',e=>{
   const b=e.target.closest('[data-del]');if(!b)return;const i=dishes.findIndex(d=>d.id===b.dataset.del);if(i<0)return;
@@ -529,12 +563,17 @@ $('#reset').addEventListener('click',e=>{
   if(Date.now()-resetArm>3000){resetArm=Date.now();e.target.textContent='متأكدة؟ دوسي تاني';setTimeout(()=>e.target.textContent='رجّعي كل الأكلات اللي اتشالت',3000);return}
   hidden=[];store('hidden',hidden);rebuild();renderMine();drawWheel();toast('رجعت كل الأكلات');e.target.textContent='رجّعي كل الأكلات اللي اتشالت';resetArm=0;
 });
+$('#dis').innerHTML=DISLIKE.map(w=>`<button class="chip" data-dis="${w}" aria-pressed="${dislike.includes(w)}">${w}</button>`).join('');
+$('#dis').addEventListener('click',e=>{const b=e.target.closest('[data-dis]');if(!b)return;const w=b.dataset.dis,k=dislike.indexOf(w);k<0?dislike.push(w):dislike.splice(k,1);
+  b.setAttribute('aria-pressed',k<0);store('dislike',dislike);rebuild();renderMine();drawWheel();toast(k<0?'مش هتظهر تاني':'رجعت')});
+function renderStats(){const wk=stats.days.filter(s=>daysAgo(s)<7).length,ar=x=>(x||0).toLocaleString('ar-EG');
+  $('#stats').innerHTML=`<li><span class="nm">أيام فتح التطبيق الأسبوع ده</span><b>${ar(wk)}</b></li><li><span class="nm">«تمام، هنعمل دي»</span><b>${ar(stats.ok)}</b></li><li><span class="nm">«لأ، غيرها»</span><b>${ar(stats.chg)}</b></li><li><span class="nm">لفّات العجلة</span><b>${ar(stats.spin)}</b></li><li><span class="nm">منيوهات العزومة</span><b>${ar(stats.feast)}</b></li>`}
 $('#sName').value=prefs.name||'';$('#sPpl').value=prefs.ppl;$('#sPhone').value=prefs.phone||'';
 $('#save').addEventListener('click',()=>{prefs={name:$('#sName').value.trim(),phone:$('#sPhone').value.trim(),ppl:+$('#sPpl').value||4};store('prefs',prefs);greet();toast('اتحفظ')});
 
 // tabs
 let curTab='ask';
-function show(t){curTab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['ask','wheel','feast','mine'].forEach(v=>$('#v-'+v).hidden=v!==t);if(t==='wheel'&&!spinning)drawWheel();window.scrollTo(0,0)}
+function show(t){curTab=t;if(t==='mine')renderStats();$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['ask','wheel','feast','mine'].forEach(v=>$('#v-'+v).hidden=v!==t);if(t==='wheel'&&!spinning)drawWheel();window.scrollTo(0,0)}
 $$('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
 
 // feast
@@ -544,7 +583,7 @@ const RICE=['رز بسمتي بالبهارات والمكسرات','رز معم
 const fz={guests:8,fstyle:'mix'};let menu=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const has=(d,t)=>d.tg.includes(t)||(t==='لحمة'&&d.tg.includes('مفروم'));
-const mainPool=t=>{const p=dishes.filter(d=>d.t>=2&&(d.ml||'g').includes('g')&&has(d,t)&&!/محشي|بشاميل|بامية|فاصوليا|بسلة|ملوخية|سبانخ|قلقاس|مسقعة|عدس|لوبيا|شوربة|سندوتش|برجر|بيتزا|قوانص|ممبار|حواوشي|شاورما|ستريس|استربس|ناجتس|مكرونة|رز بال|خضار/.test(d.n));return p.length?p:dishes.filter(d=>has(d,t))};
+const mainPool=t=>{const p=dishes.filter(d=>d.t>=2&&(d.ml||'g').includes('g')&&has(d,t)&&!/محشي|بشاميل|بامية|فاصوليا|بسلة|ملوخية|سبانخ|قلقاس|مسقعة|عدس|لوبيا|شوربة|سندوتش|برجر|بيتزا|قوانص|ممبار|حواوشي|شاورما|ستريس|استربس|ناجتس|مكرونة|رز بال|خضار/.test(d.n));if(p.length)return p;const q=dishes.filter(d=>has(d,t));return q.length?q:dishes.filter(d=>d.m==='h'&&d.t>=2)};
 const sidePool=()=>dishes.filter(d=>/محشي كرنب|ورق عنب|محشي كوسة|محشي فلفل|محشي بصل|مكرونة بالبشاميل|رقاق|ممبار|كوسة بالبشاميل|بطاطس بالبشاميل|قرنبيط/.test(d.n));
 const soupPool=()=>dishes.filter(d=>d.n.startsWith('شوربة'));
 function roll(k){const s=fz.fstyle,ex=menu?[menu.m1,menu.m2,menu.side].filter(Boolean).map(d=>d.id):[];
@@ -596,7 +635,7 @@ function waFeast(){
   const msg='منيو العزومة ('+n.toLocaleString('ar-EG')+' أفراد):\n- '+[menu.m1.n,menu.m2&&menu.m2.n,menu.side.n,menu.rice,menu.soup.n,menu.sal.join('، '),menu.sweet].filter(Boolean).join('\n- ')+(buy.length?'\n\nمحتاجين تقريبًا:\n- '+buy.join('\n- '):'');
   return 'https://wa.me/'+(prefs.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
 }
-$('#feastGo').addEventListener('click',()=>{menu={};['m1','m2','side','rice','soup','sal','sweet'].forEach(roll);const f=$('#feast');f.hidden=false;renderFeast();f.scrollIntoView({behavior:'smooth',block:'start'})});
+$('#feastGo').addEventListener('click',()=>{bump('feast');menu={};['m1','m2','side','rice','soup','sal','sweet'].forEach(roll);const f=$('#feast');f.hidden=false;renderFeast();f.scrollIntoView({behavior:'smooth',block:'start'})});
 $('#feast').addEventListener('click',e=>{const b=e.target.closest('[data-re]');if(b){roll(b.dataset.re);renderFeast();return}
   if(e.target.id==='feastAll'){menu={};['m1','m2','side','rice','soup','sal','sweet'].forEach(roll);renderFeast()}});
 document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const g=c.parentElement.dataset.g;
