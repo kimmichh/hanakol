@@ -133,6 +133,10 @@ test('feast builds a menu', async ({ home }) => {
   await home.click('#feastGo');
   await expect(home.locator('#feast')).toBeVisible();
   expect((await stored(home, 'feast')).m1).toBeTruthy();
+  // every item on the menu has its drawing, salads and rice included
+  const items = home.locator('#feast .feast li');
+  expect(await items.count()).toBeGreaterThanOrEqual(7);
+  await expect(home.locator('#feast .feast li > svg.art')).toHaveCount(await items.count());
 });
 
 test('disliked ingredients never show in the dictionary', async ({ home }) => {
