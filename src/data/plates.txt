@@ -1,3 +1,6 @@
+بصارة|bowl|green|friedonion*3
+سمبوسك|plate|leaf|sambousek*5 lemon
+خشاف|coup|fruit|date raisin nut
 ^فول|bowl|foul|oil tomato herb lemon
 طعمية|plate|leaf|falafel*4 tomato
 فلافل|plate|leaf|falafel*4 tomato
@@ -102,12 +105,13 @@
 كوسة بالصلصة|bowl|red|zuke*4 herb
 بطاطس بالصلصة|bowl|red|potato*4 herb
 قلقاس|bowl|green|taro*4 lemon
+سبانخ بالحمص|bowl|green|chick*2 lemon
 سبانخ|bowl|green|meat*3 lemon
 خرشوف|tray|white|artichoke*4
 فاصوليا بيضا|bowl|red|wbean*3 meat*2
 لوبيا|bowl|red|bbean*4 herb
 عدس بجبة|bowl|lentil|dlentil*3 meat*2
-تورلي|tray|red|zuke*2 carrot*2 potato*2 meat
+تورلي|tray|red|zuke*2 carrot*2 potato*2 pea
 كرنب بالصلصة|bowl|red|cabbage*4
 سمك مشوي|plate|brice|fish lemon herb
 سمك مقلي|plate|leaf|friedfish*2 lemon
@@ -164,6 +168,7 @@
 كنافة|sweet|-|kunafa pist
 قطايف|sweet|-|qatayef*4 pist
 بلح الشام|sweet|-|balah*5
+جلاش باللحمة|tray|flaky|mince*2 herb
 جلاش|sweet|-|baklava*4
 بقلاوة|sweet|-|baklava*5
 عيش السرايا|sweet|-|saraya pist

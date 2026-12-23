@@ -40,7 +40,7 @@ function dishHTML(d, ctx) {
 }
 function ramTable() {
   const soups = dishes.filter(d => d.n.startsWith('شوربة'));
-  const rs = SW.filter(s => /قطايف|كنافة|بسبوسة|بلح الشام|رز بلبن|مهلبية|لقمة/.test(s.n));
+  const rs = SW.filter(s => /قطايف|كنافة|بسبوسة|بلح الشام|رز بلبن|مهلبية|لقمة|خشاف/.test(s.n));
   return `<p class="amt"><b>سفرة الفطار:</b> تمر ولبن، ${esc(rnd(soups).n)}، ${esc(rnd(JUICES))}، وبعد التراويح ${esc(rnd(rs).n)}</p>`;
 }
 function boxHTML(b, d) {

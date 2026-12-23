@@ -86,6 +86,6 @@ const paths = {
   '.github': 'platform',
 };
 // Agents that review and own no files.
-const reviewers = ['end-user', 'governor'];
+const reviewers = ['chef', 'end-user', 'governor'];
 
 module.exports = { modules, tables, paths, reviewers };

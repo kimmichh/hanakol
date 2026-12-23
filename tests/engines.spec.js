@@ -141,7 +141,7 @@ test('feast: never puts a disliked or hidden salad on the table', () => {
 
 test('plate: every recipe has its own drawing row and every row is used', () => {
   const [missing, unused] = boot()(`() => {
-    const names = BASE.concat(EXTRA()).map(d => d.n).concat(Object.keys(SIDES));
+    const names = BASE.concat(ALL_SW, DR).map(d => d.n).concat(Object.keys(SIDES));
     const first = names.map(n => PLATES.findIndex(p => p.re.test(n)));
     return [names.filter((n, i) => first[i] < 0), PLATES.filter((p, i) => !first.includes(i)).map(p => p.re.source)] }`);
   expect(missing).toEqual([]);
@@ -420,4 +420,13 @@ test('backup: photos travel with the file, and anything that is not a picture is
   expect(run('t => photosIn(t)', file)).toEqual({ 'b:كشري': good });
   expect(run('t => parseBackup(t).notes', file)).toEqual({ 'b:كشري': 'شطة' });
   expect(run('t => photosIn(t)', JSON.stringify({ app: 'hanakol', v: 1, data: { fav: [] } }))).toEqual({});
+});
+
+test('catalog: a retired recipe is no longer offered, but whoever saved it keeps it', () => {
+  const ids = ['b:كوسة محشية لحمة بالبشاميل', 's:جلاش بالمكسرات'];
+  const offered = 'ids => ids.map(id => !!byId(id))';
+  expect(boot()(offered, ids)).toEqual([false, false]);
+  expect(boot({ saved: { fav: ids } })(offered, ids)).toEqual([true, true]);
+  const run = boot({ saved: { hist: ids.map(id => ({ id, d: '2026-12-20' })) } });
+  expect(run('() => cooked().map(o => o.d.id)').sort()).toEqual([...ids].sort());
 });
