@@ -139,6 +139,20 @@ test('feast: never puts a disliked or hidden salad on the table', () => {
   expect(seen).not.toContain('حمص بالطحينة');
 });
 
+test('plate: every recipe has its own drawing row and every row is used', () => {
+  const [missing, unused] = boot()(`() => {
+    const names = BASE.concat(EXTRA()).map(d => d.n).concat(Object.keys(SIDES));
+    const first = names.map(n => PLATES.findIndex(p => p.re.test(n)));
+    return [names.filter((n, i) => first[i] < 0), PLATES.filter((p, i) => !first.includes(i)).map(p => p.re.source)] }`);
+  expect(missing).toEqual([]);
+  expect(unused).toEqual([]);
+});
+
+test('plate: a custom dish is drawn from its tags, not its name', () => {
+  const run = boot({ saved: { custom: [{ id: 'u1', n: 'كشري ماما', tg: ['سمك', 'رز'] }] } });
+  expect(run(`() => plateOf(byId('u1'))`)).toEqual({ vessel: 'plate', base: 'rice', pieces: ['fish', 'herb'] });
+});
+
 test('season: Ramadan turns on by itself every year and can be forced', () => {
   const ram = (day, prefs = {}) => boot({ now: day + 'T12:00:00+02:00', saved: { prefs } })('() => isRam()');
   for (const [day, on] of [
