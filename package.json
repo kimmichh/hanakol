@@ -1,0 +1,12 @@
+{
+  "name": "hanakol",
+  "private": true,
+  "scripts": {
+    "start": "node tests/server.js",
+    "test": "playwright test",
+    "test:data": "playwright test tests/data.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
