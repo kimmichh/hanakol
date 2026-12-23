@@ -16,6 +16,7 @@ const modules = [
   engine('profile', 'user-data'),
   engine('language', 'language', ['profile']),
   engine('catalog', 'recipes'),
+  engine('plate', 'recipes'),
   engine('quantity', 'quantities', ['profile']),
   engine('history', 'cooking'),
   engine('season', 'suggestions', ['profile']),
@@ -32,10 +33,15 @@ const modules = [
   engine('backup', 'user-data'),
 
   ui('dom', 'interface'),
+  ui('art-pieces', 'interface'),
+  ui('art', 'interface'),
+  ui('motion', 'interface'),
+  ui('scene', 'interface'),
   ui('card', 'interface'),
   ui('home', 'interface'),
   ui('ask', 'suggestions'),
   ui('cook', 'cooking'),
+  ui('cook-live', 'cooking'),
   ui('wheel', 'suggestions'),
   ui('mine', 'recipes'),
   ui('settings', 'user-data'),
@@ -61,7 +67,7 @@ const modules = [
 ];
 
 // Recipe tables, in the order they are embedded in the page.
-const tables = ['tips', 'drinks', 'sweets', 'cat', 'sides', 'dishes'];
+const tables = ['tips', 'drinks', 'sweets', 'cat', 'sides', 'plates', 'dishes'];
 
 // Owners of everything outside the modules.
 const paths = {

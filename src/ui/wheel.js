@@ -93,10 +93,11 @@ $('#spin').addEventListener('click', () => {
     r.hidden = false;
     r.dataset.id = d.id;
     r.innerHTML = dishHTML(d, 'spin');
+    serve(r);
     save();
     setTimeout(() => r.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), RM ? 0 : 700);
   };
-  matchMedia('(prefers-reduced-motion: reduce)').matches ? fin() : setTimeout(fin, 4300);
+  RM ? fin() : setTimeout(fin, 4300);
 });
 $('#shuffle').addEventListener('click', () => {
   if (!spinning) {

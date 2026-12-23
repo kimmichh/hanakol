@@ -1,5 +1,7 @@
 let curTab = 'ask';
+const TABS = ['ask', 'week', 'wheel', 'feast', 'mine'];
 function show(t) {
+  const way = Math.sign(TABS.indexOf(t) - TABS.indexOf(curTab));
   curTab = t;
   if (t === 'mine') renderLog();
   if (t === 'week') renderWeek();
@@ -7,9 +9,11 @@ function show(t) {
   $$('.tab').forEach(b =>
     b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
   );
-  ['ask', 'week', 'wheel', 'feast', 'mine'].forEach(v => ($('#v-' + v).hidden = v !== t));
+  TABS.forEach(v => ($('#v-' + v).hidden = v !== t));
   {
     const v = $('#v-' + t);
+    // the bar runs right to left, so a later tab comes in from the left
+    v.style.setProperty('--from', way * -28 + 'px');
     v.classList.remove('vin');
     void v.offsetWidth;
     v.classList.add('vin');

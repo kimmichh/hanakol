@@ -14,11 +14,18 @@ function renderLog() {
   $('#log').innerHTML = L.length
     ? L.map(
         o =>
-          `<li><span class="nm">${esc(o.d.n)}<span class="sm">${ago(o.x.d)}${o.n > 1 ? ' · اتطبخت ' + AD(o.n) + ' مرات' : ''}${!dishes.includes(o.d) && !o.d.kind ? ' · مش بتطلع في الاقتراحات' : ''}</span>${rateBtns(o.d.id, 'rate-sm')}</span><button class="btn ghost redo" data-redo="${esc(o.d.id)}">نعيدها</button><button class="x" data-unlog="${esc(o.d.id)}" aria-label="شيلي ${esc(o.d.n)} من السجل">×</button></li>`,
+          `<li>${dishArt(o.d, 'mini')}<span class="nm">${esc(o.d.n)}<span class="sm">${ago(o.x.d)}${o.n > 1 ? ' · اتطبخت ' + AD(o.n) + ' مرات' : ''}${!dishes.includes(o.d) && !o.d.kind ? ' · مش بتطلع في الاقتراحات' : ''}</span>${rateBtns(o.d.id, 'rate-sm')}</span><button class="btn ghost redo" data-redo="${esc(o.d.id)}">نعيدها</button><button class="x" data-unlog="${esc(o.d.id)}" aria-label="شيلي ${esc(o.d.n)} من السجل">×</button></li>`,
       ).join('')
-    : '<li><span class="nm">لسه مافيش. لما تدوسي «بطبخها دلوقتي» وبعدين «خلصت»، الأكلة هتتسجل هنا.</span></li>';
+    : nothingYet(
+        'لسه مافيش. لما تدوسي «بطبخها دلوقتي» وبعدين «خلصت»، الأكلة هتتسجل هنا.',
+        '<button class="btn ghost" id="logGo">يلا نختار أكلة</button>',
+      );
 }
 $('#log').addEventListener('click', e => {
+  if (e.target.id === 'logGo') {
+    show('ask');
+    return;
+  }
   const u = e.target.closest('[data-unlog]');
   if (u) {
     const id = u.dataset.unlog,

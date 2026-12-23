@@ -62,10 +62,11 @@ function shuffle(fn) {
   const r = $('#result');
   r.hidden = false;
   r.dataset.id = '';
-  r.innerHTML = '<p class="why">بدوّرلك على حاجة حلوة…</p><h2 class="shufT">…</h2>';
+  r.innerHTML = `<p class="why">بدوّرلك على حاجة حلوة…</p><div class="plate">${ans.meal === 'dr' ? emptyGlass() : coveredArt()}</div><h2 class="shufT">…</h2>`;
   flip(r);
   const pot = $('svg.pot');
   if (pot) pot.classList.add('jig');
+  potMood('think', 1000);
   const src = ans.meal === 'dr' ? drinkPool() : ans.meal === 'sw' || ans.mood === 'sw' ? sweetPool() : askPool(),
     h = r.querySelector('.shufT');
   let n = 0;
@@ -79,7 +80,9 @@ function shuffle(fn) {
     }
   }, 65);
 }
-function flip(r) {
+// Shows a new card. `lid`: it was hiding under the lid.
+function flip(r, lid) {
+  serve(r, lid);
   r.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   r.classList.remove('flip');
   void r.offsetWidth;
@@ -98,7 +101,7 @@ function nextMain(ag) {
   shown.push(d.id);
   r.dataset.id = d.id;
   r.innerHTML = dishHTML(d, 'ask');
-  flip(r);
+  flip(r, !ag);
 }
 function outOf(k, n) {
   const L = LOOSE[k];

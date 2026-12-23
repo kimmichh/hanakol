@@ -1,4 +1,7 @@
-let onlyFav = false;
+let onlyFav = false,
+  restTimer = 0;
+const mineRow = d =>
+  `<li>${dishArt(d, 'mini')}<button class="nm lnk" data-open="${esc(d.id)}">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0] === 'u' ? ' · من إيدك' : ''}</span></button>${d.id[0] === 'u' ? `<button class="x" data-edit="${esc(d.id)}" aria-label="عدّلي ${esc(d.n)}">✎</button>` : ''}<button class="x heart sm3" data-fav="${esc(d.id)}" aria-pressed="${fav.includes(d.id)}" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`;
 function renderMine() {
   const q = ($('#find').value || '').trim();
   const nq = norm(q);
@@ -9,18 +12,22 @@ function renderMine() {
   $('#reset').textContent =
     hidden.length === 1 ? 'رجّعي الأكلة اللي اتشالت' : 'رجّعي الـ' + AD(hidden.length) + ' أكلات اللي اتشالت';
   const lim = q ? list.length : 40;
-  $('#mine').innerHTML = list
-    .slice(0, lim)
-    .map(
-      d =>
-        `<li><button class="nm lnk" data-open="${esc(d.id)}">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0] === 'u' ? ' · من إيدك' : ''}</span></button>${d.id[0] === 'u' ? `<button class="x" data-edit="${esc(d.id)}" aria-label="عدّلي ${esc(d.n)}">✎</button>` : ''}<button class="x heart sm3" data-fav="${esc(d.id)}" aria-pressed="${fav.includes(d.id)}" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`,
-    )
-    .join('');
+  // The first screens at once; the rest a moment later, so typing stays quick on a slow phone.
+  clearTimeout(restTimer);
+  $('#mine').innerHTML = list.slice(0, 40).map(mineRow).join('');
+  if (lim > 40)
+    restTimer = setTimeout(
+      () => $('#mine').insertAdjacentHTML('beforeend', list.slice(40, lim).map(mineRow).join('')),
+      150,
+    );
   if (!list.length)
     $('#mine').innerHTML =
       onlyFav && !q
-        ? '<li><span class="nm">لسه محطيتيش حاجة في المفضلة. دوسي ❤ جنب أي أكلة.</span></li>'
-        : `<li><span class="nm">ملقيتش «${esc(q)}». <button class="lnk" id="addThis">ضيفيها أكلة من إيدك</button></span></li>`;
+        ? nothingYet(
+            'لسه محطيتيش حاجة في المفضلة. دوسي ❤ جنب أي أكلة.',
+            '<button class="btn ghost" id="allDishes">وريني كل الأكلات</button>',
+          )
+        : nothingYet(`ملقيتش «${esc(q)}».`, '<button class="btn ghost" id="addThis">ضيفيها أكلة من إيدك</button>');
   $('#more').textContent =
     list.length > lim ? 'وكمان ' + AD(list.length - lim) + ' أكلة، دوري بالاسم أو بمكون زي «فراخ».' : '';
 }
@@ -29,6 +36,9 @@ $('#favOnly').addEventListener('click', e => {
   onlyFav = !onlyFav;
   e.currentTarget.setAttribute('aria-pressed', onlyFav);
   renderMine();
+});
+$('#mine').addEventListener('click', e => {
+  if (e.target.id === 'allDishes') $('#favOnly').click();
 });
 let delStack = [];
 const purgeRefs = () => {

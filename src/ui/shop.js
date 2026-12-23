@@ -70,8 +70,9 @@ $('#wkShopCard').addEventListener('click', e => {
       };
       if (RM) go();
       else {
+        g.insertAdjacentHTML('afterbegin', CHECK);
         g.classList.add('gone');
-        setTimeout(go, 180);
+        setTimeout(go, 280);
       }
     }
     return;

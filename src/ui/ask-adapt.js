@@ -79,7 +79,7 @@ function showSweet(r, s0, ag) {
   lastSw = s.n;
   r.dataset.id = s.id;
   r.innerHTML = dishHTML(s, 'ask');
-  flip(r);
+  flip(r, !ag);
 }
 let lastDr = null;
 function showDrink(r, x0, ag) {
@@ -102,9 +102,10 @@ function showDrink(r, x0, ag) {
   lastDr = x.n;
   r.dataset.id = x.id;
   r.innerHTML = dishHTML(x, 'ask');
-  flip(r);
+  flip(r, !ag);
 }
 document.addEventListener('click', e => {
-  if (e.target.id === 'againSw') showSweet($('#result'), null, true);
-  if (e.target.id === 'againDr') showDrink($('#result'), null, true);
+  const r = $('#result');
+  if (e.target.id === 'againSw') toss(r, tossDir(r), () => showSweet(r, null, true));
+  if (e.target.id === 'againDr') toss(r, tossDir(r), () => showDrink(r, null, true));
 });

@@ -1,6 +1,14 @@
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)];
-const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Reduced motion: the phone's setting, or the switch in the app's settings.
+const calm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+let RM = false;
+function applyMotion() {
+  RM = calm.matches || prefs.motion === 'off';
+  document.documentElement.classList.toggle('still', RM);
+}
+applyMotion();
+if (calm.addEventListener) calm.addEventListener('change', applyMotion);
 function burst(x, y, n, big) {
   if (RM) return;
   const b = document.createElement('div');

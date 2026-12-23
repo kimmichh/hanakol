@@ -1,0 +1,212 @@
+^فول|bowl|foul|oil tomato herb lemon
+طعمية|plate|leaf|falafel*4 tomato
+فلافل|plate|leaf|falafel*4 tomato
+^بيض بالبسطرمة|pan|-|fried*2 basturma*2
+^بيض مسلوق|plate|leaf|boiled*3 tomato cuke
+عجة|pan|omelet|herb*3
+شكشوكة|pan|red|fried*2 herb pepper
+أومليت|pan|omelet|tomato pepper herb
+^بيض بالسجق|pan|-|fried*2 sausage*2
+^بيض بالبطاطس|pan|omelet|potato*3 herb
+^بيض بالطماطم|pan|red|fried*2 herb
+جبنة بالطماطم|plate|dip|tomato*2 cheese*2 herb
+جبنة قريش|bowl|cream|cuke*2 mint cheese*2
+بطاطس محمرة|plate|-|fries*4
+بابا غنوج|bowl|smoky|oil herb eggp
+حمص بالطحينة|bowl|dip|oil chick herb
+^حمص الشام|mug|redsoup|chick lemon
+بتنجان مقلي|plate|-|eggp*5 garlic herb
+^سجق بالفلفل|pan|red|sausage*3 pepper*2 onion
+سندوتشات كبدة|board|-|sandwich
+كبدة|pan|brown|liver*3 pepper*2 lemon
+حواوشي|board|-|hawawshi
+توست فرنساوي|plate|-|toast*3 honey
+بان كيك|plate|-|pancake honey berry
+مشلتت|board|-|feteer honey
+بليلة|bowl|cream|wheat*3 nut raisin
+شوفان|bowl|cream|banana*3 cinn
+زبادي بالفاكهة|coup|cream|berry banana mango honey
+لبنة|bowl|cream|oil olive zaatar
+مناقيش|board|-|manaqish*2
+فطاير جبنة|board|-|boat*3
+جبنة رومي مشوية|board|-|grilled*2 tomato
+بيتزا|board|-|pizza
+كريب|board|-|crepe
+شاورما|board|-|wrap
+برجر|board|-|burger fries
+فاهيتا|pan|-|breast*3 pepper*3 onion
+ملوخية بالجمبري|bowl|green|shrimp*3 garlic
+ملوخية بالأرانب|bowl|green|rabbit*2 garlic lemon
+ملوخية|bowl|green|drum*2 garlic lemon
+بانيه بالبشاميل|tray|bech|cutlet*3 herb
+^فراخ بانيه|plate|leaf|cutlet*3 lemon
+^فراخ مشوية|tray|-|hen potato*2 lemon
+صينية فراخ|tray|red|drum*3 potato*3 pepper
+فراخ محمرة|plate|srice|drum*2 herb
+شيش طاووق|plate|rice|skewerc*2 tomato
+كاري|plate|rice|curry breast*2 herb
+فراخ بالمشروم|pan|white|breast*3 mush*3 herb
+فراخ بالليمون|pan|broth|drum*3 lemon*2 garlic
+استربس|plate|leaf|strip*5 ketchup
+كفتة فراخ|plate|rice|koftac*3 tomato herb
+أوراك|plate|rice|glazed*3 sesame
+مقلوبة|plate|yrice|eggp*3 drum*2 nut
+^فريك|plate|freek|drum*2 nut
+كبد وقوانص|pan|brown|liver*4 herb onion
+حمام|plate|freek|bird*2 herb
+^بط بال|plate|rice|duck orange*2 herb
+برياني|plate|yrice|drum*2 nut raisin herb
+طاجن فراخ|clay|brown|drum*3 friedonion*2
+داوود باشا|clay|red|ball*5 onion herb
+^كفتة مشوية|plate|leaf|skewerk*3 tomato onion
+صينية بطاطس|tray|red|potato*4 meat*3
+فتة باللحمة|plate|rice|crouton*3 meat*3 garlic
+فتة عدس|plate|lentil|crouton*4 friedonion
+رقاق|tray|flaky|mince*2 herb
+طاجن لحمة بالبصل|clay|brown|meat*4 friedonion*2
+طاجن لحمة بالخضار|clay|red|meat*3 carrot zuke potato pea
+روستو|plate|brown|roast*3 carrot potato pea
+بفتيك|plate|leaf|cutlet*2 fries lemon
+ستيك|plate|-|steak carrot gbean potato
+كباب حلة|pot|brown|meat*5 friedonion
+عكاوي|clay|red|oxtail*4 onion
+^ريش|plate|leaf|chop*3 tomato onion
+ممبار|plate|leaf|mombar*4 lemon
+مسقعة باللحمة|clay|red|eggp*3 mince*2 pepper
+مسقعة بالفلفل|plate|red|eggp*4 pepper*2 garlic
+مسقعة بالفراخ|clay|red|eggp*3 breast*2 pepper
+مكرونة بالبشاميل|tray|bech|slicepasta
+بطاطس بالبشاميل|tray|bech|potato*3 herb
+كوسة محشية|tray|bech|zuke*4
+كوسة بالبشاميل|tray|bech|zuke*3 herb
+قرنبيط|tray|bech|cauli*4
+بولونيز|plate|spag|bolo herb*2
+لازانيا|plate|-|lasagna herb
+مكرونة بالصلصة|plate|penne|red2 herb*2
+وايت صوص|plate|penne|breast*2 mush*2 herb
+نجرسكو|tray|bech|breast*3 herb
+بالتونة|plate|penne|tuna*2 olive*2 herb
+مكرونة بالجبنة|tray|bech|cheesy*3
+مكرونة بالجمبري|plate|spag|shrimp*4 herb
+مكرونة اسباجتي بالخضار|plate|spag|pepper*2 zuke carrot herb
+كشري|bowl|koshary|red2 chick friedonion*3
+محشي كرنب|plate|-|croll*7 lemon
+ورق عنب|plate|-|roll*7 lemon
+محشي كوسة|pot|red|zuke*3 eggs2*2
+محشي فلفل|clay|red|stuffed*3 herb
+محشي بصل|clay|red|sonion*4 herb
+طاجن بامية|clay|red|okra*4 drum*2
+بامية|bowl|red|okra*4 meat*2
+فاصوليا خضرا|bowl|red|gbean*4 meat*2
+بسلة|bowl|red|pea*3 carrot*2 meat*2
+كوسة بالصلصة|bowl|red|zuke*4 herb
+بطاطس بالصلصة|bowl|red|potato*4 herb
+قلقاس|bowl|green|taro*4 lemon
+سبانخ|bowl|green|meat*3 lemon
+خرشوف|tray|white|artichoke*4
+فاصوليا بيضا|bowl|red|wbean*3 meat*2
+لوبيا|bowl|red|bbean*4 herb
+عدس بجبة|bowl|lentil|dlentil*3 meat*2
+تورلي|tray|red|zuke*2 carrot*2 potato*2 meat
+كرنب بالصلصة|bowl|red|cabbage*4
+سمك مشوي|plate|brice|fish lemon herb
+سمك مقلي|plate|leaf|friedfish*2 lemon
+طاجن سمك|clay|red|fillet*3 pepper*2 lemon
+سنجاري|tray|-|butterfly pepper tomato lemon
+فيليه بانيه|plate|leaf|fishfinger*4 lemon
+فيليه بالفرن|tray|-|fillet*3 lemon*3 herb
+جمبري مقلي|plate|leaf|shrimpf*5 lemon
+جمبري بالزبدة|pan|broth|shrimp*5 garlic lemon
+رز بالجمبري|plate|yrice|shrimp*4 pea lemon
+كاليماري|plate|leaf|ring*5 lemon
+سي فود|bowl|white|shrimp*2 ring*2 mussel herb
+سلطة تونة|salad|leaf|tuna*2 corn olive tomato
+رز بالخضار|plate|rice|pea*2 carrot*2 corn
+رز بسمتي|plate|yrice|nut*3 raisin*2
+رز معمر|clay|bech|creamtop
+شوربة عدس|bowl|lentil|crouton lemon herb
+شوربة خضار|bowl|broth|carrot*2 zuke breast pea
+كريمة مشروم|bowl|white|mush*3 herb
+شوربة طماطم|bowl|redsoup|creamdot basil crouton
+لسان عصفور|bowl|broth|orzo*3 meat herb
+كوارع|bowl|broth|trotter*2 lemon garlic
+شوربة فريك|bowl|broth|wheat*3 breast herb
+كراث|bowl|white|leek*3 potato
+سيزر|salad|leaf|breast*3 crouton*2 cheese
+يوناني|salad|leaf|cheese*2 olive*2 tomato cuke
+تبولة|salad|herbs|tomato*2 lemon
+فتوش|salad|leaf|toast tomato*2 cuke radish
+سلطة عدس|salad|dlent|tomato*2 onion herb
+صدور فراخ مشوية|plate|-|breast*3 zuke carrot pepper
+خضار سوتيه|plate|-|cauli*2 carrot*2 gbean*2 zuke
+بطاطا|tray|-|sweetp*5
+زبادي بالخيار|bowl|cream|cuke*3 mint
+فراخ بالخضار والصويا|pan|brown|breast*3 pepper*2 carrot sesame
+كرسبي|plate|-|crispy*3 fries ketchup
+ناجتس|plate|-|nugget*5 ketchup
+هوت دوج|board|-|hotdog fries
+سردين|tray|-|sardine*4 lemon
+بطارخ|plate|leaf|roe*3 tomato lemon
+حلومي|plate|leaf|halloumi*3 tomato mint
+عيش بالبيض|pan|-|eggbread herb
+كسكسي|plate|cous|drum carrot*2 zuke chick
+مندي|plate|yrice|drum*3 raisin nut
+كبسة|plate|redrice|meat*3 nut raisin
+مهروسة|plate|mash|breast*2 pea herb
+كفتة بالطحينة|tray|dip|koftak*4 herb
+صينية رز بالفراخ|tray|bech|rice2 breast*2
+بطاطس بالفرن والجبنة|tray|cheesebase|potato*4 herb
+أم علي|clay|bech|nut*3 raisin cinn
+بسبوسة بالقشطة|sweet|-|basbc*3
+بسبوسة|sweet|-|basb*4
+رز بلبن|coup|cream|cinn nut
+مهلبية|coup|cream|pist rose
+كنافة|sweet|-|kunafa pist
+قطايف|sweet|-|qatayef*4 pist
+بلح الشام|sweet|-|balah*5
+جلاش|sweet|-|baklava*4
+بقلاوة|sweet|-|baklava*5
+عيش السرايا|sweet|-|saraya pist
+لقمة القاضي|sweet|-|zalabya*6 honey
+كريم كراميل|sweet|-|flan
+كيكة برتقال|stand|-|cakeo orange
+كيكة كاكاو|stand|-|cakec
+كيكة الزبادي|stand|-|cakey berry
+تورتة البسكويت|sweet|-|biscuitcake
+سلطة فواكه|coup|fruit|berry*2 orange banana mint
+غريبة|sweet|-|ghor*5
+فطير بالسكر|board|-|feteer sugar
+بودنج|coup|choc|creamdot chocbit*2
+تشيز كيك|sweet|-|cheesecake
+مولتن|sweet|-|molten berry
+ليمون بالنعناع|glass|lemonade|ice mint rimlemon
+مانجا|glass|mangoj|ice mango straw
+فراولة باللبن|glass|pink|berry straw
+برتقال فريش|glass|orangej|ice rimorange
+جوافة|glass|guava|mint straw
+كوكتيل|glass|cocktail|berry rimorange straw
+موز وتمر|glass|datej|banana straw
+فراولة وزبادي|glass|pink|berry mint
+كركديه|glass|hibiscus|ice mint
+تمر هندي|glass|tamar|ice
+سوبيا|glass|milkw|coco straw
+قمر الدين|glass|apricot|ice nut
+عرقسوس|glass|licorice|foam
+خروب|glass|tamar|ice straw
+سحلب|mug|milkw|pist cinn coco
+قرفة بالجنزبيل|mug|teac|stick
+شاي بلبن|mug|teamilk|-
+شاي بالنعناع|mug|teac|mint
+ينسون|mug|anise|star
+كابتشينو|mug|coffeem|foam cinn
+قهوة تركي|cup|coffee|crema
+هوت شوكليت|mug|chocd|marsh*2
+آيس كوفي|glass|coffeem|ice straw
+لبن بالتمر|glass|milkw|date cinn
+ميلك شيك|glass|chocd|scoop straw
+رز أبيض|plate|srice|herb
+صيادية|plate|brice|friedonion*2
+سلطة خضرا|salad|leaf|tomato*2 cuke*2 onion
+طحينة|bowl|dip|oil herb lemon
+مخلل|bowl|-|pickle*3 olive*3
+سلطة كرنب|salad|cabbageb|carrot herb lemon

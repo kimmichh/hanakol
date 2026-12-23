@@ -5,6 +5,7 @@ const NUDGES = [
   'قرار واحد بس، وبعدين الباقي سهل.',
 ];
 function greet() {
+  drawScene();
   const h = new Date().getHours(),
     nm = prefs.name ? ' يا شيف ' + prefs.name : ' يا شيف';
   $('#hello').textContent = (isRam() ? 'رمضان كريم' : h < 12 ? 'صباح الفل' : h < 17 ? 'نهارك سعيد' : 'مساء الورد') + nm;

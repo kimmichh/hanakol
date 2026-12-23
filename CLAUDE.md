@@ -37,6 +37,7 @@ Fields split by `|`, ingredients by `، `, steps and quantities by `؛ `.
 | `drinks` | name, time, flags (`c` cold, `h` hot, `n` natural, `s` healthy), ingredients, steps, quantities |
 | `sides` | name, quantities: small dishes that only come with a feast |
 | `cat` | ingredient, shop category (`m` meat, `v` veg, `f` fruit, `d` dairy, `g` grocery, `s` spice, `b` bakery, `z` frozen, `x` not shopped), tag |
+| `plates` | regex on the name, vessel, filling, pieces (`drum*2 lemon`): how a dish is drawn; first match wins |
 | `tips` | regex on name+ingredients, or `=exact name`; question; answer |
 
 Quantities are lines for **4 people**: `2 كوباية رز مصري`; `- ملح` means to taste.
