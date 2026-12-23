@@ -1434,6 +1434,86 @@ svg.art.mini {
 .tnote .chip {
   margin-top: 6px;
 }
+.dish ul.vote {
+  padding: 0;
+}
+/* ---- album, recap, challenge ---- */
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px 8px;
+}
+.tile {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.tile svg.art.mini,
+.top3 svg.art.mini {
+  width: 84px;
+}
+.tile.grey svg {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.tile.grey,
+.tile small,
+.top3 small {
+  color: var(--soft);
+}
+.top3 {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.top3 > div {
+  flex: 1 1 0;
+}
+.top3 svg.art.mini {
+  margin: 0 auto;
+}
+.top3 span,
+.top3 small {
+  display: block;
+}
+.dots {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+}
+.dots i {
+  width: 54px;
+  height: 30px;
+  border: 2px dashed var(--soft);
+  border-radius: 50%;
+}
+#mem .popbox {
+  background: var(--card);
+}
+#mmPic img {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  border-radius: 16px;
+  margin-top: 8px;
+}
 /* ---- no motion: the phone's setting or the app's ---- */
 .still *,
 .still *::before,
@@ -1510,6 +1590,7 @@ svg.art.mini {
       </div>
     </div>
     <div class="row"><button class="btn" id="go">اختارلي</button></div>
+    <div class="row"><button class="btn ghost" id="vote">محتارين؟ خلّي العيلة تختار</button></div>
   </div>
   <div class="card dish" id="result" hidden></div>
 </section>
@@ -1600,6 +1681,19 @@ svg.art.mini {
     <p class="hint" id="more"></p>
     <div class="row"><button class="btn ghost" id="reset">رجّعي كل الأكلات اللي اتشالت</button></div>
   </div>
+  <div class="card" id="recapCard" hidden>
+    <p class="q" role="heading" aria-level="2">حصاد آخر ٣٠ يوم</p>
+    <div id="recap"></div>
+    <div class="row"><button class="btn sage" id="recapShare">شاركي الحصاد صورة</button></div>
+  </div>
+  <div class="card">
+    <p class="q" role="heading" aria-level="2">ألبوم المطبخ<small id="albumN"></small></p>
+    <div class="album" id="album"></div>
+    <div class="row"><button class="btn ghost" id="albumAll"></button></div>
+  </div>
+  <div class="card">
+    <details><summary>تحدي صغير، لو ليكي مزاج</summary><p class="hint">أسبوعين براحتكم. لو ماكملش، عادي خالص.</p><div id="chal" style="margin-top:10px"></div></details>
+  </div>
   <div class="card">
     <p class="q" role="heading" aria-level="2">طبختي إيه آخر فترة</p>
     <ul class="list" id="log"></ul>
@@ -1627,11 +1721,11 @@ svg.art.mini {
     <p class="hint">بالكود الدولي من غير +. لو سبتيه فاضي، واتساب هيسألك تبعتي لمين.</p>
     <p class="hint">بيتحفظ لوحده أول ما تغيّري.</p>
     <details style="margin-top:14px"><summary>نسخة احتياطية</summary>
-      <p class="hint">احفظي ملف فيه كل حاجة (أكلاتك، المفضلة، المخزن، الإعدادات)، عشان لو غيرتي الموبايل أو اتمسح المتصفح.</p>
+      <p class="hint">احفظي ملف فيه كل حاجة (أكلاتك، المفضلة، المخزن، الصور والملحوظات، الإعدادات)، عشان لو غيرتي الموبايل أو اتمسح المتصفح.</p>
       <div class="row"><button class="btn sage" id="bkSave">احفظي نسخة</button><button class="btn ghost" id="bkLoad">رجّعي من ملف</button></div>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
     </details>
-    <details style="margin-top:14px"><summary>ابدئي من جديد</summary><p class="hint">بيمسح كل حاجة على الموبايل ده (أكلاتك، المفضلة، السجل، الإعدادات). احفظي نسخة الأول لو محتاجاها.</p><div class="row"><button class="btn ghost" id="wipeLog">امسحي السجل بس</button><button class="btn ghost" id="wipeAll">امسحي كل حاجة</button></div></details>
+    <details style="margin-top:14px"><summary>ابدئي من جديد</summary><p class="hint">بيمسح كل حاجة على الموبايل ده (أكلاتك، المفضلة، السجل، الصور والملحوظات، الإعدادات). احفظي نسخة الأول لو محتاجاها.</p><div class="row"><button class="btn ghost" id="wipeLog">امسحي السجل بس</button><button class="btn ghost" id="wipeAll">امسحي كل حاجة</button></div></details>
     <details style="margin-top:14px"><summary>إحصائيات الاستخدام</summary><ul class="list" id="stats"></ul></details>
     <p class="hint">كل حاجة متسجلة على الموبايل ده بس. ضيفي الصفحة للشاشة الرئيسية من قايمة المتصفح عشان تفتح زي التطبيق.</p>
   </div>
@@ -1659,6 +1753,16 @@ svg.art.mini {
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
   <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+</div></div>
+<div class="pop" id="mem" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="mmT">
+  <h2 id="mmT"></h2><p class="why" id="mmWhen"></p>
+  <div id="mmPic"></div>
+  <div class="row"><button class="btn ghost" id="mmAdd"></button><button class="btn ghost" id="mmDrop" hidden>شيلي الصورة</button></div>
+  <input type="file" id="mmFile" accept="image/*" hidden>
+  <label class="f" for="mmNote">ملحوظة للمرة الجاية</label>
+  <textarea id="mmNote" maxlength="300" placeholder="مثلًا: زودت شطة، والرز محتاج مية أقل"></textarea>
+  <p class="hint">الصورة والملحوظة على الموبايل ده بس، وبيدخلوا في النسخة الاحتياطية.</p>
+  <div class="row"><button class="btn" id="mmClose">تمام</button><button class="btn ghost" id="mmOpen">افتحي الوصفة</button></div>
 </div></div>
 <div class="pop" id="nameAsk" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="naT">
   <p class="q" id="naT">أهلًا وسهلًا 🌿<small>اسمك إيه عشان أسلّم عليك؟</small></p>
@@ -2504,7 +2608,14 @@ svg.art.mini {
   };
   if (/[?&]reset=1/.test(location.search)) {
     wipe();
-    location.replace(location.pathname);
+    const go = () => location.replace(location.pathname);
+    try {
+      const r = indexedDB.deleteDatabase('hanakol');
+      r.onsuccess = r.onerror = go;
+      setTimeout(go, 1500);
+    } catch (e) {
+      go();
+    }
     return;
   }
   window.__boot = 0;
@@ -2639,6 +2750,40 @@ function ago(s) {
                   ? 'من شهر'
                   : 'من ' + AD(Math.floor(n / 30)) + ' شهور';
 }
+// ==== core/photos.js
+// Pictures of the family's own cooking, one per dish: id -> JPEG data URL. Too big for localStorage, so IndexedDB.
+// Everything answers with a promise and fails with the browser's own error.
+const photoDb = () =>
+  new Promise((ok, no) => {
+    const r = indexedDB.open('hanakol', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+async function inPhotos(mode, work) {
+  const db = await photoDb();
+  try {
+    return await new Promise((ok, no) => {
+      const t = db.transaction('photos', mode),
+        r = work(t.objectStore('photos'));
+      t.oncomplete = () => ok(r && r.result);
+      t.onerror = t.onabort = () => no(t.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+const isPhoto = v => typeof v === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v);
+const getPhoto = id => inPhotos('readonly', s => s.get(id));
+const photoIds = () => inPhotos('readonly', s => s.getAllKeys());
+const putPhotos = all =>
+  inPhotos('readwrite', s => Object.entries(all).forEach(([id, v]) => void (isPhoto(v) && s.put(v, id))));
+const dropPhoto = id => inPhotos('readwrite', s => void s.delete(id));
+async function allPhotos() {
+  const out = {};
+  for (const id of await photoIds()) out[id] = await getPhoto(id);
+  return out;
+}
 // ==== engines/profile.js
 let prefs = load('prefs', { name: '', phone: '' });
 prefs.name = typeof prefs.name === 'string' ? prefs.name.trim().slice(0, 20) : '';
@@ -2673,6 +2818,9 @@ const GM = {
   عايزة: 'عايز',
   دوسي: 'دوس',
   بصّي: 'بصّ',
+  شاركي: 'شارك',
+  ابعتيهم: 'ابعتهم',
+  جربي: 'جرب',
   شغّلي: 'شغّل',
   سيبيها: 'سيبها',
   علّمي: 'علّم',
@@ -3504,6 +3652,14 @@ function setHist(list) {
   hist = list;
   store('hist', hist);
 }
+// Two years are kept: the album and "how long since" read it.
+const HIST_DAYS = 730;
+const isCooked = id => hist.some(h => h.id === id);
+// Days since the dish was last cooked, or null if it never was.
+const sinceCooked = id => {
+  const days = hist.filter(h => h.id === id).map(h => daysAgo(h.d));
+  return days.length ? Math.min(...days) : null;
+};
 // ==== engines/season.js
 const JUICES = 'قمر الدين،تمر هندي،سوبيا،خروب،عرقسوس،كركديه،ليمون بالنعناع'.split('،');
 // Ramadan by the phone's Umm al-Qura calendar, for any year. A 29-day month gets one more day, because the
@@ -3580,6 +3736,91 @@ function pair(d) {
   if (t.includes('بقول')) return 'عيش بلدي، وسلطة خضرا، وبصل أخضر';
   return 'سلطة خضرا بلدي';
 }
+// ==== engines/memory.js
+// What the house remembers about its cooking: the album, the last 30 days, and a note on a dish.
+let notes = load('notes', {});
+Object.keys(notes).forEach(k => {
+  if (typeof notes[k] !== 'string' || !notes[k].trim()) delete notes[k];
+});
+function setNote(id, text) {
+  const t = text.trim().slice(0, 300);
+  if (t) notes[id] = t;
+  else delete notes[id];
+  store('notes', notes);
+}
+// Every dish cooked and still known, latest first: { d, n: times, last: days ago }.
+function cooked(days = Infinity) {
+  const all = new Map();
+  hist.forEach(h => {
+    const d = byId0(h.id),
+      last = daysAgo(h.d);
+    if (!d || last >= days) return;
+    const o = all.get(h.id);
+    if (o) {
+      o.n++;
+      o.last = Math.min(o.last, last);
+    } else all.set(h.id, { d, n: 1, last });
+  });
+  return [...all.values()].sort((a, b) => a.last - b.last);
+}
+// Dishes not tried yet that could still be suggested, sweets and drinks at the end.
+const untried = () => dishes.concat(EXTRA()).filter(d => !isCooked(d.id));
+// The last 30 days in numbers, or null when there is too little to tell.
+function recap() {
+  const list = cooked(30),
+    meals = list.reduce((s, o) => s + o.n, 0);
+  if (meals < 4) return null;
+  const top = list.slice().sort((a, b) => b.n - a.n || a.last - b.last);
+  return { meals, kinds: list.length, top: top.slice(0, 3).map(o => ({ id: o.d.id, n: o.n })) };
+}
+// ==== engines/challenge.js
+// One small optional challenge at a time. It is counted from the cooking log, ends by itself, and never blames.
+const MEATS = ['لحمة', 'مفروم', 'فراخ', 'طيور', 'سمك'];
+const CHALLENGES = {
+  new: { name: '٣ أكلات جديدة', hint: 'أكلات مش في سجل الطبخ عندكم', goal: 3, fits: d => !isCooked(d.id) },
+  light: {
+    name: '٣ أكلات من غير لحوم',
+    hint: 'لا لحمة ولا فراخ ولا سمك',
+    goal: 3,
+    fits: d => !d.kind && !d.tg.some(t => MEATS.includes(t)),
+  },
+  beans: { name: 'أكلتين بقول', hint: 'فول، عدس، لوبيا، فاصوليا…', goal: 2, fits: d => d.tg.includes('بقول') },
+};
+const CH_DAYS = 14;
+let challenge = load('challenge', null);
+if (!challenge || !Object.hasOwn(CHALLENGES, challenge.k) || typeof challenge.at !== 'string') challenge = null;
+function setChallenge(k) {
+  challenge = k ? { k, at: today() } : null;
+  store('challenge', challenge);
+}
+// { k, name, hint, goal, done: dish ids, left: days } or null. Runs out quietly after two weeks.
+function challengeNow() {
+  if (!challenge) return null;
+  const from = daysAgo(challenge.at),
+    c = CHALLENGES[challenge.k],
+    since = hist.filter(h => daysAgo(h.d) <= from),
+    before = hist.filter(h => daysAgo(h.d) > from).map(h => h.id),
+    ids = [...new Set(since.map(h => h.id))],
+    done = ids.filter(id => {
+      const d = byId0(id);
+      return d && (challenge.k === 'new' ? !before.includes(id) : c.fits(d));
+    });
+  if (done.length < c.goal && from >= CH_DAYS) return null;
+  return {
+    k: challenge.k,
+    name: c.name,
+    hint: c.hint,
+    goal: c.goal,
+    done: done.slice(0, c.goal),
+    left: CH_DAYS - from,
+  };
+}
+// A test for dishes that would move the running challenge on. Work it out once, then ask about many dishes.
+function challengeTest() {
+  const now = challengeNow();
+  if (!now || now.done.length >= now.goal) return () => false;
+  return d => !now.done.includes(d.id) && CHALLENGES[now.k].fits(d);
+}
 // ==== engines/suggest.js
 // ingredients marked as missing, by recipe id
 let missing = {};
@@ -3635,8 +3876,18 @@ function pick(cur) {
     const g = pool.filter(d => d.id !== cur);
     if (g.length) pool = g;
   }
+  // Nothing new for two weeks: lean a little towards a dish the house has not tried.
+  const firstDay = {};
+  hist.forEach(h => (firstDay[h.id] = Math.max(firstDay[h.id] ?? 0, daysAgo(h.d))));
+  const breakLoop = hist.length >= 5 && Object.values(firstDay).every(n => n >= 14);
+  const helps = challengeTest();
   const sc = d => {
-    let s = Math.random() * 1.5 + (fav.includes(d.id) ? 2 : 0) + rv(d);
+    let s =
+      Math.random() * 1.5 +
+      (fav.includes(d.id) ? 2 : 0) +
+      rv(d) +
+      (helps(d) ? 2.5 : 0) +
+      (breakLoop && !(d.id in firstDay) ? 1.5 : 0);
     if (ans.meal) {
       s += (d.ml || 'g').includes(ans.meal) ? 5 : -5;
     }
@@ -3655,8 +3906,7 @@ function pick(cur) {
     }
     return s;
   };
-  pool.sort((a, b) => sc(b) - sc(a));
-  return pool[0];
+  return pool.map(d => [sc(d), d]).sort((a, b) => b[0] - a[0])[0][1];
 }
 const HAVEN = {
   فراخ: 'الفراخ',
@@ -3671,6 +3921,22 @@ const HAVEN = {
   بقول: 'البقول',
   جبن: 'الجبنة',
 };
+const longSince = n =>
+  n < 14
+    ? 'أكتر من أسبوع'
+    : n < 21
+      ? 'أسبوعين'
+      : n < 30
+        ? '٣ أسابيع'
+        : n < 60
+          ? 'شهر'
+          : n < 90
+            ? 'شهرين'
+            : Math.floor(n / 30) <= 10
+              ? AD(Math.floor(n / 30)) + ' شهور'
+              : n < 365
+                ? AD(Math.floor(n / 30)) + ' شهر'
+                : 'أكتر من سنة';
 function why(d) {
   if (relaxed.length) return 'مفيش حاجة على كل اختياراتك، فدي أقرب حاجة من غير ' + joinAr(relaxed.map(k => RLX[k]));
   const p = [];
@@ -3681,6 +3947,11 @@ function why(d) {
     .filter(Boolean);
   if (hit.length) p.push('فيها ' + joinAr(hit) + ' اللي عندك');
   if (ans.mood && d.m === ans.mood) p.push('مناسبة لمزاجك');
+  if (challengeTest()(d)) p.push('تنفع في التحدي');
+  const ago = sinceCooked(d.id);
+  if (ago >= 7) p.push('بقالكم ' + longSince(ago) + ' ماطبختوهاش');
+  // the log used to keep 30 days only, so "new" is said once it reaches back two months
+  else if (ago == null && hist.some(h => daysAgo(h.d) >= 60)) p.push('جديدة عليكم');
   if (!p.length && ans.meal && (d.ml || '').includes(ans.meal)) p.push('تنفع ' + MEAL[ans.meal]);
   return p.length ? p.join('، و') : 'اختيار حلو لليوم';
 }
@@ -3823,6 +4094,19 @@ function forgetShown(kind) {
 const setShown = ids => {
   shown = ids;
 };
+// Three different choices for the family to vote on, with different main ingredients where possible.
+function pickThree(not = []) {
+  const kind = ans.meal === 'sw' || ans.meal === 'dr' ? ans.meal : 'main',
+    all = poolOf(kind).filter(d => kind !== 'main' || !isSide(d)),
+    fresh = all.filter(d => !not.includes(d.id)),
+    rest = (fresh.length >= 3 ? fresh : all).slice().sort(() => Math.random() - 0.5),
+    out = [];
+  for (const strict of [true, false])
+    for (const d of rest)
+      if (out.length < 3 && !out.includes(d) && !(strict && kind === 'main' && out.some(o => o.tg[0] === d.tg[0])))
+        out.push(d);
+  return out;
+}
 // ==== engines/pantry.js
 // pantry: staples tracked in base units, deducted automatically when she cooks
 const STAP = [
@@ -4975,7 +5259,7 @@ function finishCooking(day) {
     hist
       .filter(h => !(h.d === day && h.id === cooking.id))
       .concat({ id: cooking.id, d: day })
-      .filter(h => daysAgo(h.d) < 30),
+      .filter(h => daysAgo(h.d) < HIST_DAYS),
   );
   const low = d ? cookPantry(d, cooking.ppl) : [];
   cancelCooking();
@@ -5029,6 +5313,9 @@ function waFeast() {
       .join('\n');
   return 'https://wa.me/' + PH() + '?text=' + encodeURIComponent(msg);
 }
+const waVote = list =>
+  'https://wa.me/?text=' +
+  encodeURIComponent('ناكل ايه النهاردة؟ ردوا برقم:\n' + list.map((d, i) => AD(i + 1) + '. ' + d.n).join('\n'));
 // ==== engines/backup.js
 // Export, validation and restore of a backup file.
 // Every stored key and its empty shape. A new `hnakl.*` key must be added here or backups lose it.
@@ -5045,17 +5332,25 @@ const SAVED = {
   pantry: {},
   cooking: null,
   rate: {},
+  notes: {},
+  challenge: null,
   inv: {},
   kit: {},
   feast: null,
   state: null,
 };
-function exportBackup() {
+// `photos` (id -> data URL) travels beside the data. Older versions of the app ignore it.
+function exportBackup(photos = {}) {
   const data = {};
   savedKeys().forEach(k => {
     if (k !== 'state') data['hnakl.' + k] = readRaw(k);
   });
-  return JSON.stringify({ app: 'hanakol', v: 1, at: new Date().toISOString(), data });
+  return JSON.stringify({ app: 'hanakol', v: 1, at: new Date().toISOString(), data, photos });
+}
+// The pictures in a file that parseBackup already accepted.
+function photosIn(text) {
+  const { photos } = JSON.parse(text);
+  return isObj(photos) ? Object.fromEntries(Object.entries(photos).filter(([, v]) => isPhoto(v))) : {};
 }
 // Returns the checked contents, or throws: 'newer' for a file from a later version, 'invalid' for anything else.
 function parseBackup(text) {
@@ -6821,7 +7116,7 @@ function dishHTML(d, ctx) {
   ${mis.length ? `<a class="wa" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>` : ''}`
       : ''
   }
-  ${d.st.length && d.st[0] ? `<h3>الخطوات</h3><ol>${d.st.map(x => `<li>${esc(SS(x, prefs.ppl || 4))}</li>`).join('')}</ol>` : ''}${tipsHTML(d)}
+  ${d.st.length && d.st[0] ? `<h3>الخطوات</h3><ol>${d.st.map(x => `<li>${esc(SS(x, prefs.ppl || 4))}</li>`).join('')}</ol>` : ''}${tipsHTML(d)}${notes[d.id] ? `<p class="amt"><b>ملحوظتك:</b> ${esc(notes[d.id])}</p>` : ''}
   <div class="row">${cooking && cooking.id === d.id ? '<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>' : `<button class="btn" data-cook="${esc(d.id)}">بطبخها دلوقتي</button>`}${ctx === 'ask' ? (d.kind === 'sw' ? '<button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button>' : d.kind === 'dr' ? '<button class="btn ghost" id="againDr">لأ، مشروب تاني</button>' : '<button class="btn ghost" id="again">لأ، غيرها</button>') : ctx === 'spin' ? '<button class="btn ghost" id="spinAgain">لفّي تاني</button>' : ''}</div>
   <a class="wa" data-share="${esc(d.id)}" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>${PH() ? '' : '<p class="hint">لو حطيتي رقم من الإعدادات ⚙︎، الرسايل هتروح له على طول.</p>'}`;
 }
@@ -7201,6 +7496,9 @@ document.addEventListener('click', e => {
       (lowK.length
         ? `<div class="low-ask">${joinAr(lowK.map(k => STAP.find(t => t.k === k).lb))} ${lowK.length > 1 ? 'قربوا يخلصوا' : 'قرب يخلص'}. أضيف${lowK.length > 1 ? 'هم' : 'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`
         : '') +
+      (d
+        ? `<div class="row"><button class="btn sage" data-mem="${esc(d.id)}">📷 صورة أو ملحوظة للذكرى</button></div>`
+        : '') +
       '<div class="row"><button class="btn ghost" id="cClose">تمام</button><button class="btn ghost" id="cUndo">تراجعي، لسه مخلصتش</button></div>';
     serve($('#cookCard'));
     potMood('happy', 6000);
@@ -7579,7 +7877,11 @@ const purgeRefs = () => {
   const gone = delStack.filter(d => d.id[0] === 'u').map(d => d.id);
   if (!gone.length) return;
   dropFavourites(gone);
-  gone.forEach(id => delete rate[id]);
+  gone.forEach(id => {
+    delete rate[id];
+    setNote(id, '');
+    dropPhoto(id).catch(() => {});
+  });
   store('rate', rate);
   setHist(hist.filter(h => !gone.includes(h.id)));
 };
@@ -8216,6 +8518,7 @@ function renderLog() {
         'لسه مافيش. لما تدوسي «بطبخها دلوقتي» وبعدين «خلصت»، الأكلة هتتسجل هنا.',
         '<button class="btn ghost" id="logGo">يلا نختار أكلة</button>',
       );
+  if (curTab === 'mine') renderMemory();
 }
 $('#log').addEventListener('click', e => {
   if (e.target.id === 'logGo') {
@@ -8254,6 +8557,31 @@ $('#log').addEventListener('click', e => {
   r.dataset.id = d.id;
   r.innerHTML = dishHTML(d, 'ask');
   r.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+});
+// ==== ui/vote.js
+// The house is undecided: three dishes go to the family on WhatsApp, and they answer with a number.
+let vote = [];
+function showVote(list) {
+  const r = $('#result');
+  vote = list.map(d => d.id);
+  r.hidden = false;
+  r.dataset.id = '';
+  r.dataset.ctx = '';
+  r.innerHTML = `<p class="why">ابعتيهم، والرد برقم</p><h2>العيلة تختار</h2><ul class="list vote">${list
+    .map(
+      (d, i) =>
+        `<li><b>${AD(i + 1)}</b>${dishArt(d, 'mini')}<button class="nm lnk" data-open${d.kind || ''}="${esc(d.kind ? d.n : d.id)}">${esc(d.n)}<span class="sm">${TIME[d.t]}</span></button></li>`,
+    )
+    .join(
+      '',
+    )}</ul><a class="wa" href="${waVote(list)}" target="_blank" rel="noopener">ابعتي للعيلة على واتساب</a><div class="row"><button class="btn ghost" id="voteNew">٣ غيرهم</button></div><p class="hint">لما يردوا، دوسي على الأكلة اللي كسبت.</p>`;
+}
+function newVote() {
+  showVote(pickThree(vote));
+  flip($('#result'));
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'vote' || e.target.id === 'voteNew') newVote();
 });
 // ==== ui/search.js
 let sugAll = false;
@@ -8738,24 +9066,33 @@ $('#kit').addEventListener('click', e => {
   }
 });
 // ==== ui/backup.js
-$('#bkSave').addEventListener('click', () => {
+$('#bkSave').addEventListener('click', async () => {
+  let photos = {},
+    lost = false;
+  try {
+    photos = await allPhotos();
+  } catch {
+    lost = withPhoto.size > 0;
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([exportBackup()], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([exportBackup(photos)], { type: 'application/json' }));
   a.download = 'hanakol-' + today() + '.json';
   document.body.appendChild(a);
   a.click();
   a.remove();
-  toast('اتحفظ الملف');
+  toast(lost ? 'اتحفظ الملف، بس من غير الصور' : 'اتحفظ الملف');
 });
 $('#bkLoad').addEventListener('click', () => $('#bkFile').click());
 $('#bkFile').addEventListener('change', e => {
   const f = e.target.files[0];
   if (!f) return;
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
     try {
       const out = parseBackup(r.result);
       replaceAll(out);
+      // pictures are only added, so an old file never takes any away
+      await putPhotos(photosIn(r.result)).catch(() => toast('رجعت كل حاجة إلا الصور، مفيش مساحة كفاية'));
       const nc = (out.custom || []).length,
         nf = (out.fav || []).length;
       toast('رجعت النسخة' + (nc ? '، فيها ' + AD(nc) + ' أكلة من إيدك' : '') + (nf ? ' و' + AD(nf) + ' مفضلة' : ''));
@@ -8775,17 +9112,27 @@ $('#bkFile').addEventListener('change', e => {
 // share the recipe as an image (same content as the card) with the WhatsApp opinion message
 // The drawing is prepared when the finger lands on the button, so sharing itself never waits for it.
 const drawn = new Map();
+// The dish's drawing as an image, or null if the browser cannot make one.
+function drawingOf(d) {
+  if (drawn.has(d.id)) return Promise.resolve(drawn.get(d.id));
+  return new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      drawn.set(d.id, img);
+      ok(img);
+    };
+    img.onerror = () => ok(null);
+    img.src =
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        dishArt(d, 'mini').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"'),
+      );
+  });
+}
 document.addEventListener('pointerdown', e => {
   const a = e.target.closest('a[data-share]'),
     d = a && byId0(a.dataset.share);
-  if (!d || drawn.has(d.id)) return;
-  const img = new Image();
-  img.onload = () => drawn.set(d.id, img);
-  img.src =
-    'data:image/svg+xml,' +
-    encodeURIComponent(
-      dishArt(d, 'mini').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"'),
-    );
+  if (d) drawingOf(d);
 });
 function recipeCanvas(d) {
   const W = 1080,
@@ -8885,12 +9232,25 @@ function recipeCanvas(d) {
   x.fillText('هناكل ايه انهاردة؟', W / 2, h - 90);
   return c;
 }
-function recipeFile(d) {
-  const u = recipeCanvas(d).toDataURL('image/png'),
-    b = atob(u.split(',')[1]),
+function pngFile(canvas, name) {
+  const b = atob(canvas.toDataURL('image/png').split(',')[1]),
     a = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
-  return new File([a], d.n.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
+  return new File([a], name + '.png', { type: 'image/png' });
+}
+// Opens the phone's share sheet and returns true, or saves the picture and returns false.
+function sharePicture(f, text) {
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], text }).catch(() => {});
+    return true;
+  }
+  const l = document.createElement('a');
+  l.href = URL.createObjectURL(f);
+  l.download = f.name;
+  document.body.appendChild(l);
+  l.click();
+  l.remove();
+  return false;
 }
 document.addEventListener(
   'click',
@@ -8901,27 +9261,242 @@ document.addEventListener(
     if (!d) return;
     let f;
     try {
-      f = recipeFile(d);
+      f = pngFile(recipeCanvas(d), d.n.replace(/\s+/g, '-'));
     } catch (x) {
       return;
     }
     const msg = 'إيه رأيك نعمل ' + d.n + ' النهاردة؟';
-    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    if (sharePicture(f, msg)) {
       e.preventDefault();
-      navigator.share({ files: [f], text: msg }).catch(() => {});
       return;
     }
-    // no file sharing here: save the picture, then WhatsApp opens with the text so she can attach it
-    const l = document.createElement('a');
-    l.href = URL.createObjectURL(f);
-    l.download = f.name;
-    document.body.appendChild(l);
-    l.click();
-    l.remove();
+    // no file sharing here: the picture is saved, then WhatsApp opens with the text so she can attach it
     toast('اتحفظت صورة الوصفة، ابعتيها في نفس الشات');
   },
   true,
 );
+// ==== ui/memory.js
+// The kitchen album, the last 30 days, the challenge, and the dialog with a dish's photo and note.
+let withPhoto = new Set();
+const readPhotos = () =>
+  photoIds().then(
+    ids => {
+      withPhoto = new Set(ids);
+      if (curTab === 'mine') renderAlbum();
+    },
+    () => {},
+  );
+const times = n => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : AD(n) + (n <= 10 ? ' مرات' : ' مرة'));
+const tile = (d, o) =>
+  `<button class="tile${o ? '' : ' grey'}" ${o ? 'data-mem' : d.kind === 'sw' ? 'data-opensw' : d.kind === 'dr' ? 'data-opendr' : 'data-open'}="${esc(o || !d.kind ? d.id : d.n)}">${dishArt(d, 'mini')}<span>${esc(d.n)}</span>${o ? `<small>${times(o.n)}${withPhoto.has(d.id) ? ' 📷' : ''}${notes[d.id] ? ' ✎' : ''}</small>` : ''}</button>`;
+let albumAll = false;
+function renderAlbum() {
+  const list = cooked();
+  $('#albumN').textContent = list.length
+    ? 'طبختوا ' +
+      (list.length === 1
+        ? 'أكلة واحدة'
+        : list.length === 2
+          ? 'أكلتين'
+          : AD(list.length) + (list.length <= 10 ? ' أكلات' : ' أكلة')) +
+      ' لحد دلوقتي. دوسي على أي طبق تحطي صورة أو ملحوظة.'
+    : 'كل أكلة تطبخوها طبقها هيتحط هنا.';
+  $('#album').innerHTML =
+    list.map(o => tile(o.d, o)).join('') +
+    (albumAll
+      ? untried()
+          .map(d => tile(d))
+          .join('')
+      : '');
+  $('#albumAll').textContent = albumAll ? 'اللي طبخناه بس' : 'وريني الباقي';
+}
+$('#albumAll').addEventListener('click', () => {
+  albumAll = !albumAll;
+  renderAlbum();
+});
+
+// ---- the last 30 days
+let recapPic = null;
+function renderRecap() {
+  const r = recap();
+  $('#recapCard').hidden = !r;
+  recapPic = null;
+  if (!r) return;
+  const top = r.top.map(t => ({ d: byId0(t.id), n: t.n }));
+  $('#recap').innerHTML =
+    `<div class="top3">${top.map(t => `<div>${dishArt(t.d, 'mini')}<span>${esc(t.d.n)}</span><small>${times(t.n)}</small></div>`).join('')}</div><p class="amt">طبختوا ${times(r.meals)}، ${r.kinds === 1 ? 'أكلة واحدة' : r.kinds === 2 ? 'أكلتين مختلفين' : AD(r.kinds) + (r.kinds <= 10 ? ' أكلات مختلفة' : ' أكلة مختلفة')}. تسلم إيدك يا ${esc(CHEF())}.</p>`;
+  // made ahead, so that sharing it happens inside the tap
+  Promise.all(top.map(t => drawingOf(t.d))).then(pics => {
+    if (pics.every(Boolean)) recapPic = recapFile(r, top, pics);
+  });
+}
+function recapFile(r, top, pics) {
+  const c = document.createElement('canvas'),
+    x = c.getContext('2d'),
+    F = 'Tajawal, "Segoe UI", Tahoma, sans-serif';
+  c.width = c.height = 1080;
+  x.fillStyle = '#f4e6dc';
+  x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = '#fffaf6';
+  x.fillRect(32, 32, 1016, 1016);
+  x.direction = 'rtl';
+  x.textAlign = 'center';
+  const say = (t, y, size, color, w = 700, at = 540, max = 940) => {
+    x.font = `${w} ${size}px ${F}`;
+    x.fillStyle = color;
+    x.fillText(M(t), at, y, max);
+  };
+  say('حصاد مطبخنا', 150, 76, '#a85a2a');
+  say('آخر ٣٠ يوم', 215, 38, '#75594f', 500);
+  top.forEach((t, i) => {
+    const at = top.length === 1 ? 540 : top.length === 2 ? 750 - i * 420 : 860 - i * 320;
+    x.drawImage(pics[i], at - 150, 320, 300, 225);
+    say(t.d.n, 610, 36, '#3b2a27', 700, at, 300);
+    say(times(t.n), 660, 32, '#75594f', 500, at, 300);
+  });
+  say('طبخنا ' + times(r.meals), 810, 58, '#3b2a27');
+  say('هناكل ايه انهاردة؟', 980, 32, '#75594f', 500);
+  return pngFile(c, 'حصاد-مطبخنا');
+}
+$('#recapShare').addEventListener('click', () => {
+  if (!recapPic) {
+    toast('ثانية واحدة والصورة تجهز');
+    return;
+  }
+  if (!sharePicture(recapPic, 'حصاد مطبخنا')) toast('اتحفظت الصورة، ابعتيها لمين ما تحبي');
+});
+
+// ---- the challenge
+function renderChallenge() {
+  const c = challengeNow();
+  $('#chal').innerHTML = !c
+    ? `<div class="chips">${Object.entries(CHALLENGES)
+        .map(([k, o]) => `<button class="chip" data-chal="${k}">${o.name}</button>`)
+        .join('')}</div>`
+    : c.done.length >= c.goal
+      ? `<div class="done">عملتوها يا ${esc(CHEF())}! ${c.name} 🎉</div><div class="row"><button class="btn ghost" data-chal="">تمام</button></div>`
+      : `<p class="amt"><b>${c.name}</b><br>${c.hint}</p><div class="dots" role="img" aria-label="خلص ${AD(c.done.length)} من ${AD(c.goal)}">${Array.from(
+          { length: c.goal },
+          (_, i) => (c.done[i] ? dishArt(byId0(c.done[i]), 'mini') : '<i></i>'),
+        ).join(
+          '',
+        )}</div><p class="hint">الاقتراحات هتميل للي ينفع فيه.</p><div class="row"><button class="btn ghost" data-chal="">كفاية كده</button></div>`;
+}
+$('#chal').addEventListener('click', e => {
+  const b = e.target.closest('[data-chal]');
+  if (!b) return;
+  setChallenge(b.dataset.chal);
+  renderChallenge();
+  if (b.dataset.chal) toast('يلا بينا، براحتكم خالص');
+});
+function renderMemory() {
+  renderAlbum();
+  renderRecap();
+  renderChallenge();
+}
+
+// ---- photo and note of one dish
+let memId = '';
+function openMemory(id) {
+  const d = byId0(id);
+  if (!d) return;
+  memId = id;
+  const o = cooked().find(x => x.d.id === id);
+  $('#mmT').textContent = d.n;
+  $('#mmWhen').textContent = o
+    ? 'طبختوها ' +
+      times(o.n) +
+      '، آخر مرة ' +
+      ago(hist.filter(h => h.id === id).sort((a, b) => daysAgo(a.d) - daysAgo(b.d))[0].d)
+    : '';
+  $('#mmNote').value = notes[id] || '';
+  showPhoto(null);
+  $('#mem').hidden = false;
+  getPhoto(id).then(
+    v => memId === id && showPhoto(v),
+    () => {},
+  );
+}
+function showPhoto(v) {
+  const ok = isPhoto(v);
+  $('#mmPic').innerHTML = ok ? `<img src="${v}" alt="صورة ${esc(byId0(memId).n)} من مطبخكم">` : dishArt(byId0(memId));
+  $('#mmAdd').textContent = ok ? '📷 غيّري الصورة' : '📷 حطي صورة';
+  $('#mmDrop').hidden = !ok;
+}
+// Shrunk before saving: a phone photo is several MB, this is around 150 KB.
+async function shrink(file) {
+  const img = new Image(),
+    url = URL.createObjectURL(file);
+  try {
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight)),
+      c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.78);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+$('#mmAdd').addEventListener('click', () => $('#mmFile').click());
+$('#mmFile').addEventListener('change', async e => {
+  const f = e.target.files[0],
+    id = memId;
+  e.target.value = '';
+  if (!f) return;
+  let v;
+  try {
+    v = await shrink(f);
+  } catch {
+    toast('الصورة دي مش بتتفتح، جربي واحدة تانية');
+    return;
+  }
+  try {
+    await putPhotos({ [id]: v });
+  } catch {
+    toast('مفيش مساحة كفاية على الموبايل، والصورة ماتحفظتش');
+    return;
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (memId === id) showPhoto(v);
+  toast('اتحفظت الصورة على الموبايل ده');
+  readPhotos();
+});
+$('#mmDrop').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  if (b._sure !== 1) {
+    b._sure = 1;
+    b.textContent = 'متأكدة؟ دوسي تاني';
+    setTimeout(() => {
+      b._sure = 0;
+      b.textContent = 'شيلي الصورة';
+    }, 4000);
+    return;
+  }
+  await dropPhoto(memId).catch(() => {});
+  showPhoto(null);
+  readPhotos();
+});
+$('#mmNote').addEventListener('input', e => setNote(memId, e.target.value));
+$('#mmOpen').addEventListener('click', () => {
+  $('#mem').hidden = true;
+  const d = byId0(memId);
+  show('ask');
+  if (d.kind === 'sw') showSweet($('#result'), d);
+  else if (d.kind === 'dr') showDrink($('#result'), d);
+  else openDish(d);
+});
+$('#mmClose').addEventListener('click', () => {
+  $('#mem').hidden = true;
+  if (curTab === 'mine') renderAlbum();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mem]');
+  if (b) openMemory(b.dataset.mem);
+});
+readPhotos();
 // ==== ui/review.js
 // review WhatsApp lists before sending
 let wrBase = '',
@@ -9025,6 +9600,7 @@ function save() {
     wl: wList.map(d => d.id),
     shown,
     missing,
+    vote: $('#result').hidden || !$('#result .vote') ? [] : vote,
     rctx: $('#result').dataset.ctx || '',
   });
 }
@@ -9054,6 +9630,10 @@ function restore() {
         r.innerHTML = dishHTML(byId(S.res), 'ask');
       }
     }
+    const votes = SA(S.vote || [])
+      .map(byId)
+      .filter(Boolean);
+    if (!S.res && votes.length) showVote(votes);
     if (Array.isArray(S.wl)) {
       const wl = S.wl.map(byId).filter(Boolean);
       if (wl.length) drawWheel(wl);
@@ -9189,6 +9769,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     if (p.id === 'nameAsk') $('#naSkip').click();
     else if (p.id === 'kit') $('#kLater').click();
+    else if (p.id === 'mem') $('#mmClose').click();
     else p.hidden = true;
     return;
   }

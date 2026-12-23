@@ -8,6 +8,7 @@ function save() {
     wl: wList.map(d => d.id),
     shown,
     missing,
+    vote: $('#result').hidden || !$('#result .vote') ? [] : vote,
     rctx: $('#result').dataset.ctx || '',
   });
 }
@@ -37,6 +38,10 @@ function restore() {
         r.innerHTML = dishHTML(byId(S.res), 'ask');
       }
     }
+    const votes = SA(S.vote || [])
+      .map(byId)
+      .filter(Boolean);
+    if (!S.res && votes.length) showVote(votes);
     if (Array.isArray(S.wl)) {
       const wl = S.wl.map(byId).filter(Boolean);
       if (wl.length) drawWheel(wl);

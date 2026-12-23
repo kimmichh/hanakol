@@ -45,7 +45,11 @@ const purgeRefs = () => {
   const gone = delStack.filter(d => d.id[0] === 'u').map(d => d.id);
   if (!gone.length) return;
   dropFavourites(gone);
-  gone.forEach(id => delete rate[id]);
+  gone.forEach(id => {
+    delete rate[id];
+    setNote(id, '');
+    dropPhoto(id).catch(() => {});
+  });
   store('rate', rate);
   setHist(hist.filter(h => !gone.includes(h.id)));
 };

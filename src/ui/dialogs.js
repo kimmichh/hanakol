@@ -26,6 +26,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     if (p.id === 'nameAsk') $('#naSkip').click();
     else if (p.id === 'kit') $('#kLater').click();
+    else if (p.id === 'mem') $('#mmClose').click();
     else p.hidden = true;
     return;
   }

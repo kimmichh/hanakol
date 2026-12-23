@@ -18,7 +18,7 @@ const LANGUAGE = new Set(
     ' ',
   ),
 );
-const CORE_ONLY = new Set(['localStorage', 'document']); // storage and the embedded tables
+const CORE_ONLY = new Set(['localStorage', 'indexedDB', 'document']); // storage and the embedded tables
 
 // 1. Every source file is in the map, and every mapped file exists.
 const onDisk = ['core', 'engines', 'ui'].flatMap(d => fs.readdirSync(path.join(SRC, d)).map(f => `${d}/${f}`));

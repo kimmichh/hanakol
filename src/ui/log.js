@@ -20,6 +20,7 @@ function renderLog() {
         'لسه مافيش. لما تدوسي «بطبخها دلوقتي» وبعدين «خلصت»، الأكلة هتتسجل هنا.',
         '<button class="btn ghost" id="logGo">يلا نختار أكلة</button>',
       );
+  if (curTab === 'mine') renderMemory();
 }
 $('#log').addEventListener('click', e => {
   if (e.target.id === 'logGo') {

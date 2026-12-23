@@ -1,17 +1,27 @@
 // share the recipe as an image (same content as the card) with the WhatsApp opinion message
 // The drawing is prepared when the finger lands on the button, so sharing itself never waits for it.
 const drawn = new Map();
+// The dish's drawing as an image, or null if the browser cannot make one.
+function drawingOf(d) {
+  if (drawn.has(d.id)) return Promise.resolve(drawn.get(d.id));
+  return new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      drawn.set(d.id, img);
+      ok(img);
+    };
+    img.onerror = () => ok(null);
+    img.src =
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        dishArt(d, 'mini').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"'),
+      );
+  });
+}
 document.addEventListener('pointerdown', e => {
   const a = e.target.closest('a[data-share]'),
     d = a && byId0(a.dataset.share);
-  if (!d || drawn.has(d.id)) return;
-  const img = new Image();
-  img.onload = () => drawn.set(d.id, img);
-  img.src =
-    'data:image/svg+xml,' +
-    encodeURIComponent(
-      dishArt(d, 'mini').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"'),
-    );
+  if (d) drawingOf(d);
 });
 function recipeCanvas(d) {
   const W = 1080,
@@ -111,12 +121,25 @@ function recipeCanvas(d) {
   x.fillText('هناكل ايه انهاردة؟', W / 2, h - 90);
   return c;
 }
-function recipeFile(d) {
-  const u = recipeCanvas(d).toDataURL('image/png'),
-    b = atob(u.split(',')[1]),
+function pngFile(canvas, name) {
+  const b = atob(canvas.toDataURL('image/png').split(',')[1]),
     a = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
-  return new File([a], d.n.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
+  return new File([a], name + '.png', { type: 'image/png' });
+}
+// Opens the phone's share sheet and returns true, or saves the picture and returns false.
+function sharePicture(f, text) {
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], text }).catch(() => {});
+    return true;
+  }
+  const l = document.createElement('a');
+  l.href = URL.createObjectURL(f);
+  l.download = f.name;
+  document.body.appendChild(l);
+  l.click();
+  l.remove();
+  return false;
 }
 document.addEventListener(
   'click',
@@ -127,23 +150,16 @@ document.addEventListener(
     if (!d) return;
     let f;
     try {
-      f = recipeFile(d);
+      f = pngFile(recipeCanvas(d), d.n.replace(/\s+/g, '-'));
     } catch (x) {
       return;
     }
     const msg = 'إيه رأيك نعمل ' + d.n + ' النهاردة؟';
-    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    if (sharePicture(f, msg)) {
       e.preventDefault();
-      navigator.share({ files: [f], text: msg }).catch(() => {});
       return;
     }
-    // no file sharing here: save the picture, then WhatsApp opens with the text so she can attach it
-    const l = document.createElement('a');
-    l.href = URL.createObjectURL(f);
-    l.download = f.name;
-    document.body.appendChild(l);
-    l.click();
-    l.remove();
+    // no file sharing here: the picture is saved, then WhatsApp opens with the text so she can attach it
     toast('اتحفظت صورة الوصفة، ابعتيها في نفس الشات');
   },
   true,

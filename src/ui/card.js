@@ -34,7 +34,7 @@ function dishHTML(d, ctx) {
   ${mis.length ? `<a class="wa" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>` : ''}`
       : ''
   }
-  ${d.st.length && d.st[0] ? `<h3>الخطوات</h3><ol>${d.st.map(x => `<li>${esc(SS(x, prefs.ppl || 4))}</li>`).join('')}</ol>` : ''}${tipsHTML(d)}
+  ${d.st.length && d.st[0] ? `<h3>الخطوات</h3><ol>${d.st.map(x => `<li>${esc(SS(x, prefs.ppl || 4))}</li>`).join('')}</ol>` : ''}${tipsHTML(d)}${notes[d.id] ? `<p class="amt"><b>ملحوظتك:</b> ${esc(notes[d.id])}</p>` : ''}
   <div class="row">${cooking && cooking.id === d.id ? '<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>' : `<button class="btn" data-cook="${esc(d.id)}">بطبخها دلوقتي</button>`}${ctx === 'ask' ? (d.kind === 'sw' ? '<button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button>' : d.kind === 'dr' ? '<button class="btn ghost" id="againDr">لأ، مشروب تاني</button>' : '<button class="btn ghost" id="again">لأ، غيرها</button>') : ctx === 'spin' ? '<button class="btn ghost" id="spinAgain">لفّي تاني</button>' : ''}</div>
   <a class="wa" data-share="${esc(d.id)}" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>${PH() ? '' : '<p class="hint">لو حطيتي رقم من الإعدادات ⚙︎، الرسايل هتروح له على طول.</p>'}`;
 }

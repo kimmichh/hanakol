@@ -32,3 +32,11 @@ function setHist(list) {
   hist = list;
   store('hist', hist);
 }
+// Two years are kept: the album and "how long since" read it.
+const HIST_DAYS = 730;
+const isCooked = id => hist.some(h => h.id === id);
+// Days since the dish was last cooked, or null if it never was.
+const sinceCooked = id => {
+  const days = hist.filter(h => h.id === id).map(h => daysAgo(h.d));
+  return days.length ? Math.min(...days) : null;
+};

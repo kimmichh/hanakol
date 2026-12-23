@@ -321,3 +321,103 @@ test('storage: every key the app saves is known to the backup', () => {
   expect(keys.length).toBeGreaterThan(10);
   expect(boot()('() => Object.keys(SAVED).sort()')).toEqual(expect.arrayContaining(keys));
 });
+
+const log = (id, d) => ({ id, d });
+const L = n => `BASE.find(d => d.n === '${n}')`;
+
+test('memory: finishing a dish keeps two years of cooking, so the album and "how long since" work', () => {
+  const run = boot({
+    saved: { hist: [log('b:كشري', '2026-9-1'), log('b:كشري', '2023-1-1')], cooking: { id: 'b:شكشوكة' } },
+  });
+  run('() => { cooking.ppl = 4; finishCooking(today()) }');
+  expect(run.saved('hist').map(h => h.d)).toEqual(['2026-9-1', '2026-12-26']);
+  expect(run('() => cooked().map(o => [o.d.n, o.n, o.last])')).toEqual([
+    ['شكشوكة', 1, 0],
+    ['كشري', 1, 116],
+  ]);
+});
+
+test('suggest: says how long since a dish was cooked, and what is new', () => {
+  const others = ['شكشوكة', 'حواوشي', 'بيتزا البيت', 'كشري'].map(n => log('b:' + n, '2026-10-20'));
+  const why = (hist, n) => boot({ saved: { hist } })(`() => { ans.meal = null; return why(${L(n)}) }`);
+  expect(why([...others, log('b:مسقعة', '2026-12-10')], 'كشري')).toContain('بقالكم شهرين ماطبختوهاش');
+  expect(why([...others, log('b:فتوش', '2026-12-24')], 'لازانيا')).toContain('جديدة عليكم');
+  expect(why([...others, log('b:فتوش', '2026-12-24')], 'فتوش')).not.toMatch(/بقالكم|جديدة/);
+  expect(why([log('b:فتوش', '2026-11-28')], 'لازانيا')).not.toContain('جديدة'); // an old, shortened log proves nothing
+});
+
+test('memory: the 30 day recap counts meals and needs a few of them', () => {
+  const hist = [
+    log('b:كشري', '2026-12-1'),
+    log('b:كشري', '2026-12-9'),
+    log('b:شكشوكة', '2026-12-20'),
+    log('b:فتوش', '2026-10-1'),
+  ];
+  expect(boot({ saved: { hist } })('() => recap()')).toBe(null);
+  hist.push(log('b:حواوشي', '2026-12-22'));
+  expect(boot({ saved: { hist } })('() => recap()')).toEqual({
+    meals: 4,
+    kinds: 3,
+    top: [
+      { id: 'b:كشري', n: 2 },
+      { id: 'b:حواوشي', n: 1 },
+      { id: 'b:شكشوكة', n: 1 },
+    ],
+  });
+});
+
+test('challenge: counts what was cooked since it began, and ends quietly', () => {
+  const at = (k, day, hist) => boot({ saved: { challenge: { k, at: day }, hist } })('() => challengeNow()');
+  const hist = [
+    log('b:كشري', '2026-12-1'),
+    log('b:كشري', '2026-12-21'),
+    log('b:شكشوكة', '2026-12-22'),
+    log('b:حواوشي', '2026-12-23'),
+  ];
+  expect(at('new', '2026-12-20', hist).done).toEqual(['b:شكشوكة', 'b:حواوشي']);
+  expect(at('light', '2026-12-20', hist).done).toEqual(['b:كشري', 'b:شكشوكة']);
+  expect(at('new', '2026-12-1', [])).toBe(null);
+  expect(at('constructor', '2026-12-20', hist)).toBe(null);
+});
+
+test('challenge: suggestions lean towards it', () => {
+  const share = saved =>
+    boot({ saved })(
+      `() => { ans.meal = 'g'; let n = 0; for (let i = 0; i < 200; i++) { shown = []; if (!pick().tg.some(t => MEATS.includes(t))) n++ } return n }`,
+    );
+  expect(share({ challenge: { k: 'light', at: '2026-12-26' } })).toBeGreaterThan(share({}) + 40);
+});
+
+test('suggest: picking stays quick with two years of history and a challenge', () => {
+  const run = boot({ saved: { challenge: { k: 'new', at: '2026-12-20' } } });
+  const ms = run(
+    `() => { hist = BASE.flatMap((d, i) => [1, 2, 3, 4, 5, 6, 7, 8].map(m => ({ id: d.id, d: '2026-' + m + '-' + (1 + (i % 28)) })));
+    const t = process(); pick(); return process() - t }`.replaceAll(
+      'process()',
+      'new (Object.getPrototypeOf(Date))().getTime()',
+    ),
+  );
+  expect(ms).toBeLessThan(150);
+});
+
+test('suggest: the family vote offers three different dishes', () => {
+  const run = boot();
+  for (const meal of ['f', 'g', 'a', 'sw', 'dr'])
+    expect([meal, run('m => { ans.meal = m; return new Set(pickThree().map(d => d.id)).size }', meal)]).toEqual([
+      meal,
+      3,
+    ]);
+  const [first, second] = run(
+    `() => { ans.meal = 'g'; const a = pickThree().map(d => d.id); return [a, pickThree(a).map(d => d.id)] }`,
+  );
+  expect(second.filter(id => first.includes(id))).toEqual([]);
+});
+
+test('backup: photos travel with the file, and anything that is not a picture is ignored', () => {
+  const run = boot({ saved: { fav: ['b:كشري'], notes: { 'b:كشري': 'شطة' } } });
+  const good = 'data:image/jpeg;base64,/9j/4AAQ';
+  const file = run('p => exportBackup(p)', { 'b:كشري': good, 'b:x': 'data:text/html,<script>', 'b:y': 5 });
+  expect(run('t => photosIn(t)', file)).toEqual({ 'b:كشري': good });
+  expect(run('t => parseBackup(t).notes', file)).toEqual({ 'b:كشري': 'شطة' });
+  expect(run('t => photosIn(t)', JSON.stringify({ app: 'hanakol', v: 1, data: { fav: [] } }))).toEqual({});
+});
