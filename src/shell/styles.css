@@ -616,21 +616,14 @@ ol {
 .feast li > .fx {
   flex: 1 1 auto;
 }
-.feast li.sal {
-  flex-wrap: wrap;
-  gap: 6px;
+.feast li > .fx > b {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
 }
-.feast li.sal > b {
-  flex-basis: 100%;
-}
-.feast .si {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-inline-end: 8px;
-}
-.feast .si .sm2 {
-  margin: 0;
+.dish ul.feast {
+  padding: 0;
 }
 .ttl {
   display: flex;

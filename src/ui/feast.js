@@ -1,17 +1,18 @@
 function renderFeast() {
   const n = fz.guests,
     mains = [menu.m1, menu.m2].filter(Boolean);
-  const item = (lbl, key, html, am) =>
-    `<li><span class="fx"><b>${lbl}:</b> ${html}${am ? `<span class="sm">${esc(am)}</span>` : ''}</span><button class="x sm2" data-re="${key}" aria-label="غيّري ${lbl}">↻</button></li>`;
+  const item = (lbl, key, d, name, am) =>
+    `<li>${dishArt(d, 'mini')}<span class="fx"><b>${lbl}</b>${name}${am ? `<span class="sm">${esc(am)}</span>` : ''}</span><button class="x sm2" data-re="${key}" aria-label="غيّري ${esc(lbl === 'سلطة' ? d.n : lbl)}">↻</button></li>`;
   const dl = d => `<button class="lnk" data-fopen="${esc(d.id)}">${esc(d.n)}</button>`;
+  const sw = sweetByName(menu.sweet) || { n: menu.sweet, kind: 'sw', ing: [] };
   const rows = [
-    item('الطبق الرئيسي', 'm1', dl(menu.m1), fAmt(menu.m1)),
-    menu.m2 ? item('رئيسي تاني', 'm2', dl(menu.m2), fAmt(menu.m2)) : '',
-    menu.side ? item('طبق جانبي', 'side', dl(menu.side), fAmt(menu.side)) : '',
-    menu.rice ? item('الرز', 'rice', esc(menu.rice), '') : '',
-    menu.soup ? item('الشوربة', 'soup', dl(menu.soup), '') : '',
-    `<li class="sal"><b>السلطات:</b> ${menu.sal.map((x, i) => `<span class="si">${esc(x)} <button class="x sm2" data-re="sal${i}" aria-label="غيّري ${esc(x)}">↻</button></span>`).join('')}</li>`,
-    item('الحلو', 'sweet', `<button class="lnk" data-opensw="${esc(menu.sweet)}">${esc(menu.sweet)}</button>`, ''),
+    item('الطبق الرئيسي', 'm1', menu.m1, dl(menu.m1), fAmt(menu.m1)),
+    menu.m2 ? item('رئيسي تاني', 'm2', menu.m2, dl(menu.m2), fAmt(menu.m2)) : '',
+    menu.side ? item('طبق جانبي', 'side', menu.side, dl(menu.side), fAmt(menu.side)) : '',
+    menu.rice ? item('الرز', 'rice', fRice(menu.rice), esc(menu.rice), '') : '',
+    menu.soup ? item('الشوربة', 'soup', menu.soup, dl(menu.soup), '') : '',
+    ...menu.sal.map((x, i) => item('سلطة', 'sal' + i, fRice(x), esc(x), '')),
+    item('الحلو', 'sweet', sw, `<button class="lnk" data-opensw="${esc(menu.sweet)}">${esc(menu.sweet)}</button>`, ''),
   ].join('');
   const add =
     !menu.m2 && fz.fstyle !== 'mix' && fPools().m1.length > 1
