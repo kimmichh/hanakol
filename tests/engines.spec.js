@@ -153,6 +153,86 @@ test('plate: a custom dish is drawn from its tags, not its name', () => {
   expect(run(`() => plateOf(byId('u1'))`)).toEqual({ vessel: 'plate', base: 'rice', pieces: ['fish', 'herb'] });
 });
 
+test('plate: every vessel, filling and piece is drawn, and the drawing matches what the dish is made of', () => {
+  const fs = require('fs');
+  const src = ['art-pieces', 'art'].map(f => fs.readFileSync(`src/ui/${f}.js`, 'utf8')).join('\n');
+  const known = new Function(
+    src +
+      '; return { pieces: Object.keys(PIECES), vessels: Object.keys(VESSEL), fills: Object.keys({ ...FILL, ...LIQUID }) }',
+  )();
+  const rows = boot()(`() => BASE.concat(EXTRA()).map(d => ({ n: d.n, tg: d.tg || [], ...plateOf(d) }))`);
+  const words = s => s.split(' ');
+  const FOOD = {
+    سمك: words('fish friedfish sardine butterfly fishfinger fillet shrimp shrimpf ring mussel tuna roe'),
+    لحمة: words('meat roast steak chop oxtail trotter mombar basturma sausage liver skewerk ball koftak mince bolo'),
+    فراخ: words('liver drum glazed breast hen skewerc koftac strip nugget crispy'),
+    بيض: words('fried boiled egg2 eggbread'),
+  };
+  const family = { مفروم: 'لحمة', طيور: 'فراخ' };
+  const wrong = [];
+  for (const r of rows) {
+    if (![...known.vessels, 'glass', 'mug', 'cup'].includes(r.vessel)) wrong.push([r.n, r.vessel]);
+    if (r.base !== '-' && !known.fills.includes(r.base)) wrong.push([r.n, r.base]);
+    r.pieces.filter(p => !known.pieces.includes(p)).forEach(p => wrong.push([r.n, p]));
+    const tags = r.tg.map(t => family[t] || t);
+    if (r.tg.length)
+      for (const [tag, list] of Object.entries(FOOD))
+        if (r.pieces.some(p => list.includes(p) && !tags.some(t => (FOOD[t] || []).includes(p))))
+          wrong.push([r.n, 'shows ' + tag]);
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('season: the kitchen follows the calendar', () => {
+  const on = (day, prefs = {}) =>
+    boot({ now: day + 'T12:00:00+02:00', saved: { prefs } })('() => seasonOf(new Date())');
+  expect(on('2027-02-10')).toBe('ramadan');
+  expect(on('2027-02-10', { ram: 'off' })).toBe('winter');
+  expect(on('2027-03-11')).toBe('eid');
+  expect(on('2027-05-03')).toBe('spring');
+  expect(on('2027-05-06')).toBe('');
+  expect(on('2027-07-20')).toBe('summer');
+  expect(on('2026-12-26')).toBe('winter');
+  const sham = y => boot()('y => shamElNessim(y).toDateString()', y);
+  expect([2024, 2025, 2026, 2027].map(sham)).toEqual([
+    'Mon May 06 2024',
+    'Mon Apr 21 2025',
+    'Mon Apr 13 2026',
+    'Mon May 03 2027',
+  ]);
+});
+
+test('cooking: times are read out of the steps', () => {
+  const run = boot();
+  const min = t => run('t => minutesIn(t)', t);
+  expect(min('غطيه على نار هادية ٢٠ دقيقة')).toEqual([20]);
+  expect(min('غطيها ٢٥ دقيقة، وبعدين اكشفيها ١٥ دقيقة')).toEqual([25, 15]);
+  expect(min('شوحي الخضار ٥ لـ ٧ دقايق')).toEqual([5]);
+  expect(min('سيبيها نص ساعة')).toEqual([30]);
+  expect(min('اسلقي اللحمة ساعة لحد ما تطرى')).toEqual([60]);
+  expect(min('على نار هادية ساعة ونص')).toEqual([90]);
+  expect(min('ساعتين على نار هادية (أو ٤٥ دقيقة في حلة الضغط)')).toEqual([120, 45]);
+  expect(min('في التلاجة ٤ ساعات')).toEqual([240]);
+  expect(min('قلبي دقيقة، وبعدين ضيفي الرز')).toEqual([]);
+  expect(min('اعملي كفتة بالدقيق')).toEqual([]);
+});
+
+test('cooking: damaged timers from a backup are dropped', () => {
+  const run = boot({
+    saved: {
+      cooking: {
+        id: 'b:كشري',
+        ppl: 4,
+        miss: [],
+        steps: [],
+        at: '2026-12-26',
+        timers: [{ i: 0, m: 5, end: 9 }, { i: 'x' }, null],
+      },
+    },
+  });
+  expect(run('() => cooking.timers')).toEqual([{ i: 0, m: 5, end: 9 }]);
+});
+
 test('season: Ramadan turns on by itself every year and can be forced', () => {
   const ram = (day, prefs = {}) => boot({ now: day + 'T12:00:00+02:00', saved: { prefs } })('() => isRam()');
   for (const [day, on] of [

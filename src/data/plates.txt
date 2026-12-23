@@ -1,4 +1,4 @@
-^فول|bowl|foul|egg2 tomato herb lemon
+^فول|bowl|foul|oil tomato herb lemon
 طعمية|plate|leaf|falafel*4 tomato
 فلافل|plate|leaf|falafel*4 tomato
 ^بيض بالبسطرمة|pan|-|fried*2 basturma*2
@@ -17,9 +17,9 @@
 ^حمص الشام|mug|redsoup|chick lemon
 بتنجان مقلي|plate|-|eggp*5 garlic herb
 ^سجق بالفلفل|pan|red|sausage*3 pepper*2 onion
-سندوتشات كبدة|board|-|sandwich*2 pepper
+سندوتشات كبدة|board|-|sandwich
 كبدة|pan|brown|liver*3 pepper*2 lemon
-حواوشي|board|-|hawawshi*2 pepper
+حواوشي|board|-|hawawshi
 توست فرنساوي|plate|-|toast*3 honey
 بان كيك|plate|-|pancake honey berry
 مشلتت|board|-|feteer honey
@@ -31,8 +31,8 @@
 فطاير جبنة|board|-|boat*3
 جبنة رومي مشوية|board|-|grilled*2 tomato
 بيتزا|board|-|pizza
-كريب|board|-|crepe*2 herb
-شاورما|board|-|wrap*2 pickle
+كريب|board|-|crepe
+شاورما|board|-|wrap
 برجر|board|-|burger fries
 فاهيتا|pan|-|breast*3 pepper*3 onion
 ملوخية بالجمبري|bowl|green|shrimp*3 garlic

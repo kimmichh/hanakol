@@ -17,6 +17,12 @@
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
+  /* motion: three speeds, two curves */
+  --fast: 0.15s;
+  --mid: 0.25s;
+  --slow: 0.5s;
+  --ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --pop: cubic-bezier(0.2, 0.8, 0.3, 1.35);
   color-scheme: light dark;
   --bg: light-dark(#f4e6dc, #1d1716);
   --card: light-dark(#fffaf6, #2a211f);
@@ -134,7 +140,7 @@ header {
   max-width: 30ch;
 }
 svg.pot {
-  width: min(260px, 70vw);
+  width: min(350px, 92vw);
   display: block;
   margin: 6px auto -6px;
 }
@@ -165,15 +171,6 @@ svg.pot {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .steam path {
-    animation: none;
-    opacity: 0.4;
-  }
-  * {
-    transition: none !important;
-  }
-}
 /* ---- motion ---- */
 .chip,
 .btn,
@@ -181,10 +178,10 @@ svg.pot {
 .cstep,
 .heart {
   transition:
-    transform 0.14s ease,
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
+    transform var(--fast) var(--pop),
+    background-color var(--fast),
+    border-color var(--fast),
+    color var(--fast);
 }
 .chip:active,
 .btn:active,
@@ -195,15 +192,11 @@ svg.pot {
 @keyframes vin {
   from {
     opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateX(var(--from, 0));
   }
 }
 .vin {
-  animation: vin 0.35s ease both;
+  animation: vin var(--mid) var(--ease);
 }
 @keyframes hpop {
   0% {
@@ -217,7 +210,7 @@ svg.pot {
   }
 }
 .heart.hpop svg {
-  animation: hpop 0.4s ease;
+  animation: hpop var(--slow) var(--ease);
 }
 .toast {
   transform: translate(-50%, -16px);
@@ -403,34 +396,16 @@ svg.cpot .steam path {
 .done {
   animation: cele 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
 }
-.done .big {
-  display: block;
-  font-size: 44px;
-  animation: bob 1.2s ease-in-out infinite alternate;
-}
-@keyframes bob {
-  to {
-    transform: translateY(-6px) rotate(6deg);
-  }
-}
 .chip.sh.gone {
-  transform: scale(0.6);
+  background: var(--sage);
+  color: #1f2a1e;
+  transform: translateY(14px) scale(0.8);
   opacity: 0;
   transition:
-    transform 0.18s,
-    opacity 0.18s;
+    background-color var(--fast),
+    transform var(--fast) 0.13s,
+    opacity var(--fast) 0.13s;
 }
-@media (prefers-reduced-motion: reduce) {
-  .vin,
-  .done,
-  .done .big,
-  .cstep.tpop .bx,
-  #cDone.pulse,
-  .cpot * {
-    animation: none !important;
-  }
-}
-
 .card {
   background: var(--card);
   border-radius: 24px;
@@ -528,12 +503,7 @@ select:focus-visible {
   }
 }
 .dish.flip {
-  animation: flipIn 0.4s ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dish.flip {
-    animation: none;
-  }
+  animation: flipIn var(--mid) var(--ease);
 }
 .dish h2 {
   font-size: 34px;
@@ -1263,12 +1233,224 @@ details summary {
   margin: 0 auto;
   z-index: 6;
 }
+
+/* ---- food drawings ---- */
+svg.art {
+  display: block;
+  width: min(250px, 72%);
+  margin: 0 auto;
+  overflow: visible;
+}
+svg.art.mini {
+  width: 60px;
+  flex: none;
+  margin: 0;
+}
+.plate {
+  position: relative;
+  margin: 4px 0 6px;
+}
+.x.swap {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  border-radius: 50%;
+}
+#result {
+  touch-action: pan-y pinch-zoom;
+}
+.ghost-card {
+  position: fixed;
+  z-index: 4;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.art.in .pc {
+  animation: drop 0.32s var(--pop) both;
+  animation-delay: calc(var(--i) * 55ms + var(--d, 0ms));
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+.cover {
+  transform-box: fill-box;
+  transform-origin: 90% 100%;
+}
+.art.in .cover {
+  animation: lift var(--slow) var(--ease) both;
+}
+@keyframes lift {
+  to {
+    opacity: 0;
+    transform: translate(36px, -70px) rotate(28deg);
+  }
+}
+.choosing .cover {
+  animation: jig 0.22s linear infinite;
+}
+.choosing.glass {
+  transform-origin: 50% 90%;
+  animation: jig 0.22s linear infinite;
+}
+.pc.wait {
+  opacity: 0.18;
+}
+.chip.hop {
+  animation: hop var(--mid) var(--pop);
+}
+@keyframes hop {
+  40% {
+    transform: scale(1.09);
+  }
+}
+.ck {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.1em;
+}
+.ck path {
+  stroke-dasharray: 26;
+}
+.tpop .ck path,
+.gone .ck path {
+  animation: draw var(--mid) var(--ease) both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 26;
+  }
+}
+.list li.none {
+  display: block;
+  text-align: center;
+  padding: 8px 0 14px;
+}
+.none svg.art {
+  width: 150px;
+}
+.none p {
+  margin: 4px 0 10px;
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 4.6s infinite;
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+.lantern {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sway 3.6s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* ---- step timers ---- */
+.tms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cstep:has(+ .tms:not(:empty)) {
+  border: 0;
+  padding-bottom: 0;
+}
+.tms:not(:empty) {
+  border-bottom: 1px solid var(--line);
+  padding-inline-start: 34px;
+}
+#wkShop h3 {
+  margin: 16px 0 8px;
+}
+.tms > * {
+  margin: 8px 0;
+}
+.chip.tm {
+  font-size: 15px;
+}
+.tmr {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  padding-inline: 10px 4px;
+}
+.tmr svg {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+.tmr circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+}
+.tmr circle.go {
+  stroke: var(--acc);
+  transition: stroke-dashoffset 1s linear;
+}
+.tmr b {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.tmr .x {
+  border: 0;
+}
+.tmr.rang {
+  background: var(--sage);
+  color: #1f2a1e;
+  animation: hop var(--slow) var(--pop) 3;
+}
+.tmr.rang .x {
+  color: inherit;
+}
+.tnote {
+  margin-top: 10px;
+}
+.tnote .chip {
+  margin-top: 6px;
+}
+/* ---- no motion: the phone's setting or the app's ---- */
+.still *,
+.still *::before,
+.still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.still .steam path {
+  opacity: 0.4;
+}
 </style>
 </head>
 <body>
 <main class="wrap">
 <header>
-  <svg class="pot" viewBox="0 0 260 170" aria-hidden="true">
+  <svg class="pot" viewBox="-62 -30 384 200" aria-hidden="true">
+    <g id="scene"></g>
     <g class="steam"><path d="M100 52c-10-12 10-18 0-32"/><path d="M130 48c-10-12 10-18 0-32"/><path d="M160 52c-10-12 10-18 0-32"/></g>
     <ellipse cx="130" cy="160" rx="96" ry="8" fill="var(--line)"/>
     <rect x="32" y="84" width="22" height="12" rx="6" fill="var(--soft)"/>
@@ -1277,6 +1459,7 @@ details summary {
     <path d="M48 76h164v14H48z" fill="#000" opacity=".12"/>
     <path d="M172 92h28v38c0 10-6 18-16 20h-12z" fill="#000" opacity=".1"/>
     <path d="M60 96c0 0 2 30 24 36" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".35"/>
+    <g id="face"></g>
     <g class="lid"><path d="M40 74c0-10 40-18 90-18s90 8 90 18c0 4-4 6-10 6H50c-6 0-10-2-10-6z" fill="var(--rose)"/>
     <rect x="118" y="44" width="24" height="14" rx="7" fill="var(--soft)"/></g>
   </svg>
@@ -1435,6 +1618,8 @@ details summary {
     <select id="sSex"><option value="f">أنثى</option><option value="m">ذكر</option></select>
     <label class="f" for="sTheme">شكل الألوان</label>
     <select id="sTheme"><option value="auto">زي الموبايل</option><option value="light">فاتح</option><option value="dark">غامق</option></select>
+    <label class="f" for="sMotion">الحركة</label>
+    <select id="sMotion"><option value="auto">زي الموبايل</option><option value="off">من غير حركة</option></select>
     <label class="f" for="sPpl">بنطبخ عادةً لكام فرد؟</label>
     <select id="sPpl"><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option><option value="5">٥</option><option value="6">٦</option><option value="7">٧</option><option value="8">٨</option><option value="10">١٠</option><option value="12">١٢</option></select>
     <label class="f" for="sPhone">رقم واتساب اللي هتبعتي له (اختياري)</label>
@@ -1928,7 +2113,7 @@ details summary {
 سلطة كرنب|0.5 حبة كرنب (صغيرة، حوالي ١ كيلو)؛ 1 حبة جزر؛ 1 حبة ليمون بلدي؛ 2 معلقة كبيرة زيت زيتون؛ - ملح
 </script>
 <script type="text/plain" id="plates">
-^فول|bowl|foul|egg2 tomato herb lemon
+^فول|bowl|foul|oil tomato herb lemon
 طعمية|plate|leaf|falafel*4 tomato
 فلافل|plate|leaf|falafel*4 tomato
 ^بيض بالبسطرمة|pan|-|fried*2 basturma*2
@@ -1947,9 +2132,9 @@ details summary {
 ^حمص الشام|mug|redsoup|chick lemon
 بتنجان مقلي|plate|-|eggp*5 garlic herb
 ^سجق بالفلفل|pan|red|sausage*3 pepper*2 onion
-سندوتشات كبدة|board|-|sandwich*2 pepper
+سندوتشات كبدة|board|-|sandwich
 كبدة|pan|brown|liver*3 pepper*2 lemon
-حواوشي|board|-|hawawshi*2 pepper
+حواوشي|board|-|hawawshi
 توست فرنساوي|plate|-|toast*3 honey
 بان كيك|plate|-|pancake honey berry
 مشلتت|board|-|feteer honey
@@ -1961,8 +2146,8 @@ details summary {
 فطاير جبنة|board|-|boat*3
 جبنة رومي مشوية|board|-|grilled*2 tomato
 بيتزا|board|-|pizza
-كريب|board|-|crepe*2 herb
-شاورما|board|-|wrap*2 pickle
+كريب|board|-|crepe
+شاورما|board|-|wrap
 برجر|board|-|burger fries
 فاهيتا|pan|-|breast*3 pepper*3 onion
 ملوخية بالجمبري|bowl|green|shrimp*3 garlic
@@ -2487,6 +2672,8 @@ const GM = {
   اكتبي: 'اكتب',
   عايزة: 'عايز',
   دوسي: 'دوس',
+  بصّي: 'بصّ',
+  شغّلي: 'شغّل',
   سيبيها: 'سيبها',
   علّمي: 'علّم',
   تدوسي: 'تدوس',
@@ -3339,6 +3526,26 @@ function isRam() {
   if (r === 'on') return true;
   if (r === 'off') return false;
   return inRamadan(new Date());
+}
+
+// Coptic Easter Sunday (Julian computus, 13 days behind until 2099); Sham el-Nessim is the day after.
+function shamElNessim(year) {
+  const d = ((year % 19) * 19 + 15) % 30,
+    e = (2 * (year % 4) + 4 * (year % 7) - d + 34) % 7,
+    n = d + e + 114;
+  return new Date(year, Math.floor(n / 31) - 1, (n % 31) + 1 + 13 + 1);
+}
+// What the kitchen is decorated for: 'ramadan', 'eid', 'spring' (Sham el-Nessim week), 'summer', 'winter' or ''.
+function seasonOf(date) {
+  if (isRam()) return 'ramadan';
+  if (HIJRI.resolvedOptions().calendar === 'islamic-umalqura') {
+    const { month, day } = hijri(date);
+    if ((month === 10 && day <= 3) || (month === 12 && day >= 10 && day <= 13)) return 'eid';
+  }
+  const away = Math.round((shamElNessim(date.getFullYear()) - date) / 864e5);
+  if (away >= -1 && away <= 5) return 'spring';
+  const m = date.getMonth();
+  return m >= 5 && m <= 8 ? 'summer' : m === 11 || m <= 1 ? 'winter' : '';
 }
 // ==== engines/tips.js
 const TIPS = table('tips').map(l => {
@@ -4699,6 +4906,10 @@ function clearFeast() {
 // The one dish being cooked right now, and the last finished one so it can be undone.
 let cooking = load('cooking', null);
 if (cooking && typeof cooking.id !== 'string') cooking = null;
+if (cooking)
+  cooking.timers = (Array.isArray(cooking.timers) ? cooking.timers : []).filter(
+    t => isObj(t) && [t.i, t.m, t.end].every(Number.isFinite),
+  );
 let lastDone = null;
 const saveCooking = () => store('cooking', cooking);
 // Returns the ingredients the pantry cannot cover.
@@ -4715,6 +4926,33 @@ function toggleCooking(list, i) {
   k < 0 ? cooking[list].push(i) : cooking[list].splice(k, 1);
   saveCooking();
   return k < 0;
+}
+// Times worth a timer in a step, in minutes: 3 minutes to 4 hours. For a range, the shorter one.
+function minutesIn(text) {
+  const t = text.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)),
+    out = [],
+    re =
+      /(?:(\d+) (?:لـ|-|أو) ?)?(\d+) (دقيقة|دقايق|ساعات|ساعة)|(ربع|نص|تلت) ساعة|(ساعتين)|(?:^|[^\u0621-\u064A])ساعة(?![\u0621-\u064A])( ونص| وربع)?/g;
+  for (const [, low, n, unit, part, two, extra] of t.matchAll(re)) {
+    const m = n
+      ? +(low || n) * (unit[0] === 'س' ? 60 : 1)
+      : part
+        ? { ربع: 15, تلت: 20, نص: 30 }[part]
+        : two
+          ? 120
+          : 60 + ({ ' ونص': 30, ' وربع': 15 }[extra] || 0);
+    if (m >= 3 && m <= 240 && !out.includes(m)) out.push(m);
+  }
+  return out;
+}
+function stopTimer(i, m) {
+  cooking.timers = (cooking.timers || []).filter(t => t.i !== i || t.m !== m);
+  saveCooking();
+}
+function startTimer(i, m) {
+  stopTimer(i, m);
+  cooking.timers.push({ i, m, end: Date.now() + m * 60000 });
+  saveCooking();
 }
 function setCookingPeople(n) {
   cooking.ppl = n;
@@ -4847,7 +5085,15 @@ function parseBackup(text) {
 // ==== ui/dom.js
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)];
-const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Reduced motion: the phone's setting, or the switch in the app's settings.
+const calm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+let RM = false;
+function applyMotion() {
+  RM = calm.matches || prefs.motion === 'off';
+  document.documentElement.classList.toggle('still', RM);
+}
+applyMotion();
+if (calm.addEventListener) calm.addEventListener('change', applyMotion);
 function burst(x, y, n, big) {
   if (RM) return;
   const b = document.createElement('div');
@@ -4931,6 +5177,1613 @@ function startMasc() {
 }
 document.addEventListener('DOMContentLoaded', startMasc);
 setTimeout(startMasc, 0);
+// ==== ui/art-pieces.js
+// Food pieces for the dish drawings. Each is about 40 wide and centred on 0,0.
+// Colours are fixed on purpose: food looks the same in the dark theme and in a shared picture.
+const aE = (x, y, a, b, f, o = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${o}/>`;
+const aP = (d, f, o = '') => `<path d="${d}" fill="${f}" ${o}/>`;
+const aL = (d, c, w = 2, o = '') =>
+  `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
+const aR = (x, y, w, h, r, f, o = '') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
+const aT = (t, s) => `<g transform="${t}">${s}</g>`;
+// The same piece at several places: [x, y, rotation, scale].
+const aMany = (s, at) =>
+  at.map(([x, y, r = 0, k = 1]) => aT(`translate(${x} ${y}) rotate(${r}) scale(${k})`, s)).join('');
+const aDots = (at, f, r = 1.6) => at.map(([x, y]) => aE(x, y, r, r, f)).join('');
+
+const SLICE = (rim, inside, mark) => aE(0, 0, 13, 10, rim) + aE(0, -0.5, 10.5, 7.8, inside) + mark;
+const CITRUS = (rim, inside) =>
+  SLICE(rim, inside, aL('M0 -7V6M-9 -1H9M-6 -6L6 5M6 -6L-6 5', '#fff8dd', 1.2) + aE(0, -0.5, 1.6, 1.3, '#fff8dd'));
+const DRUM = (c, hi) =>
+  aL('M9 6L19 12', '#f6e8d0', 5) +
+  aE(20, 13, 3.6, 3.6, '#f6e8d0') +
+  aP('M-18 -2C-18 -14 -2 -16 6 -8C12 -2 14 6 10 9C2 14 -18 12 -18 -2z', c) +
+  aL('M-12 -5C-9 -10 -4 -10 1 -8', hi, 2.6);
+const CHUNK = (c, hi) =>
+  aP('M-13 -3C-12 -11 3 -13 10 -8C16 -3 14 8 7 10C-2 13 -15 8 -13 -3z', c) +
+  aL('M-7 -5C-3 -8 3 -8 6 -5', hi, 2.6) +
+  aL('M-4 3C0 5 5 4 8 2', '#0002', 1.6);
+const LOG = (c, hi, w = 11) => aL('M-14 0C-6 -3 6 -3 14 0', c, w) + aL('M-12 -3C-5 -5.5 5 -5.5 11 -3', hi, 2);
+const FRIED = (d, spots) =>
+  aP(d, '#d99a3e') +
+  aDots(spots, '#b8761f') +
+  aDots(
+    spots.map(([x, y]) => [x + 3, y - 2]),
+    '#f0c069',
+    1.3,
+  );
+const CUTLET = FRIED('M-20 -1C-19 -11 -4 -13 6 -11C18 -9 22 0 16 7C8 13 -20 12 -20 -1z', [
+  [-11, 0],
+  [-3, -5],
+  [4, 3],
+  [10, -3],
+  [-5, 6],
+]);
+const NUGGET = FRIED('M-12 -1C-12 -9 -2 -10 5 -8C13 -6 14 4 9 7C2 11 -12 9 -12 -1z', [
+  [-5, 0],
+  [2, -3],
+  [5, 3],
+]);
+const FINGER =
+  aL('M-14 0H14', '#d99a3e', 11) +
+  aDots(
+    [
+      [-9, -1],
+      [-2, 2],
+      [4, -2],
+      [10, 1],
+    ],
+    '#b8761f',
+  ) +
+  aL('M-12 -3H10', '#f0c069', 1.8);
+const LEAFY = f => aP('M-12 7C-13 -7 4 -13 13 -9C14 4 1 13 -12 7z', f) + aL('M-10 6C-3 2 4 -3 11 -7', '#ffffff66', 1.4);
+const BALL = (c, hi, r = 9) => aE(0, 0, r, r * 0.92, c) + aE(-r * 0.3, -r * 0.35, r * 0.35, r * 0.24, hi);
+const FISH = (c, dark) =>
+  aP('M14 0L27 -10L24 0L27 10z', dark) +
+  aP('M-26 0C-15 -13 8 -13 17 0C8 13 -15 13 -26 0z', c) +
+  aL('M-6 -7L-2 7M1 -7L5 6M8 -5L11 3', dark, 2) +
+  aE(-18, -2, 2.2, 2.2, '#fff') +
+  aE(-18, -2, 1.1, 1.1, '#222') +
+  aL('M-13 -6C-10 -2 -10 2 -13 6', dark, 1.5);
+const SHRIMP = (c, hi) =>
+  aL('M-9 8C-17 -6 2 -15 10 -4', c, 9) +
+  aL('M-12 3L-6 1M-9 -5L-4 -2M-1 -9L0 -3M7 -8L5 -2', hi, 1.8) +
+  aP('M-10 8L-15 15L-7 15L-4 9z', c);
+const SKEWER = piece =>
+  aL('M-30 0H30', '#b98a5a', 2.4) +
+  aMany(piece, [
+    [-17, 0, 0, 0.8],
+    [0, 0, 0, 0.8],
+    [17, 0, 0, 0.8],
+  ]);
+const HOLLOW = (c, hi) =>
+  aL('M-12 2H9', c, 14) +
+  aL('M-13 -3H6', hi, 2) +
+  aE(13, 2, 5, 7, '#f3e3c0') +
+  aDots(
+    [
+      [12, 0],
+      [14, 3],
+      [12, 5],
+    ],
+    '#c9762f',
+    1.3,
+  );
+const DIAMOND = (c, hi) =>
+  aP('M0 -11L20 0L0 11L-20 0z', c) +
+  aP('M-20 0L0 11L20 0V6L0 17L-20 6z', '#0002') +
+  aP('M-20 0L0 11V17L-20 6z', c, 'opacity=".75"') +
+  aL('M-13 0L0 -7', hi, 1.8);
+const FLAT = (c, edge) => aE(0, 3, 27, 15, edge) + aE(0, 0, 27, 15, c);
+const CAKE = (top, side, layer) =>
+  aP('M-34 -10V12C-34 26 34 26 34 12V-10z', side) +
+  aL('M-34 2C-34 15 34 15 34 2', layer, 3) +
+  aE(0, -10, 34, 14, top) +
+  aL('M-24 -14C-14 -20 0 -21 10 -20', '#ffffff55', 2.6);
+const EGG_FRIED =
+  aP('M-19 1C-20 -9 -8 -8 -3 -12C7 -15 11 -7 17 -5C22 2 13 8 7 10C-1 14 -18 12 -19 1z', '#fffdf6') +
+  aE(-1, -1, 7, 6, '#f7b02c') +
+  aE(-3, -3, 2.2, 1.6, '#ffe08a');
+const EGG_HALF =
+  aE(0, 0, 13, 9.5, '#fffdf6', 'stroke="#eadfce"') + aE(1, 0, 6, 5, '#f7b02c') + aE(-1, -1.5, 2, 1.4, '#ffe08a');
+const NUTS =
+  aP('M-9 3C-9 -4 0 -7 2 -7C3 -1 -3 5 -9 3z', '#e2b27a') + aP('M1 6C2 -1 9 -3 12 -2C11 4 6 8 1 6z', '#c98f52');
+const CHEESE =
+  aP('M-10 -4L0 -9L10 -4L0 1z', '#fffef8') +
+  aP('M-10 -4L0 1V11L-10 6z', '#f1e7d2') +
+  aP('M10 -4L0 1V11L10 6z', '#e4d7bd');
+const PEA =
+  aDots(
+    [
+      [-6, 2],
+      [2, -4],
+      [7, 4],
+    ],
+    '#6fae45',
+    4.6,
+  ) +
+  aDots(
+    [
+      [-7.5, 0.5],
+      [0.5, -5.5],
+      [5.5, 2.5],
+    ],
+    '#a9d680',
+    1.4,
+  );
+const BEANS = (c, hi) =>
+  aMany(aE(0, 0, 6.5, 4.2, c) + aL('M-3 -1.5C-1 -3 2 -3 3 -1.5', hi, 1.2), [
+    [-7, 2, -20],
+    [4, -5, 25],
+    [8, 5, -10],
+  ]);
+const WRAP_HALF =
+  aP('M-26 -6C-20 -12 14 -14 22 -9C28 -3 27 6 21 9C10 13 -20 11 -26 6C-29 2 -29 -3 -26 -6z', '#ecc98c') +
+  aP('M-26 -6C-30 -2 -29 3 -26 6C-22 3 -22 -3 -26 -6z', '#8a4a28') +
+  aL('M-12 -8L-8 9M2 -9L6 9', '#c98f4a', 2) +
+  aP('M4 -11C12 -13 18 -12 22 -9C28 -3 27 6 21 9L6 10C10 4 9 -4 4 -11z', '#fffaf0');
+
+const PIECES = {
+  // meat, chicken, eggs
+  drum: DRUM('#c9762f', '#eeb06a'),
+  glazed: DRUM('#8f3f1c', '#e08a4a'),
+  rabbit: DRUM('#cf9a63', '#f0c896'),
+  bird:
+    aL('M12 6L22 13M13 1L24 5', '#c9762f', 5) +
+    aP('M-20 2C-20 -12 -2 -16 9 -9C18 -3 16 8 8 11C-4 15 -20 13 -20 2z', '#b9662a') +
+    aL('M-8 -4C-1 -9 6 -4 3 3', '#8a4319', 2.4) +
+    aL('M-14 -4C-11 -8 -7 -9 -4 -9', '#eeb06a', 2.4),
+  hen: aT(
+    'scale(1.7)',
+    aL('M13 7L21 13M15 1L24 4', '#c9762f', 6) +
+      aP('M-22 3C-22 -13 -3 -17 10 -10C20 -4 18 9 9 12C-4 16 -22 14 -22 3z', '#c9762f') +
+      aL('M-8 -4C0 -10 8 -4 4 4', '#96501c', 2.4) +
+      aL('M-15 -4C-12 -9 -7 -11 -3 -11', '#f2bb78', 2.6),
+  ),
+  duck: aT(
+    'scale(1.5)',
+    aL('M13 7L22 12', '#8f4a1f', 6) +
+      aP('M-24 3C-24 -11 -3 -16 11 -10C21 -4 18 9 9 12C-4 16 -24 14 -24 3z', '#a5561f') +
+      aL('M-10 -4C0 -10 8 -4 4 4', '#74380f', 2.4) +
+      aL('M-17 -3C-13 -9 -7 -11 -3 -11', '#e59a55', 2.6),
+  ),
+  breast:
+    aP('M-18 3C-19 -8 -6 -12 5 -10C16 -9 20 -1 14 6C6 12 -16 13 -18 3z', '#e6b67c') +
+    aL('M-9 -7L-4 8M-1 -9L4 8M8 -8L11 5', '#9a5a2a', 2.6),
+  meat: CHUNK('#7d4327', '#b5734a'),
+  roast:
+    aP('M-19 0C-18 -10 -4 -12 7 -10C18 -8 20 2 14 7C5 12 -20 11 -19 0z', '#8d4c2e') +
+    aP('M-13 0C-12 -6 -2 -8 5 -7C13 -5 14 1 9 4C2 7 -14 7 -13 0z', '#bd7450') +
+    aL('M-7 -1C0 -4 5 -2 8 0', '#e0a98a', 1.6),
+  steak: aT(
+    'scale(1.8)',
+    aP('M-20 0C-20 -11 -4 -13 7 -11C19 -9 21 1 14 8C6 13 -20 12 -20 0z', '#6d3a22') +
+      aL('M-12 -8L-5 8M-3 -10L5 9M7 -10L13 5', '#40200f', 2.6) +
+      aL('M-16 -3C-14 -7 -11 -9 -7 -10', '#a8663f', 2),
+  ),
+  chop:
+    aL('M6 -3L22 -10', '#f6e8d0', 4) +
+    aP('M-17 2C-17 -8 -4 -11 4 -7C11 -3 9 8 1 10C-8 12 -17 10 -17 2z', '#7d4327') +
+    aL('M-11 -2L-5 7M-4 -5L2 6', '#4c2613', 2.2),
+  oxtail: CHUNK('#7d4327', '#b5734a') + aE(1, 0, 4.5, 3.6, '#f1dcc0'),
+  trotter:
+    aP('M-17 2C-16 -8 -4 -8 4 -7C14 -8 19 -2 16 3C19 8 10 11 4 9C-4 11 -17 11 -17 2z', '#e6c39a') +
+    aL('M10 -3L16 -1M10 4L15 6', '#b98a5a', 1.8) +
+    aE(-11, 1, 4, 3.6, '#fbf0dc'),
+  mince: aMany(aE(0, 0, 5, 4, '#8a4a28') + aE(-1, -1.4, 1.8, 1.1, '#bd7a50'), [
+    [-9, 1],
+    [0, -5],
+    [8, 0],
+    [-2, 5],
+    [12, 6],
+  ]),
+  bolo: aT(
+    'scale(1.7)',
+    aP('M-19 1C-17 -9 -6 -9 0 -11C9 -11 16 -7 19 1C16 10 -16 11 -19 1z', '#b23c22') +
+      aDots(
+        [
+          [-10, 0],
+          [-3, -5],
+          [4, 2],
+          [10, -2],
+          [-4, 5],
+        ],
+        '#7a2e1a',
+        2.6,
+      ) +
+      aL('M-8 -6C-4 -8 2 -8 5 -7', '#e07a55', 1.6),
+  ),
+  red2: aT(
+    'scale(1.6)',
+    aP('M-17 1C-15 -8 -5 -7 1 -9C10 -9 15 -5 17 1C14 9 -14 9 -17 1z', '#cf4428') +
+      aL('M-8 -4C-4 -6 2 -6 6 -5', '#f08a68', 2),
+  ),
+  curry: aT(
+    'scale(1.7)',
+    aP('M-17 1C-15 -8 -5 -7 1 -9C10 -9 15 -5 17 1C14 9 -14 9 -17 1z', '#e0a02c') +
+      aL('M-8 -4C-4 -6 2 -6 6 -5', '#f8d070', 2),
+  ),
+  liver: aL('M-13 3C-7 -5 5 5 13 -3', '#6b3226', 9) + aL('M-11 0C-6 -5 3 1 9 -4', '#9a5444', 2),
+  sausage: LOG('#a8442f', '#d97a5c'),
+  basturma:
+    aP('M-15 2C-16 -8 -3 -11 8 -8C17 -5 16 7 8 9C-2 12 -15 10 -15 2z', '#8f2f22') +
+    aL('M-14 3C-14 -6 -3 -9 7 -7', '#c9762f', 2.4) +
+    aL('M-5 -1C-1 -4 5 -2 7 1', '#d98a78', 1.4),
+  koftak: LOG('#7d4327', '#b5734a', 12) + aL('M-8 -5L-6 5M0 -6L1 5M8 -5L8 5', '#4c2613', 1.5),
+  koftac: LOG('#d99b58', '#f2c892', 12),
+  ball: BALL('#7d4327', '#b5734a'),
+  skewerk: SKEWER(aL('M-8 0H8', '#7d4327', 13) + aL('M-7 -4H6', '#b5734a', 2)),
+  skewerc: SKEWER(aR(-9, -8, 18, 16, 5, '#e6a95a') + aL('M-4 -6L-2 6M4 -6L5 6', '#9a5a2a', 2)),
+  mombar: aL('M-14 4C-8 -8 8 -8 14 4', '#a86a35', 11) + aL('M-12 1C-7 -8 6 -9 11 0', '#dba066', 2),
+  cutlet: CUTLET,
+  strip: FINGER,
+  nugget: NUGGET,
+  crispy:
+    DRUM('#d9912f', '#f5cd7d') +
+    aDots(
+      [
+        [-10, 1],
+        [-3, -4],
+        [2, 4],
+        [-6, 7],
+      ],
+      '#b06a1c',
+      2,
+    ),
+  falafel:
+    BALL('#7a5426', '#b08a45', 10) +
+    aDots(
+      [
+        [3, 2],
+        [-3, 4],
+        [5, -3],
+      ],
+      '#5a7a30',
+      1.4,
+    ),
+  fried: EGG_FRIED,
+  boiled: EGG_HALF,
+  egg2: EGG_HALF,
+  // fish
+  fish: aT('scale(2.1)', FISH('#c08a55', '#80512a')),
+  friedfish: aT('scale(1.25)', FISH('#d99a3e', '#a8691f')),
+  sardine: aT('scale(1.05)', FISH('#9fb0b5', '#5e747c')),
+  butterfly: aT(
+    'scale(2)',
+    aP('M20 0L30 -8L27 0L30 8z', '#96602e') +
+      aP('M-26 0C-16 -18 12 -18 21 0C12 18 -16 18 -26 0z', '#c08a55') +
+      aP('M-20 0C-13 -12 9 -12 16 0C9 12 -13 12 -20 0z', '#f0cda5') +
+      aL('M-19 0H15', '#c08a55', 1.4) +
+      aDots(
+        [
+          [-8, -5],
+          [2, -6],
+          [-4, 6],
+          [7, 4],
+        ],
+        '#cf4428',
+        2,
+      ),
+  ),
+  fishfinger: FINGER,
+  fillet:
+    aP('M-18 2C-16 -8 -4 -9 6 -8C16 -7 20 0 14 6C4 10 -18 11 -18 2z', '#f7e6cd') +
+    aL('M-9 -5L-6 6M-1 -7L2 7M7 -6L9 5', '#dfbf95', 1.8),
+  shrimp: SHRIMP('#ee8259', '#fbc7ab'),
+  shrimpf: SHRIMP('#d99a3e', '#f3cd80'),
+  ring: aE(0, 0, 10, 7.5, 'none', 'stroke="#d99a3e" stroke-width="5.5"') + aL('M-8 -4C-4 -8 3 -8 7 -5', '#f3cd80', 1.6),
+  mussel:
+    aP('M-14 6C-14 -8 4 -13 14 -4C12 8 -4 13 -14 6z', '#33404d') +
+    aP('M-9 5C-8 -4 4 -7 10 -2C8 5 -2 9 -9 5z', '#f0a45c'),
+  tuna:
+    aP('M-13 2C-12 -6 -2 -8 5 -7C13 -5 13 4 6 7C-2 9 -13 9 -13 2z', '#dba888') +
+    aL('M-7 -3L-5 5M0 -5L2 6M6 -4L7 3', '#b97f5f', 1.6),
+  roe: aL('M-13 0H13', '#d98a35', 11) + aL('M-11 -3H10', '#f5c27d', 2),
+  // vegetables
+  tomato: SLICE(
+    '#cf3b28',
+    '#ee6b50',
+    aDots(
+      [
+        [-5, -1],
+        [5, -1],
+        [0, 3.5],
+        [0, -5],
+      ],
+      '#fbd9a0',
+      1.5,
+    ),
+  ),
+  cuke: SLICE(
+    '#4f8f3e',
+    '#d8ecb4',
+    aDots(
+      [
+        [-4, 0],
+        [3, -2],
+        [1, 3],
+        [5, 2],
+      ],
+      '#a5c878',
+      1.2,
+    ),
+  ),
+  lemon: CITRUS('#f2c12e', '#fbe48a'),
+  orange: CITRUS('#ef8a22', '#fbb75c'),
+  onion:
+    aE(0, 0, 12, 9, 'none', 'stroke="#c77fae" stroke-width="2.6"') +
+    aE(0, 0, 7, 5, 'none', 'stroke="#ddaccb" stroke-width="2.2"'),
+  radish: SLICE('#d2356a', '#fff2f5', ''),
+  herb: aMany(aE(0, 0, 4.4, 2.8, '#5f9a3e') + aE(-0.8, -0.8, 1.6, 0.9, '#a5cf7c'), [
+    [-7, 1, -30],
+    [0, -4, 20],
+    [6, 1, 50],
+    [-1, 4, 0],
+  ]),
+  mint: aMany(aP('M-9 0C-6 -7 5 -7 10 0C5 6 -6 6 -9 0z', '#4d9a4a') + aL('M-7 0H7', '#a6d79a', 1.2), [
+    [-6, 0, -35],
+    [6, -2, 30],
+    [0, -6, -90, 0.8],
+  ]),
+  basil: aMany(LEAFY('#3f8f45'), [
+    [-5, 1, 0, 0.7],
+    [6, -1, 70, 0.7],
+  ]),
+  pepper: aL('M-12 5C-8 -9 8 -9 12 4', '#4f9a3e', 6.5) + aL('M-9 1C-6 -6 5 -7 8 -1', '#a5d07c', 1.6),
+  carrot: SLICE('#dd6f1c', '#f59a45', aE(0, 0, 4, 3, '#fbbd78')),
+  potato:
+    aP('M-14 5C-12 -7 2 -13 13 -7C16 2 8 10 -2 10C-9 10 -14 9 -14 5z', '#e8b94f') +
+    aL('M-7 1C-3 -5 4 -7 8 -5', '#fbe09a', 2.4),
+  sweetp:
+    aP('M-15 6C-13 -6 2 -13 14 -8C17 1 8 10 -2 11C-10 11 -15 10 -15 6z', '#e27a2b') +
+    aL('M-14 7C-9 12 7 12 14 -5', '#a8481c', 2.2) +
+    aL('M-7 1C-3 -5 4 -7 8 -5', '#fbb572', 2.4),
+  fries:
+    aL('M-15 6L10 -9M-9 9L15 -4M-14 -3L13 7M-3 -11L3 10', '#e9b13f', 5) + aL('M-14 5L9 -9M-13 -4L12 6', '#fbdc87', 1.5),
+  eggp: SLICE('#432446', '#b8834f', aL('M-5 -1C-2 -4 3 -4 5 -1M-3 3H4', '#8a5a30', 1.3)),
+  zuke: SLICE('#4f8f3e', '#eaf0b8', aE(0, 0, 4.5, 3.2, '#d3dd8e')),
+  pea: PEA,
+  gbean: aL('M-14 4C-5 -3 5 -3 14 3', '#4f9a3e', 5) + aL('M-10 0C-4 -4 4 -4 10 -1', '#a5d07c', 1.4),
+  okra:
+    aP('M-15 0C-10 -7 8 -6 16 0C8 6 -10 7 -15 0z', '#5c9440') +
+    aL('M-8 -2H10M-8 2H9', '#96c26c', 1.4) +
+    aE(-14, 0, 3, 4.2, '#3f7030'),
+  taro: aP('M-10 -4L0 -9L10 -4V5L0 10L-10 5z', '#f0e2d4') + aP('M-10 -4L0 1L10 -4L0 -9z', '#fff8f0'),
+  cauli:
+    aL('M0 3V11', '#b5cf8a', 7) +
+    aDots(
+      [
+        [-8, 0],
+        [8, 0],
+        [0, -6],
+        [-4, 3],
+        [5, 4],
+      ],
+      '#fbf3df',
+      6.4,
+    ) +
+    aDots(
+      [
+        [-9, -2],
+        [6, -3],
+        [-1, -8],
+      ],
+      '#e9dcb8',
+      2,
+    ),
+  mush:
+    aL('M0 2V10', '#f3e6d3', 8) +
+    aP('M-13 3C-13 -13 13 -13 13 3C8 6 -8 6 -13 3z', '#c39a70') +
+    aL('M-8 -3C-5 -7 0 -8 4 -7', '#ead0b0', 2),
+  artichoke:
+    aP('M-15 -2C-12 8 12 8 15 -2L8 -9L0 -4L-8 -9z', '#7f9a4e') +
+    aE(0, 0, 9, 4.5, '#8a4a28') +
+    aL('M-13 -1C-9 6 9 6 13 -1', '#b5c987', 2),
+  leek: aE(0, 0, 7, 5.4, '#eef3c8', 'stroke="#94b85a" stroke-width="2.4"') + aE(0, 0, 3, 2.2, '#cfe08e'),
+  cabbage:
+    aP('M-14 4C-15 -6 -2 -11 7 -9C16 -7 15 5 7 9C-2 11 -13 11 -14 4z', '#d6dd9a') +
+    aL('M-9 5C-3 1 4 -2 9 -6M-3 2L-2 -6M2 0L8 3', '#f5f7d8', 1.8),
+  garlic:
+    aDots(
+      [
+        [-6, 1],
+        [1, -4],
+        [6, 3],
+        [-1, 5],
+      ],
+      '#fbf0d0',
+      2.6,
+    ) +
+    aDots(
+      [
+        [-6, 1],
+        [6, 3],
+      ],
+      '#d9a95a',
+      1,
+    ),
+  friedonion:
+    aL('M-12 3C-8 -7 -1 5 3 -4C6 -9 11 -2 13 4M-8 7C-2 1 5 8 9 2', '#8a4a1e', 2.8) +
+    aL('M-10 1C-7 -4 -2 3 2 -4', '#d08a45', 1.2),
+  corn: aMany(aP('M-3 -3H3L2 3H-2z', '#f7c531'), [
+    [-7, 1, 10],
+    [0, -5, -20],
+    [7, 0, 30],
+    [1, 5, 0],
+    [-4, -7, 40],
+  ]),
+  olive:
+    aE(-5, 0, 6.5, 5, '#4b5a2a') +
+    aE(-6, -1, 2, 1.4, '#cf4428') +
+    aE(7, 3, 6.5, 5, '#2f2a35') +
+    aE(6, 2, 2, 1.4, '#cbbfae'),
+  pickle: aL('M-13 2C-6 -4 6 -4 13 1', '#7f9a35', 9) + aL('M-11 -1C-5 -5 4 -5 10 -2', '#c0d272', 1.8),
+  croll: LOG('#c3cc82', '#edf1c4', 12) + aL('M-6 -5C-5 0 -5 3 -6 5M5 -5C6 0 6 3 5 5', '#9aa653', 1.4),
+  roll: LOG('#5f7a35', '#93ad5e', 10) + aL('M-6 -4C-5 0 -5 2 -6 4M5 -4C6 0 6 2 5 4', '#42581f', 1.4),
+  stuffed:
+    aP('M-13 -4C-16 12 -9 16 0 15C9 16 16 12 13 -4z', '#4f9a3e') +
+    aL('M-5 0C-6 8 -4 12 -3 14M5 0C6 8 4 12 3 14', '#3a7a2c', 1.6) +
+    aE(0, -5, 13, 6, '#f3e3c0') +
+    aDots(
+      [
+        [-5, -6],
+        [1, -4],
+        [6, -6],
+        [0, -8],
+      ],
+      '#c9762f',
+      1.6,
+    ),
+  sonion:
+    aP('M-13 -2C-16 12 -8 14 0 14C8 14 16 12 13 -2C8 -10 -8 -10 -13 -2z', '#dba66f') +
+    aL('M-7 -5C-10 4 -7 10 -4 13M7 -5C10 4 7 10 4 13', '#b27a42', 1.5) +
+    aE(0, -5, 8, 4, '#f3e3c0') +
+    aDots(
+      [
+        [-3, -5],
+        [3, -5],
+      ],
+      '#c9762f',
+      1.5,
+    ),
+  zukefull: HOLLOW('#5f9a4b', '#a5d07c'),
+  eggs2: HOLLOW('#432446', '#8a5f8d'),
+  // grains, nuts, small toppings
+  chick:
+    aDots(
+      [
+        [-7, 1],
+        [1, -5],
+        [8, 1],
+        [0, 5],
+      ],
+      '#e3b767',
+      4.6,
+    ) +
+    aDots(
+      [
+        [-8, -0.5],
+        [0, -6.5],
+        [7, -0.5],
+      ],
+      '#fbe2ae',
+      1.4,
+    ),
+  wheat: aMany(aE(0, 0, 5, 3, '#d9b071') + aL('M-3 0H3', '#a87f42', 1), [
+    [-7, 1, 20],
+    [1, -5, -30],
+    [7, 2, 60],
+    [-1, 5, 0],
+  ]),
+  orzo: aMany(aE(0, 0, 5.4, 2.2, '#f8e7bd'), [
+    [-7, 1, 30],
+    [1, -4, -20],
+    [7, 3, 60],
+    [-2, 5, 0],
+  ]),
+  bbean:
+    BEANS('#d9bb8c', '#f6e6c6') +
+    aDots(
+      [
+        [-7, 3],
+        [4, -4],
+        [8, 6],
+      ],
+      '#4b2f1c',
+      1.3,
+    ),
+  wbean: BEANS('#fbf3e0', '#ffffff'),
+  dlentil: aDots(
+    [
+      [-8, 2],
+      [-2, -4],
+      [4, 3],
+      [9, -3],
+      [-3, 6],
+    ],
+    '#6b4a26',
+    3,
+  ),
+  nut: NUTS,
+  raisin: aMany(aE(0, 0, 4, 2.8, '#5a2f2a'), [
+    [-6, 1, 20],
+    [3, -4, -20],
+    [6, 4, 50],
+  ]),
+  pist: aMany(aP('M-4 -2L2 -4L4 2L-2 4z', '#7fae4a'), [
+    [-8, 1, 10],
+    [0, -5, 40],
+    [7, 0, 70],
+    [1, 5, 0],
+  ]),
+  coco: aMany(aL('M-3 0H3', '#fffdf6', 2), [
+    [-8, 1, 30],
+    [-2, -5, -30],
+    [5, -1, 60],
+    [1, 5, 0],
+    [9, 4, -40],
+  ]),
+  cinn: aDots(
+    [
+      [-10, 0],
+      [-5, -4],
+      [0, 1],
+      [5, -4],
+      [9, 1],
+      [-3, 5],
+      [4, 5],
+    ],
+    '#96562a',
+    1.5,
+  ),
+  sesame: aMany(aE(0, 0, 2.6, 1.5, '#fbeecb'), [
+    [-10, -4, 20],
+    [-3, 2, 60],
+    [4, -6, 0],
+    [10, 2, -40],
+    [1, 8, 30],
+  ]),
+  zaatar: aDots(
+    [
+      [-9, 1],
+      [-4, -4],
+      [1, 3],
+      [6, -3],
+      [10, 3],
+      [-1, 7],
+    ],
+    '#5f6e2c',
+    1.7,
+  ),
+  oil:
+    aP('M-15 1C-12 -7 3 -8 11 -5C18 0 9 7 1 6C-7 8 -15 7 -15 1z', '#d9a514', 'opacity=".75"') +
+    aE(-4, -2, 4, 1.6, '#fbe48a'),
+  honey:
+    aP('M-18 0C-14 -8 2 -8 10 -6C19 -2 12 5 9 5V13C8 16 5 16 5 12V6C-6 8 -18 7 -18 0z', '#e39a18', 'opacity=".9"') +
+    aL('M-10 -3C-5 -5 1 -5 5 -4', '#fbe08a', 2),
+  sugar: aDots(
+    [
+      [-14, 0],
+      [-8, -5],
+      [-2, 2],
+      [4, -5],
+      [10, 0],
+      [15, -4],
+      [-6, 6],
+      [6, 6],
+    ],
+    '#ffffff',
+    2,
+  ),
+  ketchup: aE(0, 3, 11, 7, '#f7f0e8') + aE(0, 1, 9, 5, '#c9301d') + aE(-3, 0, 2.6, 1.2, '#f07a62'),
+  crouton:
+    aP('M-10 -4L0 -9L10 -4L0 1z', '#f0c069') +
+    aP('M-10 -4L0 1V9L-10 4z', '#cf9238') +
+    aP('M10 -4L0 1V9L10 4z', '#b87a28'),
+  toast:
+    aP('M-18 6L0 -14L18 6C14 10 -14 10 -18 6z', '#c9812e') +
+    aP('M-13 4L0 -10L13 4C9 7 -9 7 -13 4z', '#f2c46d') +
+    aDots(
+      [
+        [-4, 0],
+        [3, -3],
+        [4, 3],
+      ],
+      '#d99a3e',
+      1.6,
+    ),
+  cheese: CHEESE,
+  halloumi: aP('M-17 -6H15L18 5C18 8 -16 8 -19 5z', '#fbf0d0') + aL('M-9 -5L-10 6M0 -5V6M9 -5L10 6', '#c98a3a', 2.4),
+  creamdot: aL('M-9 1C-6 -6 6 -6 8 0C8 5 -3 5 -2 0', '#fffaf0', 3.4),
+  // breads and whole plates of one thing
+  sandwich: aT(
+    'scale(1.3)',
+    aP('M-24 3C-24 -13 24 -13 24 3z', '#dfa659') +
+      aL('M-22 4H22', '#6b3226', 6) +
+      aL('M-20 1C-14 5 -8 -1 -2 3C5 6 12 0 20 3', '#5f9a3e', 2.6) +
+      aP('M-24 7H24C23 14 -23 14 -24 7z', '#cf9247') +
+      aL('M-14 -5C-8 -8 0 -9 6 -8', '#f7d597', 2.4),
+  ),
+  hawawshi: aT(
+    'scale(1.35)',
+    aP('M-24 2C-24 -14 24 -14 24 2z', '#d99b4a') +
+      aL('M-23 4H23', '#6b3226', 7) +
+      aP('M-24 7H24C22 13 -22 13 -24 7z', '#c08335') +
+      aDots(
+        [
+          [-10, -4],
+          [2, -7],
+          [12, -3],
+        ],
+        '#a8691f',
+        2,
+      ) +
+      aL('M-15 -4C-9 -8 -3 -9 3 -9', '#f7d08c', 2),
+  ),
+  burger: aT(
+    'scale(1.7)',
+    aP('M-22 0C-22 -20 22 -20 22 0z', '#d98f3a') +
+      aDots(
+        [
+          [-10, -8],
+          [-2, -12],
+          [6, -9],
+          [13, -5],
+        ],
+        '#fbeecb',
+        1.4,
+      ) +
+      aL('M-22 3C-16 7 -10 0 -4 4C2 8 9 0 14 4C17 6 20 4 22 3', '#6fae45', 4) +
+      aL('M-19 9H19', '#6b3226', 7) +
+      aP('M-20 6H20L10 11z', '#f7c531') +
+      aP('M-22 14H22C22 23 -22 23 -22 14z', '#c97f2e'),
+  ),
+  hotdog: aT(
+    'scale(1.8)',
+    aP('M-26 4C-26 -9 26 -9 26 4C26 14 -26 14 -26 4z', '#dfa659') +
+      aL('M-24 0H24', '#a8442f', 8) +
+      aL('M-20 0C-16 -4 -12 4 -8 0C-4 -4 0 4 4 0C8 -4 12 4 16 0', '#f7c531', 2.2),
+  ),
+  wrap: aT('scale(1.4)', WRAP_HALF),
+  crepe: aT(
+    'scale(1.3)',
+    aP('M-26 8C-20 -14 18 -14 26 6C18 14 -18 15 -26 8z', '#efcd84') +
+      aL('M-14 9C-9 -4 10 -7 22 3M-4 11C0 3 10 1 20 6', '#c98f3a', 1.8) +
+      aDots(
+        [
+          [-8, -2],
+          [4, -6],
+          [13, -2],
+        ],
+        '#c98f3a',
+        2,
+      ),
+  ),
+  pizza: aT(
+    'scale(2.1)',
+    aE(0, 2, 30, 17, '#b97a2e') +
+      aE(0, 0, 30, 17, '#dfa24d') +
+      aE(0, 0, 25, 13.4, '#cf4428') +
+      aE(0, -0.5, 23.5, 12.2, '#f7d272') +
+      aMany(aE(0, 0, 4.2, 2.9, '#b8301d'), [
+        [-12, -3],
+        [2, -6],
+        [12, 1],
+        [-3, 5],
+      ]) +
+      aMany(aE(0, 0, 2.6, 1.7, '#4f9a3e'), [
+        [-4, -1],
+        [8, -4],
+        [5, 6],
+        [-13, 4],
+      ]) +
+      aL('M0 0L-22 9M0 0L22 9M0 0V-13', '#c98a3a', 0.9),
+  ),
+  manaqish: aT(
+    'scale(1.25)',
+    FLAT('#e3b062', '#b97a2e') +
+      aE(0, 0, 21, 11, '#6f7a35') +
+      aDots(
+        [
+          [-12, 0],
+          [-5, -5],
+          [2, 2],
+          [9, -4],
+          [13, 2],
+          [-4, 6],
+        ],
+        '#fbf3df',
+        2.6,
+      ),
+  ),
+  feteer: aT(
+    'scale(2.1)',
+    aE(0, 7, 31, 16, '#b97a2e') +
+      aE(0, 3, 31, 16, '#d99b4a') +
+      aE(0, 0, 31, 16, '#efbd6b') +
+      aL('M-22 -2C-12 -10 8 -11 20 -5M-16 5C-4 9 12 7 21 1M-8 -2C-2 -5 6 -4 10 -1', '#c98f3a', 1.6),
+  ),
+  boat: aT(
+    'scale(1.25)',
+    aP('M-25 0C-12 -14 12 -14 25 0C12 14 -12 14 -25 0z', '#d99b4a') +
+      aP('M-17 0C-8 -8 8 -8 17 0C8 8 -8 8 -17 0z', '#fff4cf') +
+      aDots(
+        [
+          [-7, 0],
+          [1, -3],
+          [6, 2],
+        ],
+        '#6f9a3e',
+        1.7,
+      ),
+  ),
+  grilled: aT(
+    'scale(1.3)',
+    aP('M-22 8L0 -14L22 8z', '#c9812e') +
+      aP('M-22 8H22V13H-22z', '#f7c531') +
+      aP('M-22 13H22V18H-22z', '#c9812e') +
+      aL('M-8 0L-4 7M2 -6L8 7', '#8a4a1e', 2),
+  ),
+  eggbread: aT(
+    'scale(2)',
+    FLAT('#e3b062', '#b97a2e') +
+      aT('scale(.95)', EGG_FRIED) +
+      aDots(
+        [
+          [-15, -4],
+          [14, 4],
+          [12, -7],
+        ],
+        '#f7d272',
+        3,
+      ),
+  ),
+  pancake: aT(
+    'scale(1.9)',
+    aE(0, 12, 26, 10, '#c9812e') +
+      aE(0, 9, 26, 10, '#f0c069') +
+      aE(0, 5, 26, 10, '#c9812e') +
+      aE(0, 2, 26, 10, '#f0c069') +
+      aE(0, -2, 26, 10, '#c9812e') +
+      aE(0, -5, 26, 10, '#eab255') +
+      aR(-5, -11, 10, 7, 2, '#fff0b0'),
+  ),
+  slicepasta: aT(
+    'scale(1.5)',
+    aP('M-22 -10H16L24 0V14H-16L-22 4z', '#efc573') +
+      aP('M-22 -10H16L24 0H-15z', '#d99a3e') +
+      aL('M-14 4H22M-14 9H22', '#8a4a28', 2.4) +
+      aMany(aE(0, 0, 2.4, 1.8, '#fff2cc'), [
+        [-9, 6.5],
+        [-1, 6.5],
+        [7, 6.5],
+        [15, 6.5],
+      ]),
+  ),
+  lasagna: aT(
+    'scale(1.9)',
+    aP('M-24 -8H16L25 0H-15z', '#e2a13f') +
+      aP('M-24 -8L-15 0V19L-24 10z', '#b8301d') +
+      aR(-15, 0, 40, 19, 0, '#f4d98f') +
+      aL('M-15 5H25M-15 14H25', '#b8301d', 3.4) +
+      aL('M-15 9.5H25', '#fff6da', 2.4) +
+      aDots(
+        [
+          [-10, -5],
+          [0, -4],
+          [10, -4],
+        ],
+        '#b87322',
+        2,
+      ),
+  ),
+  cheesy: aMany(aL('M-6 0C-6 -7 6 -7 6 0', '#f3c14b', 5), [
+    [-7, 2, 0],
+    [6, 4, 160],
+    [2, -5, 40],
+  ]),
+  rice2: aT(
+    'scale(1.4)',
+    aE(0, 0, 18, 10, '#fff6df') +
+      aMany(aE(0, 0, 3, 1.3, '#e2d0a4'), [
+        [-9, 0, 20],
+        [-2, -4, -30],
+        [5, 2, 40],
+        [10, -3, 0],
+        [-3, 5, 60],
+      ]),
+  ),
+  creamtop: aT(
+    'scale(1.8)',
+    aP('M-20 0C-14 -9 14 -9 20 0C14 8 -14 8 -20 0z', '#e0a347') +
+      aDots(
+        [
+          [-9, -1],
+          [0, -4],
+          [8, 1],
+          [-2, 3],
+        ],
+        '#9a5a20',
+        2.6,
+      ),
+  ),
+  // sweets
+  basb: DIAMOND('#d98e3a', '#f7cd8a') + aE(0, 0, 5.5, 3, '#fbe9c8'),
+  basbc: DIAMOND('#d98e3a', '#f7cd8a') + aP('M-20 6L0 17V12L-20 1z', '#fff6e4') + aE(0, 0, 5.5, 3, '#fbe9c8'),
+  baklava: DIAMOND('#e0a040', '#fbdc92') + aL('M-14 5L0 13L14 5', '#a8691f', 1.2) + aE(0, 0, 5, 2.8, '#7fae4a'),
+  kunafa: aT(
+    'scale(2.2)',
+    aE(0, 5, 27, 12, '#b9661a') +
+      aE(0, 0, 27, 12, '#e8902a') +
+      aL(
+        'M-20 -3C-10 4 -4 -8 6 0C12 5 16 -5 22 0M-18 4C-8 -2 0 8 10 3C14 0 18 5 20 3M-8 -8C0 -4 8 -10 15 -5',
+        '#ffc46b',
+        1.3,
+      ),
+  ),
+  qatayef:
+    aP('M-16 5C-14 -13 14 -13 16 5C10 10 -10 10 -16 5z', '#d9973f') +
+    aL('M-14 6C-8 10 8 10 14 6', '#a8661c', 2) +
+    aL('M-9 -3C-5 -7 1 -8 5 -7', '#f9d796', 2.2),
+  balah: aL('M-13 0H13', '#c97a26', 11) + aL('M-12 -3H12M-12 3H12', '#8f4f12', 1.4) + aL('M-10 -1H8', '#ffc978', 1.6),
+  saraya: aT(
+    'scale(1.9)',
+    aR(-22, -2, 44, 17, 3, '#a8551c') +
+      aP('M-22 -2L-14 -11H30L22 -2z', '#fff8ea') +
+      aP('M22 -2L30 -11V6L22 15z', '#8a4212'),
+  ),
+  zalabya: BALL('#d58e30', '#fbd48c', 10),
+  flan: aT(
+    'scale(1.9)',
+    aE(0, 13, 26, 9, '#a8561a', 'opacity=".7"') +
+      aP('M-15 -9L-21 11C-14 18 14 18 21 11L15 -9z', '#f3cd74') +
+      aE(0, -9, 15, 5.6, '#9a4a14') +
+      aL('M-13 -7L-16 4M12 -7L15 6', '#9a4a14', 3),
+  ),
+  cakeo: CAKE('#f2a53a', '#f7cf7f', '#e88f22'),
+  cakec: CAKE('#4a2a1c', '#6b4029', '#3a1f14'),
+  cakey: CAKE('#fffaf0', '#f2d192', '#fffaf0'),
+  biscuitcake: aT(
+    'scale(1.7)',
+    aP('M-22 -8L4 -16L24 -8L-2 2z', '#5a3322') +
+      aP('M-22 -8L-2 2V18L-22 8z', '#d9ac6a') +
+      aP('M24 -8L-2 2V18L24 8z', '#c39350') +
+      aL('M-22 -2L-2 8L24 -2M-22 3L-2 13L24 3', '#4a2a1c', 2.4),
+  ),
+  cheesecake: aT(
+    'scale(1.7)',
+    aP('M-24 0L18 -14L24 0z', '#c2304a') +
+      aP('M-24 0H24V13H-24z', '#fff6dc') +
+      aP('M-24 13H24V18H-24z', '#c08a45') +
+      aL('M-22 1H22', '#e8607a', 2.6),
+  ),
+  molten: aT(
+    'scale(1.7)',
+    aP('M-15 -8L-18 11C-12 17 12 17 18 11L15 -8z', '#4a2a1c') +
+      aE(0, -8, 15, 5.4, '#6b4029') +
+      aP('M-6 -8C-6 4 -9 10 -12 17C-4 21 10 20 12 16C6 10 5 2 5 -8z', '#2c1610') +
+      aL('M-2 -5C-2 4 -3 9 -4 14', '#8a5a40', 1.8),
+  ),
+  ghor: BALL('#fbf0d8', '#ffffff', 11) + aE(0, -3, 3, 2, '#7fae4a'),
+  chocbit: aP('M-7 -4L4 -7L8 3L-4 6z', '#2c1610') + aL('M-4 -3L3 -5', '#7a5240', 1.4),
+  rose: aMany(aE(0, 0, 5, 3, '#e07a94'), [
+    [-5, 1, 30],
+    [4, -3, -20],
+    [4, 5, 60],
+  ]),
+  berry:
+    aP('M0 11C-12 3 -10 -8 0 -6C10 -8 12 3 0 11z', '#d2293f') +
+    aDots(
+      [
+        [-4, 0],
+        [3, -1],
+        [0, 5],
+        [5, 3],
+      ],
+      '#fbd48c',
+      1,
+    ) +
+    aP('M-7 -7L0 -4L7 -7L3 -11H-3z', '#4f9a3e'),
+  banana: SLICE(
+    '#f4e3a0',
+    '#fff6d2',
+    aDots(
+      [
+        [-2, -1],
+        [2, -1],
+        [0, 2],
+      ],
+      '#b08a45',
+      1,
+    ),
+  ),
+  mango:
+    aP('M-9 -4L0 -8L9 -4L0 0z', '#ffc94a') + aP('M-9 -4L0 0V9L-9 5z', '#f2a11f') + aP('M9 -4L0 0V9L9 5z', '#e08f12'),
+  // drinks
+  ice: aMany(aR(-7, -7, 14, 14, 3, '#ffffff', 'opacity=".6"') + aL('M-4 -4H1', '#fff', 1.6), [
+    [-12, 6, 15],
+    [10, 9, -20],
+  ]),
+  straw: aL('M6 34L20 -34L30 -38', '#e0607a', 5) + aL('M8 24L11 11M13 0L16 -13', '#fff', 2),
+  rimlemon: aT('translate(26 -20) scale(1.2)', CITRUS('#f2c12e', '#fbe48a')),
+  rimorange: aT('translate(26 -20) scale(1.3)', CITRUS('#ef8a22', '#fbb75c')),
+  foam:
+    aP('M-26 1C-24 -9 -14 -8 -10 -10C-2 -14 6 -12 10 -9C18 -10 26 -6 26 1C18 8 -18 8 -26 1z', '#f7ead6') +
+    aDots(
+      [
+        [-12, -3],
+        [2, -6],
+        [13, -1],
+      ],
+      '#ffffff',
+      2.6,
+    ),
+  crema: aE(0, 0, 14, 5, '#a8713f') + aL('M-7 0C-3 -3 3 3 7 0', '#d9ac77', 1.8),
+  stick: aL('M-8 10L16 -20', '#8a4a22', 7) + aL('M-6 7L15 -19', '#c08050', 1.8),
+  star: aL('M0 -9V9M-8 -5L8 5M8 -5L-8 5', '#8a5a2a', 4) + aE(0, 0, 2.4, 2.4, '#d9ac77'),
+  marsh: aR(-8, -6, 16, 12, 4, '#fff7f2') + aL('M-5 -3H4', '#f3cfd0', 2),
+  date: aL('M-9 1H9', '#6b3a1c', 11) + aL('M-7 -2H6', '#a8693a', 2),
+  scoop:
+    aE(0, -8, 20, 17, '#fff3d6') +
+    aL('M-10 -14C-6 -20 0 -21 5 -20', '#ffffff', 3) +
+    aP('M-18 -10C-10 -28 12 -28 18 -10C12 -6 8 -12 3 -7C-3 -12 -10 -5 -18 -10z', '#4a2a1c'),
+};
+// ==== ui/art.js
+// Draws a dish from the plate engine's description. Everything is one small inline SVG.
+// Filling: colour, texture, texture colour.
+const FILL = {
+  rice: ['#fbf3df', 'grain', '#dccba4'],
+  srice: ['#fbf0d6', 'grain', '#a8692f'],
+  yrice: ['#f3cd68', 'grain', '#c9962a'],
+  redrice: ['#e39a55', 'grain', '#b5642a'],
+  brice: ['#b98a55', 'grain', '#7d5327'],
+  freek: ['#a0a35c', 'grain', '#6d7033'],
+  cous: ['#efd183', 'dot', '#c9a044'],
+  herbs: ['#5f9a3e', 'leaf', '#8fc265'],
+  dlent: ['#7a5a30', 'dot', '#b08f58'],
+  koshary: ['#c79a58', 'mix', '#6b4a26'],
+  spag: ['#f3d585', 'strand', '#d3a83f'],
+  penne: ['#efc96f', 'tube', '#fbe6ab'],
+  bech: ['#f3d796', 'spot', '#c98a3a'],
+  cheesebase: ['#f7cd5e', 'spot', '#cf8a2a'],
+  flaky: ['#e2ab5a', 'strand', '#b97a2e'],
+  omelet: ['#f7ca4d', 'spot', '#dba02c'],
+  mash: ['#f8e6b4', 'swirl', '#dfc47c'],
+  leaf: ['#7db356', 'leaf', '#a9d37f'],
+  cabbageb: ['#dfe6b0', 'leaf', '#f6f8dc'],
+  fruit: ['#f7c56a', 'dot', '#ee8a4a'],
+  foul: ['#96603a', 'bean', '#6b3f20'],
+  red: ['#cb472c', 'sheen', '#ec8263'],
+  redsoup: ['#d9552f', 'sheen', '#f59a72'],
+  green: ['#4c7a33', 'dot', '#7aa856'],
+  brown: ['#86472a', 'sheen', '#b97750'],
+  white: ['#f8ecd4', 'sheen', '#ffffff'],
+  broth: ['#e6b85c', 'sheen', '#fbe3a4'],
+  lentil: ['#eba93a', 'sheen', '#fbd58a'],
+  dip: ['#eddcb6', 'swirl', '#cfb884'],
+  smoky: ['#d6c6a0', 'swirl', '#b09c70'],
+  cream: ['#fffaf0', 'swirl', '#ebdcc4'],
+  choc: ['#4a2a1c', 'swirl', '#7a5240'],
+};
+const LIQUID = {
+  lemonade: '#e8eca0',
+  mangoj: '#f9ae2b',
+  pink: '#f08ca0',
+  orangej: '#f7962a',
+  guava: '#f6b79a',
+  cocktail: '#f2683f',
+  datej: '#d3a97c',
+  hibiscus: '#a8163a',
+  tamar: '#6e3218',
+  milkw: '#fbf5e8',
+  apricot: '#ee8a24',
+  licorice: '#33190f',
+  coffeem: '#b98458',
+  chocd: '#6b3f28',
+  teac: '#b0541a',
+  teamilk: '#d3a274',
+  anise: '#e6c268',
+  coffee: '#3a2015',
+};
+// Evenly spread points in the unit disc.
+const SEEDS = Array.from({ length: 30 }, (_, i) => {
+  const r = Math.sqrt((i + 0.5) / 30) * 0.92,
+    a = i * 2.4;
+  return [r * Math.cos(a), r * Math.sin(a), (i * 47) % 180];
+});
+function texture(kind, c, [cx, cy, rx, ry]) {
+  const at = (n, f) =>
+    SEEDS.slice(0, n)
+      .map(([x, y, r]) => f((cx + x * rx).toFixed(1), (cy + y * ry).toFixed(1), r))
+      .join('');
+  const spin = (x, y, r) => `transform="rotate(${r} ${x} ${y})"`;
+  if (kind === 'grain') return at(30, (x, y, r) => aE(x, y, 4, 1.5, c, 'opacity=".75" ' + spin(x, y, r)));
+  if (kind === 'dot') return at(30, (x, y) => aE(x, y, 2.1, 1.6, c));
+  if (kind === 'bean') return at(26, (x, y, r) => aE(x, y, 5.6, 3.6, c, spin(x, y, r)));
+  if (kind === 'spot') return at(14, (x, y, r) => aE(x, y, 3 + (r % 5), 2 + (r % 3), c, 'opacity=".6"'));
+  if (kind === 'leaf')
+    return at(16, (x, y, r) =>
+      aP('M-10 3C-9 -7 4 -9 11 -5C10 5 0 9 -10 3z', c, `transform="translate(${x} ${y}) rotate(${r})"`),
+    );
+  if (kind === 'tube')
+    return at(
+      20,
+      (x, y, r) =>
+        aL('M-6 0H6', c, 6.5, `transform="translate(${x} ${y}) rotate(${r})"`) + aE(x, y, 1.6, 1.6, '#c9973a'),
+    );
+  if (kind === 'mix')
+    return at(28, (x, y, r) =>
+      r % 3
+        ? aL('M-5 0H5', r % 2 ? '#f3d585' : '#fbf3df', 4, `transform="translate(${x} ${y}) rotate(${r})"`)
+        : aE(x, y, 3, 2.4, c),
+    );
+  if (kind === 'strand')
+    return [-0.6, -0.3, 0, 0.3, 0.6]
+      .map((k, i) => {
+        const w = rx * Math.sqrt(1 - k * k) * 0.88,
+          y = cy + k * ry,
+          b = i % 2 ? 9 : -9;
+        return aL(`M${cx - w} ${y}C${cx - w / 3} ${y + b} ${cx + w / 3} ${y - b} ${cx + w} ${y}`, c, 2.4);
+      })
+      .join('');
+  if (kind === 'swirl')
+    return aL(
+      `M${cx - rx * 0.7} ${cy}C${cx - rx * 0.6} ${cy - ry * 0.9} ${cx + rx * 0.7} ${cy - ry * 0.8} ${cx + rx * 0.6} ${cy + ry * 0.1}C${cx + rx * 0.4} ${cy + ry * 0.8} ${cx - rx * 0.4} ${cy + ry * 0.6} ${cx - rx * 0.3} ${cy + ry * 0.05}`,
+      c,
+      3.4,
+    );
+  return aL(
+    `M${cx - rx * 0.7} ${cy - ry * 0.25}C${cx - rx * 0.5} ${cy - ry * 0.7} ${cx - rx * 0.1} ${cy - ry * 0.8} ${cx + rx * 0.2} ${cy - ry * 0.75}`,
+    c,
+    3,
+  );
+}
+// Each vessel: what is behind the food, the filling's ellipse, what is in front, how tall a dry filling heaps.
+const shade = aE(100, 134, 78, 9, '#000', 'opacity=".1"');
+const VESSEL = {
+  plate: {
+    area: [100, 86, 64, 27],
+    heap: 12,
+    hot: 1,
+    back: shade + aE(100, 96, 90, 38, '#d9c4b2') + aE(100, 92, 90, 38, '#fffdf9') + aE(100, 91, 70, 28, '#f1e4d8'),
+  },
+  sweet: {
+    area: [100, 88, 58, 22],
+    heap: 0,
+    back:
+      shade +
+      aE(100, 98, 82, 32, '#b9cbd0') +
+      aE(100, 94, 82, 32, '#fdfefe') +
+      aE(100, 94, 74, 28, 'none', 'stroke="#86abb8" stroke-width="2.4"'),
+  },
+  stand: {
+    area: [100, 66, 40, 10],
+    heap: 0,
+    back:
+      aE(100, 140, 34, 7, '#cbb6a5') +
+      aP('M92 96H108L112 138H88z', '#e6d5c6') +
+      aE(100, 96, 74, 17, '#cbb6a5') +
+      aE(100, 92, 74, 17, '#fffdf9'),
+  },
+  bowl: {
+    area: [100, 74, 62, 23],
+    hot: 1,
+    back:
+      shade +
+      aP('M28 72C30 118 62 136 100 136S170 118 172 72z', '#e2b9a4') +
+      aP('M40 100C52 126 74 136 100 136C80 128 60 118 52 96z', '#fff', 'opacity=".25"') +
+      aE(100, 72, 72, 29, '#fffaf4') +
+      aE(100, 74, 64, 24.5, '#d3a78f'),
+  },
+  clay: {
+    area: [100, 78, 66, 24],
+    hot: 1,
+    back:
+      shade +
+      aL('M22 82C8 82 8 98 26 98M178 82C192 82 192 98 174 98', '#8a4522', 8) +
+      aP('M20 76C24 118 58 134 100 134S176 118 180 76z', '#a8562a') +
+      aL('M30 98C48 112 152 112 170 98', '#cf8250', 3) +
+      aE(100, 76, 80, 31, '#c0693a') +
+      aE(100, 78, 70, 26, '#6e3518'),
+  },
+  pot: {
+    area: [100, 70, 58, 20],
+    hot: 1,
+    back:
+      shade +
+      aL('M32 88H18M168 88H182', '#75594f', 9) +
+      aP('M34 68V110C34 128 48 136 64 136H136C152 136 166 128 166 110V68z', '#a85a2a') +
+      aP('M146 90V126C156 122 160 116 160 106V84z', '#000', 'opacity=".12"') +
+      aE(100, 68, 66, 24, '#d08a5a') +
+      aE(100, 70, 59, 20.5, '#5a2c14'),
+  },
+  pan: {
+    area: [92, 88, 60, 27],
+    hot: 1,
+    back:
+      shade +
+      aL('M156 82L194 66', '#5a4d47', 11) +
+      aE(92, 96, 76, 36, '#4d423d') +
+      aE(92, 90, 76, 36, '#75675f') +
+      aE(92, 90, 66, 30, '#332a27'),
+  },
+  tray: {
+    area: [100, 82, 66, 25],
+    hot: 1,
+    box: 1,
+    back:
+      shade +
+      aP(
+        'M36 46H164C170 46 174 48 175 53L190 114C191 124 186 128 178 128H22C14 128 9 124 10 114L25 53C26 48 30 46 36 46z',
+        '#9db3b8',
+      ) +
+      aP(
+        'M40 50H160C165 50 168 51 169 55L182 110C182 114 180 116 176 116H24C20 116 18 114 18 110L31 55C32 51 35 50 40 50z',
+        '#dbe6e8',
+      ),
+  },
+  board: {
+    area: [100, 88, 66, 22],
+    heap: 0,
+    back:
+      shade +
+      aP('M172 74L192 68C198 68 198 82 192 84L176 88z', '#b97f45') +
+      aP('M34 58H166L186 116C187 124 182 128 176 128H24C18 128 13 124 14 116z', '#b97f45') +
+      aP('M34 54H166L186 112C187 118 182 121 176 121H24C18 121 13 118 14 112z', '#dfac70') +
+      aL('M42 70H150M34 90H120M28 108H168', '#c99355', 1.8),
+  },
+  salad: {
+    area: [100, 72, 64, 24],
+    heap: 16,
+    back:
+      shade +
+      aP('M26 72C30 118 62 136 100 136S170 118 174 72z', '#bcd2d3') +
+      aP('M36 76C42 112 68 128 100 128S158 112 164 76z', '#8fb978') +
+      aL('M46 92C52 112 66 122 78 126', '#fff', 4, 'opacity=".6"') +
+      aE(100, 72, 75, 29, '#e3eeee'),
+  },
+  coup: {
+    area: [100, 58, 42, 15],
+    back:
+      aE(100, 140, 32, 7, '#b9cbd0') +
+      aP('M95 106H105L108 138H92z', '#cfdde0') +
+      aP('M50 56C52 92 72 110 100 110S148 92 150 56z', '#dbe8ea') +
+      aL('M60 72C64 88 74 98 84 102', '#fff', 4) +
+      aE(100, 56, 50, 18, '#eef5f6'),
+  },
+};
+const SLOTS = [
+  [[0, 0]],
+  [
+    [-0.42, -0.05],
+    [0.42, 0.1],
+  ],
+  [
+    [-0.5, -0.2],
+    [0.48, -0.25],
+    [0, 0.42],
+  ],
+  [
+    [-0.56, -0.15],
+    [0.1, -0.5],
+    [0.6, 0.05],
+    [-0.08, 0.5],
+  ],
+  [
+    [-0.62, -0.2],
+    [0, -0.55],
+    [0.62, -0.2],
+    [-0.32, 0.45],
+    [0.34, 0.48],
+  ],
+  [
+    [-0.62, -0.25],
+    [0, -0.6],
+    [0.62, -0.25],
+    [-0.55, 0.4],
+    [0.02, 0.1],
+    [0.5, 0.48],
+  ],
+  [
+    [-0.5, -0.5],
+    [0.1, -0.62],
+    [0.62, -0.25],
+    [-0.72, 0.1],
+    [0, 0.02],
+    [0.45, 0.5],
+    [-0.28, 0.6],
+  ],
+  [
+    [-0.5, -0.5],
+    [0.1, -0.62],
+    [0.62, -0.35],
+    [-0.72, 0.1],
+    [0, -0.05],
+    [0.68, 0.25],
+    [-0.3, 0.6],
+    [0.3, 0.6],
+  ],
+];
+const TURN = [-10, 16, -18, 8, -14, 20, -6, 12];
+// Pieces that lie flat, stand straight or are the whole dish do not get turned.
+const STRAIGHT =
+  /^(hen|duck|fish|butterfly|pizza|feteer|pancake|burger|hotdog|slicepasta|lasagna|eggbread|kunafa|saraya|flan|cake|biscuitcake|cheesecake|molten|bolo|red2|curry|steak|stuffed|sonion|sandwich|hawawshi|wrap|crepe|boat|manaqish|grilled|toast|creamtop|rice2|ghor|basb|baklava|scoop|foam|straw|rim|mango|crouton|cheese|taro)/;
+// Big centre pieces: the others are laid around them.
+const MAIN =
+  /^(hen|duck|fish|butterfly|pizza|feteer|pancake|burger|hotdog|slicepasta|lasagna|eggbread|kunafa|saraya|flan|cakeo|cakec|cakey|biscuitcake|cheesecake|molten|bolo|red2|curry|steak|creamtop)$/;
+const AROUND = [
+  [0.72, 0.42],
+  [-0.76, 0.3],
+  [0.5, -0.62],
+  [-0.55, -0.6],
+];
+
+const piece = (name, x, y, r, s, i) =>
+  `<g class="pc" style="--i:${i}"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r}) scale(${s.toFixed(2)})">${PIECES[name]}</g></g>`;
+const STEAM =
+  '<g class="steam"><path d="M78 40c-8-9 8-15 0-27"/><path d="M100 36c-8-9 8-15 0-27"/><path d="M122 40c-8-9 8-15 0-27"/></g>';
+
+function food(p) {
+  const v = VESSEL[p.vessel],
+    [cx, cy, rx, ry] = v.area,
+    fill = FILL[p.base];
+  let out = v.back;
+  if (v.box && fill)
+    out +=
+      aP(
+        'M42 54H158C162 54 164 55 165 58L176 107C176 110 174 111 171 111H29C26 111 24 110 24 107L35 58C36 55 38 54 42 54z',
+        fill[0],
+      ) + texture(fill[1], fill[2], [100, 82, 64, 24]);
+  else if (fill) {
+    const h = v.heap || 0;
+    if (h)
+      out += aP(
+        `M${cx - rx} ${cy + 3}C${cx - rx + 6} ${cy - ry - h} ${cx + rx - 6} ${cy - ry - h} ${cx + rx} ${cy + 3}C${cx + rx - 8} ${cy + ry + 4} ${cx - rx + 8} ${cy + ry + 4} ${cx - rx} ${cy + 3}z`,
+        fill[0],
+      );
+    else out += aE(cx, cy, rx, ry, fill[0]);
+    out += texture(fill[1], fill[2], [cx, cy - h / 3, rx * 0.88, ry * 0.8]);
+  }
+  const up = fill && v.heap ? v.heap * 0.6 : 0,
+    main = p.pieces.find(x => MAIN.test(x)),
+    rest = main ? p.pieces.filter(x => x !== main) : p.pieces,
+    n = rest.length,
+    slots = main ? AROUND : SLOTS[Math.min(n, 8) - 1] || [],
+    size = main ? 0.85 : [0, 1.5, 1.3, 1.15, 1.05, 0.98, 0.92, 0.88, 0.82][Math.min(n, 8)];
+  const laid = rest
+    .slice(0, slots.length)
+    .map((x, i) => [x, cx + slots[i][0] * rx, cy - up + slots[i][1] * ry, STRAIGHT.test(x) ? 0 : TURN[i % 8], size]);
+  if (main) out += piece(main, cx, cy - up - (p.vessel === 'stand' ? 0 : 4), 0, 1, 0);
+  // the back of the plate is drawn first
+  out += laid
+    .sort((a, b) => a[2] - b[2])
+    .map(([x, px, py, r, s], i) => piece(x, px, py, r, s, i + (main ? 1 : 0)))
+    .join('');
+  return (
+    out +
+    (v.hot && !p.pieces.includes('pickle') && p.base !== 'cream' && p.base !== 'dip' && p.base !== 'smoky' ? STEAM : '')
+  );
+}
+function drink(p) {
+  const c = LIQUID[p.base] || FILL[p.base][0],
+    inside = /^(ice|berry|banana|mango|date|mint|coco|cinn|nut|raisin|pist|chick|lemon)$/;
+  let out = shade;
+  if (p.vessel === 'glass') {
+    const [low, top] = [p.pieces.filter(x => inside.test(x)), p.pieces.filter(x => !inside.test(x))];
+    out += aP('M64 22H136L127 132C126 139 122 142 116 142H84C78 142 74 139 73 132z', '#e6eff0', 'opacity=".75"');
+    out += top
+      .filter(x => x === 'straw')
+      .map((x, i) => piece(x, 104, 38, 0, 1, i))
+      .join('');
+    out +=
+      aP('M68 44H132L125 130C124 135 121 137 116 137H84C79 137 76 135 75 130z', c) +
+      aE(100, 44, 32, 7, c) +
+      aE(100, 44, 32, 7, '#fff', 'opacity=".3"');
+    out += low
+      .map((x, i) => piece(x, x === 'ice' ? 100 : 100 + (i % 2 ? 14 : -10), x === 'ice' ? 62 : 44, 0, 0.95, i))
+      .join('');
+    out += top
+      .filter(x => x !== 'straw')
+      .map((x, i) => piece(x, 100, x === 'foam' || x === 'scoop' ? 40 : 46, 0, 1.15, i + 1))
+      .join('');
+    return out + aL('M78 56L84 124', '#fff', 4, 'opacity=".45"');
+  }
+  const cup = p.vessel === 'cup';
+  out += cup
+    ? aE(100, 128, 62, 14, '#d9c4b2') +
+      aE(100, 125, 62, 14, '#fffdf9') +
+      aL('M134 84C158 80 156 110 130 108', '#e2b9a4', 7) +
+      aP('M64 72C64 104 76 124 100 124S136 104 136 72z', '#e2b9a4') +
+      aE(100, 72, 36, 11, '#fffaf4') +
+      aE(100, 73, 31, 8.6, c)
+    : aL('M142 72C172 68 172 116 138 112', '#c97b52', 10) +
+      aP('M54 56V120C54 134 64 140 76 140H124C136 140 146 134 146 120V56z', '#dc9a72') +
+      aP('M64 66V118C64 126 68 131 74 133V66z', '#fff', 'opacity=".25"') +
+      aE(100, 56, 46, 14, '#fffaf4') +
+      aE(100, 58, 40, 10.6, c);
+  const y = cup ? 73 : 57;
+  out += p.pieces
+    .map((x, i) =>
+      piece(x, 100 + (p.pieces.length > 1 ? (i - (p.pieces.length - 1) / 2) * 24 : 0), y, 0, cup ? 1.2 : 1.05, i),
+    )
+    .join('');
+  return out + aT(cup ? 'translate(0 22)' : 'translate(0 6)', STEAM);
+}
+const LID =
+  '<g class="cover">' +
+  aP('M20 98C20 34 60 14 100 14S180 34 180 98z', '#c9d3d6') +
+  aP('M34 92C36 48 62 28 88 24C62 42 52 66 52 92z', '#fff', 'opacity=".55"') +
+  aR(14, 94, 172, 12, 6, '#a9b7bb') +
+  aE(100, 11, 9, 8, '#a85a2a') +
+  '</g>';
+const svgOf = (inner, cls = '') => `<svg class="art ${cls}" viewBox="0 0 200 150" aria-hidden="true">${inner}</svg>`;
+const dishInner = p => (VESSEL[p.vessel] ? food(p) : drink(p));
+function dishArt(d, cls = '') {
+  const p = plateOf(d),
+    s = dishInner(p);
+  return svgOf(cls === 'mini' ? s.replace(STEAM, '') : s, cls + (p.vessel === 'glass' ? ' glass' : ''));
+}
+// The same dish filling up as the cooking goes on: `done` is 0 to 1.
+function cookArt(d, done) {
+  const p = plateOf(d),
+    n = p.pieces.length;
+  return svgOf(
+    dishInner(p)
+      .replace(STEAM, '')
+      .replace(/class="pc" style="--i:(\d+)"/g, (all, i) =>
+        (+i + 1) / n <= done ? all : `class="pc wait" style="--i:${i}"`,
+      ),
+    'mini',
+  );
+}
+// A covered plate while the app is choosing.
+const coveredArt = () => svgOf(VESSEL.plate.back + LID, 'choosing');
+const emptyGlass = () => svgOf(drink({ vessel: 'glass', base: 'milkw', pieces: [] }), 'choosing glass');
+// A tick that can be drawn with a stroke.
+const CHECK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+// An empty plate with a fork and a knife for screens with nothing on them yet.
+const emptyArt = () =>
+  svgOf(
+    VESSEL.plate.back +
+      aL('M10 44V112M4 44V60C4 68 16 68 16 60V44M10 44V60', '#a9b7bb', 4) +
+      aP('M188 40C198 52 198 74 191 84V114H186V40z', '#a9b7bb'),
+    'empty',
+  );
+// One row for a list with nothing in it: a drawing, a sentence and a way out.
+const nothingYet = (text, btn = '') => `<li class="none">${emptyArt()}<p>${text}</p>${btn}</li>`;
+// ==== ui/motion.js
+// Motion that explains what happened: the plate being served, a card thrown aside, a chip taking the tap.
+// Everything here is skipped when RM is on, and nothing waits for an animation to end before it works.
+function serve(box, lid) {
+  const a = box.querySelector('.plate .art:not(.choosing)');
+  if (RM || !a) return;
+  if (lid && !a.classList.contains('glass')) a.insertAdjacentHTML('beforeend', LID);
+  a.classList.add('in');
+  if (lid) a.style.setProperty('--d', '160ms');
+  setTimeout(() => {
+    a.classList.remove('in');
+    const c = a.querySelector('.cover');
+    if (c) c.remove();
+  }, 1300);
+}
+const tossDir = card => (card._dx < 0 ? -1 : 1);
+// Throws a copy of the card to the side while `next` fills the real one underneath.
+function toss(card, dir, next) {
+  const dx = card._dx || 0;
+  card.style.transform = '';
+  card._dx = 0;
+  if (RM || card.hidden) {
+    next();
+    return;
+  }
+  const at = card.getBoundingClientRect(),
+    ghost = card.cloneNode(true);
+  ghost.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  ghost.removeAttribute('id');
+  ghost.inert = true;
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.className = 'card dish ghost-card';
+  ghost.style.cssText = `top:${at.top}px;left:${at.left - dx}px;width:${at.width}px;height:${Math.min(at.height, innerHeight * 1.5)}px`;
+  document.body.appendChild(ghost);
+  const gone = () => ghost.remove();
+  ghost.animate(
+    [
+      { transform: `translateX(${dx}px) rotate(${dx / 30}deg)` },
+      { transform: `translateX(${dir * innerWidth}px) rotate(${dir * 14}deg)` },
+    ],
+    { duration: 280, easing: 'cubic-bezier(0.4, 0, 0.9, 0.6)' },
+  ).onfinish = gone;
+  setTimeout(gone, 600);
+  next();
+  card.classList.remove('flip'); // it was already lying underneath
+}
+// The suggestion card can also be swiped away. The buttons do the same thing.
+{
+  const card = $('#result'),
+    againBtn = () => card.querySelector('#again, #againSw, #againDr');
+  let from = null;
+  card.addEventListener('pointerdown', e => {
+    from = null;
+    // the screen edges belong to the phone's own back gesture
+    if (e.pointerType === 'mouse' || !e.isPrimary || !againBtn() || e.clientX < 24 || e.clientX > innerWidth - 24)
+      return;
+    from = { x: e.clientX, y: e.clientY, on: false };
+  });
+  card.addEventListener('pointermove', e => {
+    if (!from || !e.isPrimary) return;
+    const dx = e.clientX - from.x,
+      dy = e.clientY - from.y;
+    if (!from.on) {
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      from.on = true;
+    }
+    card._dx = dx;
+    if (!RM) card.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`;
+  });
+  const end = e => {
+    if (!from) return;
+    const { on } = from,
+      dx = card._dx || 0,
+      b = againBtn();
+    from = null;
+    if (!on) return;
+    if (e.type === 'pointerup' && Math.abs(dx) > 80 && b) {
+      b.click();
+      return;
+    }
+    card._dx = 0;
+    card.style.transition = 'transform var(--mid) var(--pop)';
+    card.style.transform = '';
+    setTimeout(() => (card.style.transition = ''), 300);
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-swap]')) $('#result').querySelector('#again, #againSw, #againDr')?.click();
+  const c = e.target.closest('.chip');
+  if (!c || RM) return;
+  requestAnimationFrame(() => {
+    if (!c.isConnected || c.getAttribute('aria-pressed') !== 'true') return;
+    c.classList.add('hop');
+    setTimeout(() => c.classList.remove('hop'), 300);
+  });
+});
+// ==== ui/scene.js
+// The kitchen at the top of the page: a window that follows the clock, something for the season, and the pot's face.
+const SKY = {
+  morning: ['#bfe3ef', '#fbe3b4', aE(-14, 28, 11, 11, '#f9c440')],
+  day: ['#9fd4ec', '#dff1f5', aE(8, 4, 11, 11, '#fbd24e') + aE(-28, 22, 12, 5, '#fff') + aE(-18, 19, 9, 6, '#fff')],
+  sunset: ['#f3a56b', '#f9d9a0', aE(-10, 38, 14, 14, '#ee6f3c')],
+  night: [
+    '#1f2a4a',
+    '#3a4672',
+    aE(6, 6, 10, 10, '#fbeec1') +
+      aE(11, 3, 9, 9, '#263257') +
+      aDots(
+        [
+          [-30, 0],
+          [-18, 16],
+          [-34, 30],
+          [16, 30],
+          [-6, 40],
+        ],
+        '#fbeec1',
+        1.4,
+      ),
+  ],
+};
+const partOfDay = h => (h < 5 ? 'night' : h < 11 ? 'morning' : h < 16 ? 'day' : h < 19 ? 'sunset' : 'night');
+const DECOR = {
+  ramadan:
+    '<g class="lantern">' +
+    aL('M272 -30V-6', '#8a6a3a', 2) +
+    aP('M262 4C262 -10 282 -10 282 4z', '#c8923a') +
+    aP('M258 4H286L292 44H252z', '#d9553a') +
+    aP('M266 4H278L280 44H264z', '#f9c440') +
+    aP('M252 44H292L286 54H258z', '#c8923a') +
+    aL('M258 4L252 44M286 4L292 44M266 4L264 44M278 4L280 44', '#8a6a3a', 1.6) +
+    '</g>',
+  eid:
+    aE(272, 140, 34, 9, '#cbb6a5') +
+    aE(272, 137, 34, 9, '#fffdf9') +
+    aMany(
+      aE(0, 0, 11, 8, '#e6b978') +
+        aDots(
+          [
+            [-4, -2],
+            [2, -4],
+            [5, 1],
+            [-1, 2],
+          ],
+          '#fffaf0',
+          1.8,
+        ),
+      [
+        [258, 130],
+        [284, 130],
+        [271, 119],
+      ],
+    ),
+  spring:
+    aL('M262 140C256 120 262 104 252 92M270 140C270 116 274 104 272 86M278 140C284 122 280 108 292 94', '#5f9a3e', 5) +
+    aE(262, 138, 8, 9, '#fffaf0') +
+    aE(279, 138, 8, 9, '#f3e6d3') +
+    aE(271, 142, 9, 10, '#fffdf9'),
+  summer:
+    aP('M240 112H304C302 150 242 150 240 112z', '#4f8f3e') +
+    aP('M246 112H298C296 142 248 142 246 112z', '#fbe9e0') +
+    aP('M249 112H295C292 137 252 137 249 112z', '#e2483d') +
+    aDots(
+      [
+        [260, 118],
+        [272, 124],
+        [284, 118],
+        [266, 129],
+        [279, 130],
+      ],
+      '#3b2a27',
+      1.8,
+    ),
+  winter:
+    aP('M246 106C248 136 258 144 272 144S296 136 298 106z', '#e2b9a4') +
+    aE(272, 106, 26, 8, '#fffaf4') +
+    aE(272, 107, 22, 6, '#eba93a') +
+    '<g class="steam">' +
+    '<path d="M262 92c-6-8 6-12 0-22"/><path d="M282 92c-6-8 6-12 0-22"/>' +
+    '</g>',
+};
+const windowArt = ([top, low, inside]) =>
+  `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient></defs>` +
+  aR(-52, -24, 84, 86, 10, '#c99a72') +
+  `<g>${aR(-46, -18, 72, 74, 5, 'url(#sky)')}${inside}</g>` +
+  aL('M-10 -18V56M-46 19H26', '#c99a72', 4) +
+  aR(-58, 60, 96, 8, 4, '#b98560');
+
+const EYES =
+  aE(108, 112, 5, 6, '#fff') +
+  aE(152, 112, 5, 6, '#fff') +
+  aE(109, 113, 2.8, 3.6, '#3b1d0c') +
+  aE(151, 113, 2.8, 3.6, '#3b1d0c');
+const SHUT = aL('M102 112C105 116 111 116 114 112M146 112C149 116 155 116 158 112', '#fff', 3.4);
+const GLAD = aL('M102 114C105 107 111 107 114 114M146 114C149 107 155 107 158 114', '#fff', 3.4);
+const FACES = {
+  calm: `<g class="blink">${EYES}</g>` + aL('M121 124C126 129 134 129 139 124', '#fff', 3.2),
+  sleepy: SHUT + aE(130, 126, 4, 3, '#fff'),
+  think:
+    aE(108, 109, 5, 6, '#fff') +
+    aE(152, 109, 5, 6, '#fff') +
+    aE(110, 106, 2.8, 3.4, '#3b1d0c') +
+    aE(154, 106, 2.8, 3.4, '#3b1d0c') +
+    aL('M124 127H137', '#fff', 3.2),
+  cooking: `<g class="blink">${EYES}</g>` + aP('M120 122H140C140 134 120 134 120 122z', '#fff'),
+  happy:
+    GLAD +
+    aP('M118 121H142C141 136 119 136 118 121z', '#fff') +
+    aE(96, 122, 6, 3.6, '#ffb59a', 'opacity=".7"') +
+    aE(164, 122, 6, 3.6, '#ffb59a', 'opacity=".7"'),
+};
+let sceneNow = '';
+function drawScene() {
+  const now = new Date(),
+    part = partOfDay(now.getHours()),
+    season = seasonOf(now),
+    mood = cooking ? 'cooking' : part === 'night' && (now.getHours() >= 23 || now.getHours() < 5) ? 'sleepy' : 'calm',
+    key = [part, season, mood].join();
+  if (key === sceneNow) return;
+  sceneNow = key;
+  $('#scene').innerHTML = windowArt(SKY[part]) + (DECOR[season] || '');
+  $('#face').innerHTML = FACES[mood];
+}
+// A passing mood, then back to normal.
+function potMood(mood, ms) {
+  $('#face').innerHTML = FACES[mood];
+  setTimeout(() => {
+    sceneNow = '';
+    drawScene();
+  }, ms);
+}
 // ==== ui/card.js
 const rateBtns = (id, cls) =>
   `<div class="chips ${cls || ''}">${RATES.map(([v, l]) => `<button class="chip" data-rate="${v}" data-rid="${esc(id)}" aria-pressed="${rate[id] === v}">${l}</button>`).join('')}</div>`;
@@ -4954,7 +6807,7 @@ function dishHTML(d, ctx) {
     .join('');
   const mis = missing[d.id] || [],
     fv = fav.includes(d.id);
-  return `<p class="why">${d.kind ? (d.kind === 'sw' ? 'حاجة حلوة تفرّح' : 'مشروب يروّق') : ctx === 'ask' ? esc(why(d)) : ctx === 'spin' ? 'العجلة اختارت يا ' + esc(CHEF()) : 'العجلة اختارت'}</p><div class="ttl"><h2>${esc(d.n)}</h2><button class="heart" data-fav="${esc(d.id)}" aria-pressed="${fv}" aria-label="${fv ? 'شيليها من المفضلة' : 'ضيفيها للمفضلة'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div><div class="meta">${tags}</div>
+  return `<p class="why">${d.kind ? (d.kind === 'sw' ? 'حاجة حلوة تفرّح' : 'مشروب يروّق') : ctx === 'ask' ? esc(why(d)) : ctx === 'spin' ? 'العجلة اختارت يا ' + esc(CHEF()) : 'العجلة اختارت'}</p><div class="plate">${dishArt(d)}${ctx === 'ask' ? '<button class="x swap" data-swap aria-label="غيّري الاقتراح">↻</button>' : ''}</div><div class="ttl"><h2>${esc(d.n)}</h2><button class="heart" data-fav="${esc(d.id)}" aria-pressed="${fv}" aria-label="${fv ? 'شيليها من المفضلة' : 'ضيفيها للمفضلة'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div><div class="meta">${tags}</div>
   ${d.kind ? '' : `<p class="amt"><b>يمشي معاها:</b> ${esc(pair(d))}</p>`}${isRam() && ctx === 'ask' && ans.meal === 'g' ? ramTable() : ''}
   <h3>${d.kind === 'dr' ? 'بنعمل لـ' : 'بنطبخ لـ'}</h3><div class="chips ppl">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button class="chip" data-ppl="${n}" aria-pressed="${n === prefs.ppl}">${NP(n)}</button>`).join('')}</div>
   ${!d.q && !(d.ing.length && d.ing[0]) && amounts(d, prefs.ppl).length ? `<p class="amt"><b>تقريبًا:</b> ${amounts(d, prefs.ppl).map(esc).join('، ')}</p>` : ''}
@@ -4989,6 +6842,7 @@ function openDish(d, q) {
   r.dataset.id = d.id;
   r.dataset.ctx = 'open';
   r.innerHTML = dishHTML(d, 'wheel').replace('العجلة اختارت', 'زي ما طلبتي');
+  if (!q) serve(r);
   if (!q) r.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
 }
 // ==== ui/home.js
@@ -4999,6 +6853,7 @@ const NUDGES = [
   'قرار واحد بس، وبعدين الباقي سهل.',
 ];
 function greet() {
+  drawScene();
   const h = new Date().getHours(),
     nm = prefs.name ? ' يا شيف ' + prefs.name : ' يا شيف';
   $('#hello').textContent = (isRam() ? 'رمضان كريم' : h < 12 ? 'صباح الفل' : h < 17 ? 'نهارك سعيد' : 'مساء الورد') + nm;
@@ -5086,10 +6941,11 @@ function shuffle(fn) {
   const r = $('#result');
   r.hidden = false;
   r.dataset.id = '';
-  r.innerHTML = '<p class="why">بدوّرلك على حاجة حلوة…</p><h2 class="shufT">…</h2>';
+  r.innerHTML = `<p class="why">بدوّرلك على حاجة حلوة…</p><div class="plate">${ans.meal === 'dr' ? emptyGlass() : coveredArt()}</div><h2 class="shufT">…</h2>`;
   flip(r);
   const pot = $('svg.pot');
   if (pot) pot.classList.add('jig');
+  potMood('think', 1000);
   const src = ans.meal === 'dr' ? drinkPool() : ans.meal === 'sw' || ans.mood === 'sw' ? sweetPool() : askPool(),
     h = r.querySelector('.shufT');
   let n = 0;
@@ -5103,7 +6959,9 @@ function shuffle(fn) {
     }
   }, 65);
 }
-function flip(r) {
+// Shows a new card. `lid`: it was hiding under the lid.
+function flip(r, lid) {
+  serve(r, lid);
   r.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   r.classList.remove('flip');
   void r.offsetWidth;
@@ -5122,7 +6980,7 @@ function nextMain(ag) {
   shown.push(d.id);
   r.dataset.id = d.id;
   r.innerHTML = dishHTML(d, 'ask');
-  flip(r);
+  flip(r, !ag);
 }
 function outOf(k, n) {
   const L = LOOSE[k];
@@ -5197,7 +7055,8 @@ document.addEventListener(
 document.addEventListener('click', e => {
   if (e.target.id === 'again') {
     bump('chg');
-    nextMain(true);
+    const r = $('#result');
+    toss(r, tossDir(r), () => nextMain(true));
     return;
   }
   const pp = e.target.closest('[data-ppl]');
@@ -5338,11 +7197,13 @@ document.addEventListener('click', e => {
     }, 0);
     $('#cookCard')._pct = null;
     $('#cookCard').innerHTML =
-      `<div class="done"><span class="big">🍽️</span>${esc(pickOne(['تسلم إيدك يا ' + CHEF() + '، بالهنا والشفا.', 'عاش يا ' + CHEF() + '! أكلة كمان تتسجل باسمك.', 'بالهنا والشفا يا ' + CHEF() + '، تعبك باين في كل لقمة.']))} مش هقترحها تاني الأسبوع ده.</div><div class="low-ask rate-ask">عجبتكم؟${rateBtns(d ? d.id : '')}</div>` +
+      `<div class="done">${d ? `<div class="plate">${dishArt(d)}</div>` : ''}${esc(pickOne(['تسلم إيدك يا ' + CHEF() + '، بالهنا والشفا.', 'عاش يا ' + CHEF() + '! أكلة كمان تتسجل باسمك.', 'بالهنا والشفا يا ' + CHEF() + '، تعبك باين في كل لقمة.']))} مش هقترحها تاني الأسبوع ده.</div><div class="low-ask rate-ask">عجبتكم؟${rateBtns(d ? d.id : '')}</div>` +
       (lowK.length
         ? `<div class="low-ask">${joinAr(lowK.map(k => STAP.find(t => t.k === k).lb))} ${lowK.length > 1 ? 'قربوا يخلصوا' : 'قرب يخلص'}. أضيف${lowK.length > 1 ? 'هم' : 'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`
         : '') +
       '<div class="row"><button class="btn ghost" id="cClose">تمام</button><button class="btn ghost" id="cUndo">تراجعي، لسه مخلصتش</button></div>';
+    serve($('#cookCard'));
+    potMood('happy', 6000);
     ['result', 'wres'].forEach(x => {
       const b = $('#' + x),
         dd = b.dataset.id && byId0(b.dataset.id);
@@ -5394,6 +7255,8 @@ document.addEventListener('click', e => {
   }
 });
 function renderCook() {
+  drawScene();
+  stayAwake();
   const c = $('#cookCard'),
     d = cooking && byId0(cooking.id);
   if (!d) {
@@ -5409,7 +7272,7 @@ function renderCook() {
   const pct = st.length ? Math.round((100 * dn) / st.length) : 0,
     p0 = c._pct == null ? pct : c._pct;
   c._pct = pct;
-  c.innerHTML = `<div class="chead"><svg class="cpot" viewBox="0 0 120 96" aria-hidden="true"><g class="steam"><path d="M48 30c-6-8 6-12 0-22"/><path d="M60 28c-6-8 6-12 0-22"/><path d="M72 30c-6-8 6-12 0-22"/></g><g class="bub"><circle cx="48" cy="42" r="3"/><circle cx="61" cy="41" r="2.4"/><circle cx="73" cy="42" r="3.2"/></g><g class="fl"><path d="M44 95c-5-5 0-9-1-15 6 4 8 10 1 15z"/><path d="M60 95c-6-6 0-11-1-18 7 5 9 12 1 18z"/><path d="M76 95c-5-5 0-9-1-15 6 4 8 10 1 15z"/></g><path d="M24 44h72v24c0 9-7 15-16 15H40c-9 0-16-6-16-15z" fill="var(--acc)"/><path d="M20 44h80" stroke="var(--rose)" stroke-width="6" stroke-linecap="round"/><rect x="14" y="50" width="10" height="6" rx="3" fill="var(--soft)"/><rect x="96" y="50" width="10" height="6" rx="3" fill="var(--soft)"/></svg><div>${cooking.at !== today() ? `<p class="hint">الطبخة دي بدأت ${ago(cooking.at)}. خلصتيها؟ <button class="lnk" id="cDoneOld">أيوه، خلصتها</button> · <button class="lnk" id="cStopOld">لأ، الغيها</button></p>` : ''}<p class="why">بتطبخي دلوقتي${st.length ? '، خلصتي ' + AD(pct) + '٪' : ''}</p><div class="cprog"><i style="width:${p0}%"></i></div></div></div><div class="ttl"><h2>${esc(d.n)}</h2></div>
+  c.innerHTML = `<div class="chead"><svg class="cpot" viewBox="0 0 120 96" aria-hidden="true"><g class="steam"><path d="M48 30c-6-8 6-12 0-22"/><path d="M60 28c-6-8 6-12 0-22"/><path d="M72 30c-6-8 6-12 0-22"/></g><g class="bub"><circle cx="48" cy="42" r="3"/><circle cx="61" cy="41" r="2.4"/><circle cx="73" cy="42" r="3.2"/></g><g class="fl"><path d="M44 95c-5-5 0-9-1-15 6 4 8 10 1 15z"/><path d="M60 95c-6-6 0-11-1-18 7 5 9 12 1 18z"/><path d="M76 95c-5-5 0-9-1-15 6 4 8 10 1 15z"/></g><path d="M24 44h72v24c0 9-7 15-16 15H40c-9 0-16-6-16-15z" fill="var(--acc)"/><path d="M20 44h80" stroke="var(--rose)" stroke-width="6" stroke-linecap="round"/><rect x="14" y="50" width="10" height="6" rx="3" fill="var(--soft)"/><rect x="96" y="50" width="10" height="6" rx="3" fill="var(--soft)"/><g transform="translate(-5 -8) scale(.5)">${st.length && dn === st.length ? FACES.happy : FACES.cooking}</g></svg><div>${cooking.at !== today() ? `<p class="hint">الطبخة دي بدأت ${ago(cooking.at)}. خلصتيها؟ <button class="lnk" id="cDoneOld">أيوه، خلصتها</button> · <button class="lnk" id="cStopOld">لأ، الغيها</button></p>` : ''}<p class="why">بتطبخي دلوقتي${st.length ? '، خلصتي ' + AD(pct) + '٪' : ''}</p><div class="cprog"><i style="width:${p0}%"></i></div></div></div><div class="ttl"><h2>${esc(d.n)}</h2>${cookArt(d, pct / 100)}</div>
   <div class="chips ppl">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button class="chip" data-cppl="${n}" aria-pressed="${n === cooking.ppl}">${NP(n)}</button>`).join('')}</div>
   ${
     L.length && L[0]
@@ -5417,7 +7280,7 @@ function renderCook() {
   ${ms.length ? `<a class="wa" href="https://wa.me/${PH()}?text=${encodeURIComponent('ناقصني عشان ' + d.n + ':\n' + ms.map(i => '- ' + L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${ms.length.toLocaleString('ar-EG')})</a>` : ''}`
       : ''
   }
-  ${st.length ? `<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}${dn === st.length ? ' · خلصتي كل الخطوات يا ' + esc(CHEF()) + '، دوسي «خلصت»' : dn && dn === st.length - 1 ? ' · فاضل خطوة واحدة' : ''}</small></h3>${st.map((x, i) => `<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i) ? '✓' : ''}</span><span>${esc(SS(x, cooking.ppl || 4))}</span></button>`).join('')}` : ''}
+  ${st.length ? `<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}${dn === st.length ? ' · خلصتي كل الخطوات يا ' + esc(CHEF()) + '، دوسي «خلصت»' : dn && dn === st.length - 1 ? ' · فاضل خطوة واحدة' : ''}</small></h3>${st.map((x, i) => `<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i) ? CHECK : ''}</span><span>${esc(SS(x, cooking.ppl || 4))}</span></button>${cooking.steps.includes(i) ? '' : `<div class="tms">${timersHTML(i, x)}</div>`}`).join('')}${timerNote()}` : ''}
   ${tipsHTML(d)}
   <div class="row"><button class="btn sage${st.length && dn === st.length ? ' pulse' : ''}" id="cDone">خلصت</button><button class="btn ghost" id="cStop">لغيت</button></div>`;
   requestAnimationFrame(() => {
@@ -5437,6 +7300,123 @@ function renderCook() {
     }
   }
 }
+// ==== ui/cook-live.js
+// While cooking: step timers that count down, and a screen that stays on.
+const clock = ms => {
+  const s = Math.max(0, Math.ceil(ms / 1000)),
+    p = n => String(n).padStart(2, '0'),
+    h = Math.floor(s / 3600);
+  return ((h ? h + ':' : '') + p(Math.floor(s / 60) % 60) + ':' + p(s % 60)).replace(/\d/g, c => '٠١٢٣٤٥٦٧٨٩'[c]);
+};
+const lasts = m =>
+  m === 60
+    ? 'ساعة'
+    : m === 120
+      ? 'ساعتين'
+      : m > 60 && m % 60 === 0
+        ? AD(m / 60) + ' ساعات'
+        : AD(m) + (m <= 10 ? ' دقايق' : ' دقيقة');
+const RING = 2 * Math.PI * 15;
+// The buttons under step `i`. A step can have more than one time in it.
+function timersHTML(i, text) {
+  const run = cooking.timers || [];
+  return minutesIn(text)
+    .map(m => {
+      const t = run.find(x => x.i === i && x.m === m);
+      if (!t) return `<button class="chip tm" data-tstart="${i}" data-m="${m}">⏱ شغّلي ${lasts(m)}</button>`;
+      const left = t.end - Date.now();
+      return `<span class="tmr${left <= 0 ? ' rang' : ''}" data-end="${t.end}" data-m="${m}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="go" cx="18" cy="18" r="15" stroke-dasharray="${RING}" stroke-dashoffset="${ringAt(left, m)}"/></svg><b>${left <= 0 ? 'الوقت خلص' : clock(left)}</b><button class="x" data-tstop="${i}" data-m="${m}" aria-label="اقفلي مؤقت ${lasts(m)}">×</button></span>`;
+    })
+    .join('');
+}
+const ringAt = (left, m) => (RING * (1 - Math.max(0, Math.min(1, left / (m * 60000))))).toFixed(1);
+const timerNote = () =>
+  (cooking.timers || []).length
+    ? `<div class="tnote"><p class="hint">سيبي التطبيق مفتوح قدامك. لو اتقفل، المؤقت مش هينبّهك.</p><button class="chip" id="bell" aria-pressed="${!!prefs.bell}">🔔 صوت المؤقت</button></div>`
+    : '';
+let audio = null;
+function readySound() {
+  if (!prefs.bell) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+  } catch {
+    audio = null;
+  }
+}
+function ding() {
+  if (!prefs.bell || !audio) return;
+  [0, 0.35, 0.7].forEach(at => {
+    const o = audio.createOscillator(),
+      g = audio.createGain(),
+      t = audio.currentTime + at;
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g).connect(audio.destination);
+    o.start(t);
+    o.stop(t + 0.3);
+  });
+}
+function tickTimers() {
+  if (!cooking) return;
+  $$('#cookCard .tmr:not(.rang)').forEach(el => {
+    const left = el.dataset.end - Date.now();
+    el.querySelector('b').textContent = left <= 0 ? 'الوقت خلص' : clock(left);
+    el.querySelector('.go').setAttribute('stroke-dashoffset', ringAt(left, +el.dataset.m));
+    if (left > 0) return;
+    el.classList.add('rang');
+    toast('⏱ الـ' + lasts(+el.dataset.m) + ' خلصت، بصّي على الأكل');
+    ding();
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+  });
+  stayAwake();
+}
+document.addEventListener('click', e => {
+  touched = Date.now();
+  if (!cooking) return;
+  const a = e.target.closest('[data-tstart]'),
+    b = e.target.closest('[data-tstop]');
+  if (a) {
+    startTimer(+a.dataset.tstart, +a.dataset.m);
+    readySound();
+    renderCook();
+  } else if (b) {
+    stopTimer(+b.dataset.tstop, +b.dataset.m);
+    renderCook();
+  } else if (e.target.id === 'bell') {
+    setPrefs({ bell: !prefs.bell });
+    e.target.setAttribute('aria-pressed', prefs.bell);
+    readySound();
+    ding();
+  }
+});
+// The screen stays on while a dish is being cooked, but not forever if the phone was forgotten.
+const AWAKE = 40 * 60000;
+let lock = null,
+  asking = false,
+  touched = Date.now();
+async function stayAwake() {
+  if (!navigator.wakeLock || asking) return;
+  const busy = cooking && cooking.at === today(),
+    ticking = busy && (cooking.timers || []).some(t => t.end > Date.now()),
+    want = busy && !document.hidden && (ticking || Date.now() - touched < AWAKE);
+  if (want === !!lock) return;
+  asking = true;
+  try {
+    if (want) {
+      lock = await navigator.wakeLock.request('screen');
+      lock.addEventListener('release', () => (lock = null));
+    } else await lock.release();
+  } catch {
+    lock = null; // low battery or not allowed: cooking goes on without it
+  }
+  asking = false;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) tickTimers();
+});
+setInterval(() => (cooking ? tickTimers() : lock && stayAwake()), 1000);
 // ==== ui/wheel.js
 let wList = [],
   rot = 0,
@@ -5533,10 +7513,11 @@ $('#spin').addEventListener('click', () => {
     r.hidden = false;
     r.dataset.id = d.id;
     r.innerHTML = dishHTML(d, 'spin');
+    serve(r);
     save();
     setTimeout(() => r.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), RM ? 0 : 700);
   };
-  matchMedia('(prefers-reduced-motion: reduce)').matches ? fin() : setTimeout(fin, 4300);
+  RM ? fin() : setTimeout(fin, 4300);
 });
 $('#shuffle').addEventListener('click', () => {
   if (!spinning) {
@@ -5551,7 +7532,10 @@ document.addEventListener('click', e => {
   }
 });
 // ==== ui/mine.js
-let onlyFav = false;
+let onlyFav = false,
+  restTimer = 0;
+const mineRow = d =>
+  `<li>${dishArt(d, 'mini')}<button class="nm lnk" data-open="${esc(d.id)}">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0] === 'u' ? ' · من إيدك' : ''}</span></button>${d.id[0] === 'u' ? `<button class="x" data-edit="${esc(d.id)}" aria-label="عدّلي ${esc(d.n)}">✎</button>` : ''}<button class="x heart sm3" data-fav="${esc(d.id)}" aria-pressed="${fav.includes(d.id)}" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`;
 function renderMine() {
   const q = ($('#find').value || '').trim();
   const nq = norm(q);
@@ -5562,18 +7546,22 @@ function renderMine() {
   $('#reset').textContent =
     hidden.length === 1 ? 'رجّعي الأكلة اللي اتشالت' : 'رجّعي الـ' + AD(hidden.length) + ' أكلات اللي اتشالت';
   const lim = q ? list.length : 40;
-  $('#mine').innerHTML = list
-    .slice(0, lim)
-    .map(
-      d =>
-        `<li><button class="nm lnk" data-open="${esc(d.id)}">${esc(d.n)}<span class="sm">${TIME[d.t]} · ${MOOD[d.m]}${d.id[0] === 'u' ? ' · من إيدك' : ''}</span></button>${d.id[0] === 'u' ? `<button class="x" data-edit="${esc(d.id)}" aria-label="عدّلي ${esc(d.n)}">✎</button>` : ''}<button class="x heart sm3" data-fav="${esc(d.id)}" aria-pressed="${fav.includes(d.id)}" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="x" data-del="${esc(d.id)}" aria-label="شيلي ${esc(d.n)}">×</button></li>`,
-    )
-    .join('');
+  // The first screens at once; the rest a moment later, so typing stays quick on a slow phone.
+  clearTimeout(restTimer);
+  $('#mine').innerHTML = list.slice(0, 40).map(mineRow).join('');
+  if (lim > 40)
+    restTimer = setTimeout(
+      () => $('#mine').insertAdjacentHTML('beforeend', list.slice(40, lim).map(mineRow).join('')),
+      150,
+    );
   if (!list.length)
     $('#mine').innerHTML =
       onlyFav && !q
-        ? '<li><span class="nm">لسه محطيتيش حاجة في المفضلة. دوسي ❤ جنب أي أكلة.</span></li>'
-        : `<li><span class="nm">ملقيتش «${esc(q)}». <button class="lnk" id="addThis">ضيفيها أكلة من إيدك</button></span></li>`;
+        ? nothingYet(
+            'لسه محطيتيش حاجة في المفضلة. دوسي ❤ جنب أي أكلة.',
+            '<button class="btn ghost" id="allDishes">وريني كل الأكلات</button>',
+          )
+        : nothingYet(`ملقيتش «${esc(q)}».`, '<button class="btn ghost" id="addThis">ضيفيها أكلة من إيدك</button>');
   $('#more').textContent =
     list.length > lim ? 'وكمان ' + AD(list.length - lim) + ' أكلة، دوري بالاسم أو بمكون زي «فراخ».' : '';
 }
@@ -5582,6 +7570,9 @@ $('#favOnly').addEventListener('click', e => {
   onlyFav = !onlyFav;
   e.currentTarget.setAttribute('aria-pressed', onlyFav);
   renderMine();
+});
+$('#mine').addEventListener('click', e => {
+  if (e.target.id === 'allDishes') $('#favOnly').click();
 });
 let delStack = [];
 const purgeRefs = () => {
@@ -5817,6 +7808,7 @@ function applyTheme() {
 }
 $('#sTheme').value = prefs.theme || 'auto';
 applyTheme();
+$('#sMotion').value = prefs.motion === 'off' ? 'off' : 'auto';
 function saveSettings(e) {
   const id = e.target.id,
     sx0 = prefs.sex === 'm' ? 'm' : 'f',
@@ -5838,9 +7830,11 @@ function saveSettings(e) {
     ppl: +$('#sPpl').value || 4,
     ram: $('#sRam').value,
     theme: $('#sTheme').value,
+    motion: $('#sMotion').value,
   });
   applyRam();
   applyTheme();
+  applyMotion();
   if (sx !== sx0) {
     save();
     location.reload();
@@ -5850,10 +7844,14 @@ function saveSettings(e) {
   if (curTab === 'week' && week) renderWeek();
   toast('اتحفظ');
 }
-['#sName', '#sPhone', '#sPpl', '#sRam', '#sSex', '#sTheme'].forEach(x => $(x).addEventListener('change', saveSettings));
+['#sName', '#sPhone', '#sPpl', '#sRam', '#sSex', '#sTheme', '#sMotion'].forEach(x =>
+  $(x).addEventListener('change', saveSettings),
+);
 // ==== ui/tabs.js
 let curTab = 'ask';
+const TABS = ['ask', 'week', 'wheel', 'feast', 'mine'];
 function show(t) {
+  const way = Math.sign(TABS.indexOf(t) - TABS.indexOf(curTab));
   curTab = t;
   if (t === 'mine') renderLog();
   if (t === 'week') renderWeek();
@@ -5861,9 +7859,11 @@ function show(t) {
   $$('.tab').forEach(b =>
     b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
   );
-  ['ask', 'week', 'wheel', 'feast', 'mine'].forEach(v => ($('#v-' + v).hidden = v !== t));
+  TABS.forEach(v => ($('#v-' + v).hidden = v !== t));
   {
     const v = $('#v-' + t);
+    // the bar runs right to left, so a later tab comes in from the left
+    v.style.setProperty('--from', way * -28 + 'px');
     v.classList.remove('vin');
     void v.offsetWidth;
     v.classList.add('vin');
@@ -6090,7 +8090,7 @@ function showSweet(r, s0, ag) {
   lastSw = s.n;
   r.dataset.id = s.id;
   r.innerHTML = dishHTML(s, 'ask');
-  flip(r);
+  flip(r, !ag);
 }
 let lastDr = null;
 function showDrink(r, x0, ag) {
@@ -6113,18 +8113,19 @@ function showDrink(r, x0, ag) {
   lastDr = x.n;
   r.dataset.id = x.id;
   r.innerHTML = dishHTML(x, 'ask');
-  flip(r);
+  flip(r, !ag);
 }
 document.addEventListener('click', e => {
-  if (e.target.id === 'againSw') showSweet($('#result'), null, true);
-  if (e.target.id === 'againDr') showDrink($('#result'), null, true);
+  const r = $('#result');
+  if (e.target.id === 'againSw') toss(r, tossDir(r), () => showSweet(r, null, true));
+  if (e.target.id === 'againDr') toss(r, tossDir(r), () => showDrink(r, null, true));
 });
 // ==== ui/week.js
 const syncWeekChips = () =>
   $$('#wkHave .chip').forEach(b => b.setAttribute('aria-pressed', wkHave.includes(b.dataset.wh)));
 function renderWeek() {
   if (!week || week.start !== key(satOf(new Date()))) {
-    $('#wk').innerHTML = '<li><span class="nm">مافيش خطة للأسبوع ده لسه. دوسي الزرار وأنا أعملهالك.</span></li>';
+    $('#wk').innerHTML = nothingYet('مافيش خطة للأسبوع ده لسه. دوسي الزرار وأنا أعملهالك.');
     $('#wkShopCard').hidden = true;
     return;
   }
@@ -6134,7 +8135,7 @@ function renderWeek() {
     .map((d, i) =>
       i < ti
         ? ''
-        : `<li class="${i === ti ? 'tdy' : ''}"><span class="dn">${WD[i]}</span><button class="nm lnk" data-wkopen="${i}">${d ? esc(d.n) : '—'}<span class="sm">${d ? TIME[d.t] : ''}${i === ti ? ' · النهاردة' : ''}</span></button><button class="x" data-wkre="${i}" aria-label="غيّري أكلة ${WD[i]}">↻</button></li>`,
+        : `<li class="${i === ti ? 'tdy' : ''}"><span class="dn">${WD[i]}</span>${d ? dishArt(d, 'mini') : ''}<button class="nm lnk" data-wkopen="${i}">${d ? esc(d.n) : '—'}<span class="sm">${d ? TIME[d.t] : ''}${i === ti ? ' · النهاردة' : ''}</span></button><button class="x" data-wkre="${i}" aria-label="غيّري أكلة ${WD[i]}">↻</button></li>`,
     )
     .join('');
   renderShop(days.map((d, i) => (i < ti ? null : d)));
@@ -6209,11 +8210,18 @@ function renderLog() {
   $('#log').innerHTML = L.length
     ? L.map(
         o =>
-          `<li><span class="nm">${esc(o.d.n)}<span class="sm">${ago(o.x.d)}${o.n > 1 ? ' · اتطبخت ' + AD(o.n) + ' مرات' : ''}${!dishes.includes(o.d) && !o.d.kind ? ' · مش بتطلع في الاقتراحات' : ''}</span>${rateBtns(o.d.id, 'rate-sm')}</span><button class="btn ghost redo" data-redo="${esc(o.d.id)}">نعيدها</button><button class="x" data-unlog="${esc(o.d.id)}" aria-label="شيلي ${esc(o.d.n)} من السجل">×</button></li>`,
+          `<li>${dishArt(o.d, 'mini')}<span class="nm">${esc(o.d.n)}<span class="sm">${ago(o.x.d)}${o.n > 1 ? ' · اتطبخت ' + AD(o.n) + ' مرات' : ''}${!dishes.includes(o.d) && !o.d.kind ? ' · مش بتطلع في الاقتراحات' : ''}</span>${rateBtns(o.d.id, 'rate-sm')}</span><button class="btn ghost redo" data-redo="${esc(o.d.id)}">نعيدها</button><button class="x" data-unlog="${esc(o.d.id)}" aria-label="شيلي ${esc(o.d.n)} من السجل">×</button></li>`,
       ).join('')
-    : '<li><span class="nm">لسه مافيش. لما تدوسي «بطبخها دلوقتي» وبعدين «خلصت»، الأكلة هتتسجل هنا.</span></li>';
+    : nothingYet(
+        'لسه مافيش. لما تدوسي «بطبخها دلوقتي» وبعدين «خلصت»، الأكلة هتتسجل هنا.',
+        '<button class="btn ghost" id="logGo">يلا نختار أكلة</button>',
+      );
 }
 $('#log').addEventListener('click', e => {
+  if (e.target.id === 'logGo') {
+    show('ask');
+    return;
+  }
   const u = e.target.closest('[data-unlog]');
   if (u) {
     const id = u.dataset.unlog,
@@ -6535,8 +8543,9 @@ $('#wkShopCard').addEventListener('click', e => {
       };
       if (RM) go();
       else {
+        g.insertAdjacentHTML('afterbegin', CHECK);
         g.classList.add('gone');
-        setTimeout(go, 180);
+        setTimeout(go, 280);
       }
     }
     return;
@@ -6764,6 +8773,20 @@ $('#bkFile').addEventListener('change', e => {
 });
 // ==== ui/share-image.js
 // share the recipe as an image (same content as the card) with the WhatsApp opinion message
+// The drawing is prepared when the finger lands on the button, so sharing itself never waits for it.
+const drawn = new Map();
+document.addEventListener('pointerdown', e => {
+  const a = e.target.closest('a[data-share]'),
+    d = a && byId0(a.dataset.share);
+  if (!d || drawn.has(d.id)) return;
+  const img = new Image();
+  img.onload = () => drawn.set(d.id, img);
+  img.src =
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      dishArt(d, 'mini').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"'),
+    );
+});
 function recipeCanvas(d) {
   const W = 1080,
     P = 70,
@@ -6788,6 +8811,7 @@ function recipeCanvas(d) {
   const n = prefs.ppl || 4,
     ing = ingOf(d, n),
     st = (d.st || []).filter(Boolean),
+    pic = drawn.get(d.id),
     blocks = [];
   blocks.push({ f: '700 64px ' + H1, lines: wrap(d.n, '700 64px ' + H1, W - 2 * P), lh: 84, col: '#3b2a27' });
   blocks.push({
@@ -6821,7 +8845,8 @@ function recipeCanvas(d) {
       }),
     );
   }
-  let h = P;
+  const PH0 = pic ? 380 : 0;
+  let h = P + PH0;
   blocks.forEach(b => (h += (b.gap || 0) + b.lines.length * b.lh));
   h += 110;
   c.width = W;
@@ -6837,7 +8862,8 @@ function recipeCanvas(d) {
   x.direction = 'rtl';
   x.textAlign = 'right';
   x.textBaseline = 'top';
-  let y = P;
+  if (pic) x.drawImage(pic, (W - 480) / 2, P - 10, 480, 360);
+  let y = P + PH0;
   blocks.forEach(b => {
     y += b.gap || 0;
     x.font = b.f;

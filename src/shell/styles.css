@@ -1,4 +1,10 @@
 :root {
+  /* motion: three speeds, two curves */
+  --fast: 0.15s;
+  --mid: 0.25s;
+  --slow: 0.5s;
+  --ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --pop: cubic-bezier(0.2, 0.8, 0.3, 1.35);
   color-scheme: light dark;
   --bg: light-dark(#f4e6dc, #1d1716);
   --card: light-dark(#fffaf6, #2a211f);
@@ -116,7 +122,7 @@ header {
   max-width: 30ch;
 }
 svg.pot {
-  width: min(260px, 70vw);
+  width: min(350px, 92vw);
   display: block;
   margin: 6px auto -6px;
 }
@@ -147,15 +153,6 @@ svg.pot {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .steam path {
-    animation: none;
-    opacity: 0.4;
-  }
-  * {
-    transition: none !important;
-  }
-}
 /* ---- motion ---- */
 .chip,
 .btn,
@@ -163,10 +160,10 @@ svg.pot {
 .cstep,
 .heart {
   transition:
-    transform 0.14s ease,
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
+    transform var(--fast) var(--pop),
+    background-color var(--fast),
+    border-color var(--fast),
+    color var(--fast);
 }
 .chip:active,
 .btn:active,
@@ -177,15 +174,11 @@ svg.pot {
 @keyframes vin {
   from {
     opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateX(var(--from, 0));
   }
 }
 .vin {
-  animation: vin 0.35s ease both;
+  animation: vin var(--mid) var(--ease);
 }
 @keyframes hpop {
   0% {
@@ -199,7 +192,7 @@ svg.pot {
   }
 }
 .heart.hpop svg {
-  animation: hpop 0.4s ease;
+  animation: hpop var(--slow) var(--ease);
 }
 .toast {
   transform: translate(-50%, -16px);
@@ -385,34 +378,16 @@ svg.cpot .steam path {
 .done {
   animation: cele 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
 }
-.done .big {
-  display: block;
-  font-size: 44px;
-  animation: bob 1.2s ease-in-out infinite alternate;
-}
-@keyframes bob {
-  to {
-    transform: translateY(-6px) rotate(6deg);
-  }
-}
 .chip.sh.gone {
-  transform: scale(0.6);
+  background: var(--sage);
+  color: #1f2a1e;
+  transform: translateY(14px) scale(0.8);
   opacity: 0;
   transition:
-    transform 0.18s,
-    opacity 0.18s;
+    background-color var(--fast),
+    transform var(--fast) 0.13s,
+    opacity var(--fast) 0.13s;
 }
-@media (prefers-reduced-motion: reduce) {
-  .vin,
-  .done,
-  .done .big,
-  .cstep.tpop .bx,
-  #cDone.pulse,
-  .cpot * {
-    animation: none !important;
-  }
-}
-
 .card {
   background: var(--card);
   border-radius: 24px;
@@ -510,12 +485,7 @@ select:focus-visible {
   }
 }
 .dish.flip {
-  animation: flipIn 0.4s ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dish.flip {
-    animation: none;
-  }
+  animation: flipIn var(--mid) var(--ease);
 }
 .dish h2 {
   font-size: 34px;
@@ -1244,4 +1214,215 @@ details summary {
   max-width: 480px;
   margin: 0 auto;
   z-index: 6;
+}
+
+/* ---- food drawings ---- */
+svg.art {
+  display: block;
+  width: min(250px, 72%);
+  margin: 0 auto;
+  overflow: visible;
+}
+svg.art.mini {
+  width: 60px;
+  flex: none;
+  margin: 0;
+}
+.plate {
+  position: relative;
+  margin: 4px 0 6px;
+}
+.x.swap {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  border-radius: 50%;
+}
+#result {
+  touch-action: pan-y pinch-zoom;
+}
+.ghost-card {
+  position: fixed;
+  z-index: 4;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.art.in .pc {
+  animation: drop 0.32s var(--pop) both;
+  animation-delay: calc(var(--i) * 55ms + var(--d, 0ms));
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+.cover {
+  transform-box: fill-box;
+  transform-origin: 90% 100%;
+}
+.art.in .cover {
+  animation: lift var(--slow) var(--ease) both;
+}
+@keyframes lift {
+  to {
+    opacity: 0;
+    transform: translate(36px, -70px) rotate(28deg);
+  }
+}
+.choosing .cover {
+  animation: jig 0.22s linear infinite;
+}
+.choosing.glass {
+  transform-origin: 50% 90%;
+  animation: jig 0.22s linear infinite;
+}
+.pc.wait {
+  opacity: 0.18;
+}
+.chip.hop {
+  animation: hop var(--mid) var(--pop);
+}
+@keyframes hop {
+  40% {
+    transform: scale(1.09);
+  }
+}
+.ck {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.1em;
+}
+.ck path {
+  stroke-dasharray: 26;
+}
+.tpop .ck path,
+.gone .ck path {
+  animation: draw var(--mid) var(--ease) both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 26;
+  }
+}
+.list li.none {
+  display: block;
+  text-align: center;
+  padding: 8px 0 14px;
+}
+.none svg.art {
+  width: 150px;
+}
+.none p {
+  margin: 4px 0 10px;
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 4.6s infinite;
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+.lantern {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sway 3.6s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* ---- step timers ---- */
+.tms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cstep:has(+ .tms:not(:empty)) {
+  border: 0;
+  padding-bottom: 0;
+}
+.tms:not(:empty) {
+  border-bottom: 1px solid var(--line);
+  padding-inline-start: 34px;
+}
+#wkShop h3 {
+  margin: 16px 0 8px;
+}
+.tms > * {
+  margin: 8px 0;
+}
+.chip.tm {
+  font-size: 15px;
+}
+.tmr {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  padding-inline: 10px 4px;
+}
+.tmr svg {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+.tmr circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+}
+.tmr circle.go {
+  stroke: var(--acc);
+  transition: stroke-dashoffset 1s linear;
+}
+.tmr b {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.tmr .x {
+  border: 0;
+}
+.tmr.rang {
+  background: var(--sage);
+  color: #1f2a1e;
+  animation: hop var(--slow) var(--pop) 3;
+}
+.tmr.rang .x {
+  color: inherit;
+}
+.tnote {
+  margin-top: 10px;
+}
+.tnote .chip {
+  margin-top: 6px;
+}
+/* ---- no motion: the phone's setting or the app's ---- */
+.still *,
+.still *::before,
+.still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.still .steam path {
+  opacity: 0.4;
 }

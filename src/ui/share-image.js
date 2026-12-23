@@ -1,4 +1,18 @@
 // share the recipe as an image (same content as the card) with the WhatsApp opinion message
+// The drawing is prepared when the finger lands on the button, so sharing itself never waits for it.
+const drawn = new Map();
+document.addEventListener('pointerdown', e => {
+  const a = e.target.closest('a[data-share]'),
+    d = a && byId0(a.dataset.share);
+  if (!d || drawn.has(d.id)) return;
+  const img = new Image();
+  img.onload = () => drawn.set(d.id, img);
+  img.src =
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      dishArt(d, 'mini').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"'),
+    );
+});
 function recipeCanvas(d) {
   const W = 1080,
     P = 70,
@@ -23,6 +37,7 @@ function recipeCanvas(d) {
   const n = prefs.ppl || 4,
     ing = ingOf(d, n),
     st = (d.st || []).filter(Boolean),
+    pic = drawn.get(d.id),
     blocks = [];
   blocks.push({ f: '700 64px ' + H1, lines: wrap(d.n, '700 64px ' + H1, W - 2 * P), lh: 84, col: '#3b2a27' });
   blocks.push({
@@ -56,7 +71,8 @@ function recipeCanvas(d) {
       }),
     );
   }
-  let h = P;
+  const PH0 = pic ? 380 : 0;
+  let h = P + PH0;
   blocks.forEach(b => (h += (b.gap || 0) + b.lines.length * b.lh));
   h += 110;
   c.width = W;
@@ -72,7 +88,8 @@ function recipeCanvas(d) {
   x.direction = 'rtl';
   x.textAlign = 'right';
   x.textBaseline = 'top';
-  let y = P;
+  if (pic) x.drawImage(pic, (W - 480) / 2, P - 10, 480, 360);
+  let y = P + PH0;
   blocks.forEach(b => {
     y += b.gap || 0;
     x.font = b.f;

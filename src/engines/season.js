@@ -20,3 +20,23 @@ function isRam() {
   if (r === 'off') return false;
   return inRamadan(new Date());
 }
+
+// Coptic Easter Sunday (Julian computus, 13 days behind until 2099); Sham el-Nessim is the day after.
+function shamElNessim(year) {
+  const d = ((year % 19) * 19 + 15) % 30,
+    e = (2 * (year % 4) + 4 * (year % 7) - d + 34) % 7,
+    n = d + e + 114;
+  return new Date(year, Math.floor(n / 31) - 1, (n % 31) + 1 + 13 + 1);
+}
+// What the kitchen is decorated for: 'ramadan', 'eid', 'spring' (Sham el-Nessim week), 'summer', 'winter' or ''.
+function seasonOf(date) {
+  if (isRam()) return 'ramadan';
+  if (HIJRI.resolvedOptions().calendar === 'islamic-umalqura') {
+    const { month, day } = hijri(date);
+    if ((month === 10 && day <= 3) || (month === 12 && day >= 10 && day <= 13)) return 'eid';
+  }
+  const away = Math.round((shamElNessim(date.getFullYear()) - date) / 864e5);
+  if (away >= -1 && away <= 5) return 'spring';
+  const m = date.getMonth();
+  return m >= 5 && m <= 8 ? 'summer' : m === 11 || m <= 1 ? 'winter' : '';
+}

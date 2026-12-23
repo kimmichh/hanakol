@@ -2,7 +2,7 @@ const syncWeekChips = () =>
   $$('#wkHave .chip').forEach(b => b.setAttribute('aria-pressed', wkHave.includes(b.dataset.wh)));
 function renderWeek() {
   if (!week || week.start !== key(satOf(new Date()))) {
-    $('#wk').innerHTML = '<li><span class="nm">مافيش خطة للأسبوع ده لسه. دوسي الزرار وأنا أعملهالك.</span></li>';
+    $('#wk').innerHTML = nothingYet('مافيش خطة للأسبوع ده لسه. دوسي الزرار وأنا أعملهالك.');
     $('#wkShopCard').hidden = true;
     return;
   }
@@ -12,7 +12,7 @@ function renderWeek() {
     .map((d, i) =>
       i < ti
         ? ''
-        : `<li class="${i === ti ? 'tdy' : ''}"><span class="dn">${WD[i]}</span><button class="nm lnk" data-wkopen="${i}">${d ? esc(d.n) : '—'}<span class="sm">${d ? TIME[d.t] : ''}${i === ti ? ' · النهاردة' : ''}</span></button><button class="x" data-wkre="${i}" aria-label="غيّري أكلة ${WD[i]}">↻</button></li>`,
+        : `<li class="${i === ti ? 'tdy' : ''}"><span class="dn">${WD[i]}</span>${d ? dishArt(d, 'mini') : ''}<button class="nm lnk" data-wkopen="${i}">${d ? esc(d.n) : '—'}<span class="sm">${d ? TIME[d.t] : ''}${i === ti ? ' · النهاردة' : ''}</span></button><button class="x" data-wkre="${i}" aria-label="غيّري أكلة ${WD[i]}">↻</button></li>`,
     )
     .join('');
   renderShop(days.map((d, i) => (i < ti ? null : d)));
