@@ -5,7 +5,14 @@ const { startServer } = require('./server');
 const SATURDAY = new Date('2026-12-26T12:00:00+02:00');
 
 const test = base.test.extend({
-  site: [async ({}, use) => { const s = await startServer(); await use(s); await s.stop(); }, { scope: 'worker' }],
+  site: [
+    async ({}, use) => {
+      const s = await startServer();
+      await use(s);
+      await s.stop();
+    },
+    { scope: 'worker' },
+  ],
   // A first-time visitor at a fixed date. The test fails on any uncaught page error.
   app: async ({ page, site }, use) => {
     const errors = [];

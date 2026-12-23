@@ -25,10 +25,16 @@ test('all tabs open', async ({ home }) => {
   }
 });
 
-for (const [meal, label] of [['f', 'فطار'], ['g', 'غدا'], ['a', 'عشا'], ['sw', 'حلو'], ['dr', 'مشروب']]) {
+for (const [meal, label] of [
+  ['f', 'فطار'],
+  ['g', 'غدا'],
+  ['a', 'عشا'],
+  ['sw', 'حلو'],
+  ['dr', 'مشروب'],
+]) {
   test(`suggests a recipe for ${meal}`, async ({ home }) => {
     const chip = home.locator(`#mealChips [data-v=${meal}]`);
-    if (await chip.getAttribute('aria-pressed') !== 'true') await chip.click();
+    if ((await chip.getAttribute('aria-pressed')) !== 'true') await chip.click();
     await home.click('#go');
     const r = home.locator('#result');
     await expect(r.locator('h2')).not.toBeEmpty();
@@ -66,7 +72,7 @@ test('cooking survives a reload, then lands in the log', async ({ home }) => {
   await home.reload();
   await expect(home.locator('#cookCard .cstep').first()).toHaveAttribute('aria-pressed', 'true');
   const steps = home.locator('#cookCard .cstep');
-  for (let i = 1; i < await steps.count(); i++) await steps.nth(i).click();
+  for (let i = 1; i < (await steps.count()); i++) await steps.nth(i).click();
   await home.click('#cDone');
   await expect.poll(async () => (await stored(home, 'hist')).map(h => h.id)).toEqual([id]);
   expect(await stored(home, 'cooking')).toBeNull();
@@ -156,17 +162,38 @@ test('backup restores what was wiped', async ({ home }) => {
 
 test('a broken backup changes nothing', async ({ home }) => {
   const before = await stored(home, 'prefs');
-  await home.setInputFiles('#bkFile', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"hanakol","data":{"fav":5}}') });
+  await home.setInputFiles('#bkFile', {
+    name: 'b.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"app":"hanakol","data":{"fav":5}}'),
+  });
   await expect(home.locator('#toast')).toContainText('مش نسخة سليمة');
   expect(await stored(home, 'prefs')).toEqual(before);
 });
 
 test('corrupt saved data does not stop the app from opening', async ({ home }) => {
   await home.evaluate(() => {
-    for (const k of ['custom', 'hist', 'fav', 'week', 'pantry', 'inv', 'kit', 'stats', 'rate']) localStorage.setItem('hnakl.' + k, '{broken');
+    for (const k of ['custom', 'hist', 'fav', 'week', 'pantry', 'inv', 'kit', 'stats', 'rate'])
+      localStorage.setItem('hnakl.' + k, '{broken');
     localStorage.setItem('hnakl.cooking', '{"id":"b:مش موجودة"}');
   });
   await home.reload();
   await home.click('#go');
   await expect(home.locator('#result h2')).not.toBeEmpty();
+});
+
+test('chips show what was chosen, and a second tap undoes it', async ({ home }) => {
+  const toggles = async sel => {
+    await home.click(sel);
+    await expect(home.locator(sel)).toHaveAttribute('aria-pressed', 'true');
+    await home.click(sel);
+    await expect(home.locator(sel)).toHaveAttribute('aria-pressed', 'false');
+  };
+  await openTab(home, 'mine');
+  await toggles('[data-dis="كوارع"]');
+  await toggles('#favOnly');
+  await openTab(home, 'week');
+  await toggles('[data-wh="سمك"]');
+  await home.click('#kitOpen');
+  await toggles('#kBody [data-kk] >> nth=0');
 });

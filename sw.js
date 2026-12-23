@@ -1,20 +1,41 @@
 // Offline cache. The page comes from the network first, with the saved copy as fallback.
 // Icons, manifest and fonts come from the cache first and refresh in the background.
 const C = 'hanakol-v2';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png'];
+const CORE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-180.png',
+  './icon-32.png',
+];
 const ROOT = new URL('./', self.location).pathname;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches
+      .open(C)
+      .then(c => c.addAll(CORE))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil(
+    caches
+      .keys()
+      .then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
 });
 
-const save = (key, res) => caches.open(C).then(c => c.put(key, res)).catch(() => {});
+const save = (key, res) =>
+  caches
+    .open(C)
+    .then(c => c.put(key, res))
+    .catch(() => {});
 
 async function page(e) {
   const saved = () => caches.match('./index.html');

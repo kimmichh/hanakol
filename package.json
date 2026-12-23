@@ -2,11 +2,18 @@
   "name": "hanakol",
   "private": true,
   "scripts": {
-    "start": "node tests/server.js",
-    "test": "playwright test",
-    "test:data": "playwright test tests/data.spec.js"
+    "build": "node tools/build.js",
+    "start": "node tools/build.js && node tests/server.js",
+    "check": "node tools/build.js --check && node tools/check.js",
+    "format": "prettier --write .",
+    "test": "prettier --check . && npm run check && playwright test",
+    "test:data": "playwright test tests/data.spec.js",
+    "test:engines": "playwright test tests/engines.spec.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "acorn": "^8.19.2",
+    "eslint-scope": "^8.4.0",
+    "prettier": "^3.10.3"
   }
 }

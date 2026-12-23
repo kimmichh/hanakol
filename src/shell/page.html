@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4e6dc" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1d1716" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="هناكل ايه">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>هناكل ايه انهاردة</title>
+<meta name="claude:search" content="تطبيق موبايل بالعربي يقترح أكلة واحدة للطبخ النهاردة بعد أسئلة قصيرة: الوجبة، الوقت، اللي في البيت، والمزاج. فيه قاموس أكثر من ١٥٠ أكلة مصرية وبيتي بمقادير تقريبية حسب عدد الأفراد، ومفضلة، وقايمة ناقص تتبعت على واتساب بالمكونات والخطوات. فيه وضع عزومة يعمل منيو كامل بالمقادير حسب عدد الضيوف، وخطة أسبوع بقايمة مشتريات، ووضع رمضان، وقاموس حلويات، وعجلة حظ لأكلات البيت، قايمة أكلات تتعدل، ومنع تكرار نفس الأكلة في الأسبوع، وزرار مشاركة على واتساب. شكل هادي بألوان دافية ورسمة حلة بتطلع بخار.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+<!--@styles-->
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="pot" viewBox="0 0 260 170" aria-hidden="true">
+    <g class="steam"><path d="M100 52c-10-12 10-18 0-32"/><path d="M130 48c-10-12 10-18 0-32"/><path d="M160 52c-10-12 10-18 0-32"/></g>
+    <ellipse cx="130" cy="160" rx="96" ry="8" fill="var(--line)"/>
+    <rect x="32" y="84" width="22" height="12" rx="6" fill="var(--soft)"/>
+    <rect x="206" y="84" width="22" height="12" rx="6" fill="var(--soft)"/>
+    <path d="M48 76h164v52c0 18-14 30-32 30H80c-18 0-32-12-32-30z" fill="var(--acc)"/>
+    <path d="M48 76h164v14H48z" fill="#000" opacity=".12"/>
+    <path d="M172 92h28v38c0 10-6 18-16 20h-12z" fill="#000" opacity=".1"/>
+    <path d="M60 96c0 0 2 30 24 36" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".35"/>
+    <g class="lid"><path d="M40 74c0-10 40-18 90-18s90 8 90 18c0 4-4 6-10 6H50c-6 0-10-2-10-6z" fill="var(--rose)"/>
+    <rect x="118" y="44" width="24" height="14" rx="7" fill="var(--soft)"/></g>
+  </svg>
+  <h1>هناكل ايه انهاردة؟</h1>
+  <p class="hello" id="hello">أهلًا بيكي</p>
+  <p class="nudge" id="nudge">كام سؤال صغيرين، وأنا أختارلك.</p>
+  <div class="week" id="week" aria-label="الأسبوع ده"></div>
+</header>
+
+<section id="v-ask">
+  <div class="card dish" id="cookCard" hidden></div>
+  <div class="card">
+    <label class="q" for="q">في دماغك أكلة معينة؟<small>اكتبي اسمها، وهتطلعلك بمكوناتها وطريقتها</small></label>
+    <input type="search" id="q" placeholder="مثلًا: ملوخية، بسبوسة، كفتة…" autocomplete="off">
+    <ul class="list sug" id="sug"></ul>
+  </div>
+  <div class="card" id="askCard">
+    <div class="step">
+      <p class="q">عايزة ايه؟</p>
+      <div class="chips" data-g="meal" id="mealChips">
+        <button class="chip" data-v="f" aria-pressed="false">فطار</button>
+        <button class="chip" data-v="g" aria-pressed="false">غدا</button>
+        <button class="chip" data-v="a" aria-pressed="false">عشا</button>
+        <button class="chip" data-v="sw" aria-pressed="false">حلو</button>
+        <button class="chip" data-v="dr" aria-pressed="false">مشاريب</button>
+      </div>
+    </div>
+    <div class="step">
+      <p class="q">عندك وقت قد ايه؟</p>
+      <div class="chips" data-g="time">
+        <button class="chip" data-v="1" aria-pressed="false">ربع ساعة / نص ساعة</button>
+        <button class="chip" data-v="2" aria-pressed="false">حوالي ساعة</button>
+        <button class="chip" data-v="3" aria-pressed="false">يوم مزاج، براحتي</button>
+      </div>
+    </div>
+    <div class="step">
+      <p class="q" id="haveQ">في البيت ايه؟<small>دوسي على كل اللي موجود، أو سيبيها فاضية</small></p>
+      <div class="chips" data-g="have" id="haveChips"></div>
+    </div>
+    <div class="step">
+      <p class="q">والمزاج؟</p>
+      <div class="chips" data-g="mood" id="moodChips">
+        <button class="chip" data-v="l" aria-pressed="false">حاجة خفيفة</button>
+        <button class="chip" data-v="h" aria-pressed="false">حاجة دسمة</button>
+        <button class="chip" data-v="s" aria-pressed="false">صحي</button>
+        <button class="chip" data-v="sw" aria-pressed="false">نفسي في حاجة حلوة</button>
+        <button class="chip" data-v="d" aria-pressed="false">النهاردة أجازة، نطلب</button>
+      </div>
+    </div>
+    <div class="row"><button class="btn" id="go">اختارلي</button></div>
+  </div>
+  <div class="card dish" id="result" hidden></div>
+</section>
+
+<section id="v-week" hidden>
+  <div class="card" id="pCard">
+    <p class="q">الأساسيات في البيت<small id="pHint">علّمي مرة واحدة على اللي دايمًا عندكم. لما تدوسي «خلصت» بعد الطبخ هخصم المقادير لوحدي، وأقولك لما حاجة تقرب تخلص.</small></p>
+    <button class="btn ghost" id="kitOpen">📋 جرد المطبخ كله (اختياري)</button><p class="kitAt" id="kitAt" hidden></p>
+    <div class="chips" id="pChips"></div>
+    <div id="pShopBox" hidden>
+      <p class="f">محتاجين نشتري<small class="hint" style="display:block">دوسي على اللي اشتريتيه، وهيرجع مليان.</small></p>
+      <div class="chips" id="pShop"></div>
+      <a class="wa" id="pWa" target="_blank" rel="noopener">ابعتي الناقص على واتساب</a>
+    </div>
+  </div>
+  <div class="card">
+    <p class="q">خطة الأسبوع<small>غدا لكل يوم من النهاردة لحد الجمعة، متنوع ومن غير تكرار. دوسي ↻ لأي يوم مش عاجبك.</small></p>
+    <p class="f">عندك إيه في التلاجة والفريزر؟<small class="hint" style="display:block">اختاري، والخطة هتتعمل منه الأول. سيبيها فاضية لو هتشتري كل حاجة.</small></p>
+    <div class="chips" id="wkHave"></div>
+    <div class="row"><button class="btn" id="wkNew">اعمليلي خطة الأسبوع</button></div>
+    <ul class="list wk" id="wk"></ul>
+  </div>
+  <div class="card dish" id="wkDish" hidden></div>
+  <div class="card" id="wkShopCard" hidden>
+    <p class="q">مشتريات الأسبوع<small id="wkPpl"></small></p>
+    <a class="wa" id="wkWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <div id="wkShop"></div>
+    <div class="row"><button class="btn ghost" id="wkBought">اشتريتهم كلهم ✓</button></div>
+  </div>
+</section>
+
+<section id="v-wheel" hidden>
+  <div class="card" style="text-align:center">
+    <p class="q">مش عايزة تجاوبي على حاجة؟ لفّي العجلة.<small id="wmeal"></small></p>
+    <div class="wheelbox"><div class="pin"></div><svg viewBox="0 0 300 300"><g id="wheel"></g><circle cx="150" cy="150" r="22" fill="var(--card)" stroke="var(--line)" stroke-width="3"/></svg></div>
+    <div class="row"><button class="btn" id="spin">لفّي</button><button class="btn ghost" id="shuffle">أكلات تانية</button></div>
+  </div>
+  <div class="card dish" id="wres" hidden></div>
+</section>
+
+<section id="v-feast" hidden>
+  <div class="card">
+    <p class="q">عندنا عزومة<small>اختاري عدد الضيوف ونوع الأكل، وأنا أعملك المنيو كامل بالمقادير</small></p>
+    <p class="f">كام واحد هياكل؟ (بيكي إنتي)</p>
+    <div class="chips" data-g="guests" style="display:grid;grid-template-columns:repeat(4,1fr)"><button class="chip" data-v="6" aria-pressed="false">٦</button><button class="chip" data-v="8" aria-pressed="true">٨</button><button class="chip" data-v="10" aria-pressed="false">١٠</button><button class="chip" data-v="12" aria-pressed="false">١٢</button><button class="chip" data-v="15" aria-pressed="false">١٥</button><button class="chip" data-v="20" aria-pressed="false">٢٠</button><button class="chip" data-v="25" aria-pressed="false">٢٥</button><button class="chip" data-v="30" aria-pressed="false">٣٠</button></div>
+    <p class="f">الأكل الأساسي</p>
+    <div class="chips" data-g="fstyle">
+      <button class="chip" data-v="mix" aria-pressed="true">مشكّل فراخ ولحمة</button>
+      <button class="chip" data-v="فراخ" aria-pressed="false">فراخ</button>
+      <button class="chip" data-v="لحمة" aria-pressed="false">لحمة</button>
+      <button class="chip" data-v="سمك" aria-pressed="false">سمك وجمبري</button>
+    </div>
+    <p class="hint" id="fishOff" hidden>السمك مقفول عشان معلّمة إنكم مش بتحبوه. تقدري تغيّري ده من «بتاعتي».</p>
+    <div class="row"><button class="btn" id="feastGo">اعمليلي المنيو</button></div>
+  </div>
+  <div class="card dish" id="feast" hidden></div>
+</section>
+
+<section id="v-mine" hidden>
+  <div class="card">
+    <details id="addBox">
+      <summary>+ ضيفي أكلة مش موجودة</summary>
+      <label class="f" for="nName">اسم الأكلة</label>
+      <input type="text" id="nName" maxlength="40" placeholder="مثلًا: مكرونة ماما بالفراخ">
+      <p class="f">محتاجة ايه؟</p>
+      <div class="chips" data-g="ntags" id="nTags"></div>
+      <p class="hint" id="nTagHint">اختاري المكون الأساسي عشان أعرف أقترحها لما تعلّمي «في البيت ايه؟».</p>
+      <p class="f">تنفع في؟</p>
+      <div class="chips" data-g="nmeal" id="nMeal"><button class="chip" data-v="f" aria-pressed="false">فطار</button><button class="chip" data-v="g" aria-pressed="true">غدا</button><button class="chip" data-v="a" aria-pressed="true">عشا</button></div>
+      <div class="row">
+        <div><label class="f" for="nTime">وقتها</label><select id="nTime"><option value="1">سريعة</option><option value="2" selected>حوالي ساعة</option><option value="3">يوم مزاج</option></select></div>
+        <div><label class="f" for="nMood">نوعها</label><select id="nMood"><option value="l">خفيفة</option><option value="h" selected>دسمة</option><option value="s">صحي</option></select></div>
+      </div>
+      <label class="f" for="nPpl">المقادير اللي هتكتبيها لكام فرد؟</label>
+      <select id="nPpl"><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4" selected>٤</option><option value="5">٥</option><option value="6">٦</option><option value="8">٨</option><option value="10">١٠</option></select>
+      <label class="f" for="nIng">المكونات (اختياري)</label>
+      <textarea id="nIng" placeholder="كل حاجة في سطر"></textarea>
+      <label class="f" for="nSteps">الخطوات (اختياري)</label>
+      <textarea id="nSteps" placeholder="كل خطوة في سطر"></textarea>
+      <div class="row"><button class="btn sage" id="add">احفظيها</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <p class="q">قاموس الأكلات <small id="cnt"></small></p>
+    <input type="text" id="find" placeholder="دوري على أكلة أو مكون…" aria-label="دوري على أكلة">
+    <div class="chips" style="margin-top:10px"><button class="chip" id="favOnly" aria-pressed="false">المفضلة بس</button></div>
+    <ul class="list" id="mine"></ul>
+    <p class="hint" id="more"></p>
+    <div class="row"><button class="btn ghost" id="reset">رجّعي كل الأكلات اللي اتشالت</button></div>
+  </div>
+  <div class="card">
+    <p class="q">طبختي إيه آخر فترة</p>
+    <ul class="list" id="log"></ul>
+  </div>
+  <div class="card">
+    <p class="q">حاجات مش بنحبها<small>اختاري اللي مش بيتاكل عندكم، والأكلات اللي فيها مش هتظهر خالص</small></p>
+    <div class="chips" id="dis"></div>
+  </div>
+  <div class="card">
+    <p class="q">إعدادات صغيرة</p>
+    <label class="f" for="sName">اسمك (عشان أسلّم عليكي)</label>
+    <input type="text" id="sName" maxlength="20">
+    <label class="f" for="sRam">وضع رمضان</label>
+    <select id="sRam"><option value="auto">تلقائي (يشتغل لوحده في رمضان)</option><option value="on">شغال دلوقتي</option><option value="off">مقفول</option></select>
+    <label class="f" for="sSex">نكلمك إزاي؟</label>
+    <select id="sSex"><option value="f">أنثى</option><option value="m">ذكر</option></select>
+    <label class="f" for="sTheme">شكل الألوان</label>
+    <select id="sTheme"><option value="auto">زي الموبايل</option><option value="light">فاتح</option><option value="dark">غامق</option></select>
+    <label class="f" for="sPpl">بنطبخ عادةً لكام فرد؟</label>
+    <select id="sPpl"><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option><option value="5">٥</option><option value="6">٦</option><option value="7">٧</option><option value="8">٨</option><option value="10">١٠</option><option value="12">١٢</option></select>
+    <label class="f" for="sPhone">رقم واتساب اللي هتبعتي له (اختياري)</label>
+    <input type="tel" id="sPhone" inputmode="tel" placeholder="2010xxxxxxxx" dir="ltr">
+    <p class="hint">بالكود الدولي من غير +. لو سبتيه فاضي، واتساب هيسألك تبعتي لمين.</p>
+    <p class="hint">بيتحفظ لوحده أول ما تغيّري.</p>
+    <details style="margin-top:14px"><summary>نسخة احتياطية</summary>
+      <p class="hint">احفظي ملف فيه كل حاجة (أكلاتك، المفضلة، المخزن، الإعدادات)، عشان لو غيرتي الموبايل أو اتمسح المتصفح.</p>
+      <div class="row"><button class="btn sage" id="bkSave">احفظي نسخة</button><button class="btn ghost" id="bkLoad">رجّعي من ملف</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </details>
+    <details style="margin-top:14px"><summary>ابدئي من جديد</summary><p class="hint">بيمسح كل حاجة على الموبايل ده (أكلاتك، المفضلة، السجل، الإعدادات). احفظي نسخة الأول لو محتاجاها.</p><div class="row"><button class="btn ghost" id="wipeLog">امسحي السجل بس</button><button class="btn ghost" id="wipeAll">امسحي كل حاجة</button></div></details>
+    <details style="margin-top:14px"><summary>إحصائيات الاستخدام</summary><ul class="list" id="stats"></ul></details>
+    <p class="hint">كل حاجة متسجلة على الموبايل ده بس. ضيفي الصفحة للشاشة الرئيسية من قايمة المتصفح عشان تفتح زي التطبيق.</p>
+  </div>
+</section>
+</div>
+
+<nav role="tablist">
+  <button class="tab" role="tab" data-t="ask" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 11h16M5 11a7 7 0 0 0 14 0M9 4c0 2 2 2 2 4M13 4c0 2 2 2 2 4"/></svg>اقترحلي</button>
+  <button class="tab" role="tab" data-t="week" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>الأسبوع</button>
+  <button class="tab" role="tab" data-t="wheel" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>العجلة</button>
+  <button class="tab" role="tab" data-t="feast" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M3 13h2M19 13h2M12 3v3M8 4l1 2M16 4l-1 2"/></svg>عزومة</button>
+  <button class="tab" role="tab" data-t="mine" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>القاموس</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="pop" id="kit" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="kT">
+  <p class="why" id="kStep"></p><h2 id="kT" style="margin:0"></h2><div class="kbar"><i id="kBar"></i></div>
+  <div class="kbody" id="kBody"></div>
+  <div class="krow" id="kNav"></div>
+  <button class="klater" id="kLater">اقفلي وكمّلي بعدين</button>
+</div></div>
+<div class="pop" id="waRev" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="wrT">
+  <p class="q" id="wrT">راجعي قبل ما تبعتي<small>عدّلي الكمية زي ما انتي عايزة، أو امسحي اللي مش محتاجاه.</small></p>
+  <div id="wrList"></div>
+  <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
+  <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+</div></div>
+<div class="pop" id="nameAsk" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="naT">
+  <p class="q" id="naT">أهلًا وسهلًا 🌿<small>اسمك إيه عشان أسلّم عليك؟</small></p>
+  <input type="text" id="naIn" maxlength="20" placeholder="اسمك" autocomplete="given-name">
+  <div class="chips" id="naSex" style="margin:14px 0 4px"><button class="chip" data-sx="f" aria-pressed="true">أنثى</button><button class="chip" data-sx="m" aria-pressed="false">ذكر</button></div>
+  <div class="row"><button class="btn" id="naOk">يلا بينا</button><button class="btn ghost" id="naSkip">بعدين</button></div>
+  <button class="lnk" id="naBk" style="margin-top:10px;min-height:40px">عندي نسخة قديمة من التطبيق، رجّعيها</button>
+</div></div>
+
+<!--@data-->
+<!--@code-->
+</body>
+</html>

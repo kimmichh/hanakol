@@ -1,15 +1,21 @@
-// Integrity of the recipe tables embedded in index.html. No browser needed.
+// Integrity of the recipe tables in src/data. No browser needed.
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const table = id => html
-  .match(new RegExp(`<script type="text/plain" id="${id}">([\\s\\S]*?)</script>`))[1]
-  .trim().split('\n').map(l => l.split('|'));
+const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+const table = id =>
+  src(`data/${id}.txt`)
+    .trim()
+    .split('\n')
+    .map(l => l.split('|'));
 
-const cat = table('cat'), qty = table('qty'), data = table('data');
-const sweets = table('sweets'), drinks = table('drinks'), tips = table('tips');
+const cat = table('cat'),
+  qty = table('qty'),
+  data = table('dishes');
+const sweets = table('sweets'),
+  drinks = table('drinks'),
+  tips = table('tips');
 const recipes = [
   ...data.map(f => ({ n: f[0], t: f[2], ing: f[5], st: f[6] })),
   ...sweets.map(f => ({ n: f[0], t: f[1], ing: f[2], st: f[3] })),
@@ -20,11 +26,17 @@ const bare = s => s.replace(/\s*\([^)]*\)/g, '').trim();
 const lines = Object.fromEntries(qty.map(([n, r]) => [n, r.split('؛ ').map(x => x.replace(/^(- |\d+(\.\d+)? )/, ''))]));
 const dups = a => a.filter((x, i) => a.indexOf(x) !== i);
 // Text of a `const NAME=...;` declaration, for the lists that live in code.
-const source = name => html.match(new RegExp(`^const ${name}=[\\s\\S]*?;$`, 'm'))[0];
+const source = name => src('engines/feast.js').match(new RegExp(`^const ${name} = [\\s\\S]*?;$`, 'm'))[0];
 const quoted = s => [...s.matchAll(/'([^']+)'/g)].map(m => m[1]);
 
 test('every row has the right number of fields', () => {
-  for (const [rows, n] of [[cat, 3], [qty, 2], [data, 7], [sweets, 4], [drinks, 5]])
+  for (const [rows, n] of [
+    [cat, 3],
+    [qty, 2],
+    [data, 7],
+    [sweets, 4],
+    [drinks, 5],
+  ])
     expect(rows.filter(f => f.length !== n)).toEqual([]);
   expect(tips.filter(f => f.length < 3)).toEqual([]);
 });
@@ -49,17 +61,25 @@ test('every recipe has steps, ingredients and quantities', () => {
 });
 
 test('every listed ingredient has a quantity line', () => {
-  const missing = recipes.flatMap(r => r.ing.split('، ')
-    .filter(i => !lines[r.n].some(l => l.includes(bare(i)))).map(i => `${r.n}: ${i}`));
+  const missing = recipes.flatMap(r =>
+    r.ing
+      .split('، ')
+      .filter(i => !lines[r.n].some(l => l.includes(bare(i))))
+      .map(i => `${r.n}: ${i}`),
+  );
   expect(missing).toEqual([]);
 });
 
 test('every quantity line names an ingredient with a shopping category', () => {
   const known = new Set(cat.map(f => f[0]));
-  const bad = Object.entries(lines).flatMap(([n, ls]) => ls.filter(l => {
-    const w = bare(l).split(' ');
-    return !w.some((_, i) => known.has(w.slice(i).join(' ')));
-  }).map(l => `${n}: ${l}`));
+  const bad = Object.entries(lines).flatMap(([n, ls]) =>
+    ls
+      .filter(l => {
+        const w = bare(l).split(' ');
+        return !w.some((_, i) => known.has(w.slice(i).join(' ')));
+      })
+      .map(l => `${n}: ${l}`),
+  );
   expect(bad).toEqual([]);
 });
 

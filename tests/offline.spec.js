@@ -6,7 +6,10 @@ let site;
 test.beforeEach(async ({ page }) => {
   site = await startServer();
   await page.goto(site.url);
-  await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+  });
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.reload();
 });

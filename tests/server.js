@@ -5,8 +5,11 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
 };
 
 function startServer(port = 0) {
@@ -28,11 +31,17 @@ function startServer(port = 0) {
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(port, '127.0.0.1', () => resolve({
-      state,
-      url: `http://localhost:${server.address().port}/`,
-      stop: () => new Promise(done => { server.close(done); server.closeAllConnections(); }),
-    }));
+    server.listen(port, '127.0.0.1', () =>
+      resolve({
+        state,
+        url: `http://localhost:${server.address().port}/`,
+        stop: () =>
+          new Promise(done => {
+            server.close(done);
+            server.closeAllConnections();
+          }),
+      }),
+    );
   });
 }
 
