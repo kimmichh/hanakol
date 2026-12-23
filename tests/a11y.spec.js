@@ -1,0 +1,54 @@
+// Automatic accessibility rules on every screen, plus what they cannot see.
+const { default: AxeBuilder } = require('@axe-core/playwright');
+const { test, expect, openTab } = require('./fixtures');
+
+for (const colorScheme of ['light', 'dark'])
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } });
+    test('every screen passes the accessibility rules', async ({ app }) => {
+      const problems = [];
+      const scan = async screen => {
+        await app.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
+        const { violations } = await new AxeBuilder({ page: app }).analyze();
+        violations.forEach(v => v.nodes.forEach(n => problems.push(`${screen}: ${v.id} ${n.target}`)));
+      };
+      await scan('name');
+      await app.fill('#naIn', 'منى');
+      await app.click('#naOk');
+      await app.click('#go');
+      await scan('suggestion');
+      await app.click('#result [data-cook]');
+      await scan('cooking');
+      await openTab(app, 'week');
+      await app.click('#wkNew');
+      await scan('week');
+      await app.click('#kitOpen');
+      await scan('kitchen');
+      await app.click('#kLater');
+      await openTab(app, 'wheel');
+      await app.click('#spin');
+      await expect(app.locator('#wres')).toBeVisible();
+      await scan('wheel');
+      await openTab(app, 'feast');
+      await app.click('#feastGo');
+      await scan('feast');
+      await openTab(app, 'mine');
+      await app.evaluate(() => document.querySelectorAll('#v-mine details').forEach(d => (d.open = true)));
+      await scan('dictionary');
+      expect(problems).toEqual([]);
+    });
+  });
+
+test('the picked dish is announced', async ({ home }) => {
+  await home.click('#go');
+  await expect(home.locator('#say')).toHaveText(await home.locator('#result h2').innerText());
+});
+
+test('nothing is cut off sideways on a small phone with large text', async ({ home }) => {
+  await home.setViewportSize({ width: 320, height: 640 });
+  await home.addStyleTag({ content: '.chip,.btn,p,li,label,small,input,select{font-size:24px!important}' });
+  for (const t of ['ask', 'week', 'wheel', 'feast', 'mine']) {
+    await openTab(home, t);
+    expect([t, await home.evaluate(() => document.documentElement.scrollWidth)]).toEqual([t, 320]);
+  }
+});
