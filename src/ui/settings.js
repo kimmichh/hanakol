@@ -32,18 +32,16 @@ function saveSettings(e) {
       return;
     }
   }
-  prefs = {
-    ...prefs,
+  setPrefs({
     sex: sx,
     skipName: true,
     name: $('#sName').value.trim().slice(0, 20),
     ppl: +$('#sPpl').value || 4,
     ram: $('#sRam').value,
     theme: $('#sTheme').value,
-  };
+  });
   applyRam();
   applyTheme();
-  store('prefs', prefs);
   if (sx !== sx0) {
     save();
     location.reload();

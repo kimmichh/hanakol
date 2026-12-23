@@ -10,7 +10,8 @@ const code = modules
   .map(m => fs.readFileSync(path.join(SRC, m.file), 'utf8'))
   .join('\n');
 
-function boot({ saved = {}, now = '2026-12-26T12:00:00+02:00' } = {}) {
+// `edit(table name, text)` can change a recipe table before the app reads it.
+function boot({ saved = {}, edit = (id, text) => text, now = '2026-12-26T12:00:00+02:00' } = {}) {
   const store = new Map(
     Object.entries(saved).map(([k, v]) => ['hnakl.' + k, typeof v === 'string' ? v : JSON.stringify(v)]),
   );
@@ -33,7 +34,10 @@ function boot({ saved = {}, now = '2026-12-26T12:00:00+02:00' } = {}) {
       setItem: (k, v) => void store.set(k, String(v)),
       removeItem: k => void store.delete(k),
     },
-    document: { getElementById: id => ({ textContent: fs.readFileSync(path.join(SRC, 'data', id + '.txt'), 'utf8') }) },
+    Intl,
+    document: {
+      getElementById: id => ({ textContent: edit(id, fs.readFileSync(path.join(SRC, 'data', id + '.txt'), 'utf8')) }),
+    },
   });
   vm.runInContext(code, context);
   const run = (src, ...args) => {

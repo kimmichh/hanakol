@@ -632,7 +632,7 @@ ol {
 .chip.sh {
   font-size: 15px;
   padding: 6px 14px;
-  min-height: 40px;
+  min-height: 44px;
 }
 .chip.sh small {
   color: var(--acct);
@@ -655,7 +655,7 @@ details.have .chip.sh {
 .chips.ing .chip {
   font-size: 15px;
   padding: 7px 14px;
-  min-height: 40px;
+  min-height: 44px;
 }
 .chips.ing .chip[aria-pressed='true'] {
   background: var(--rose);
@@ -769,7 +769,7 @@ nav {
   fill: none;
   stroke-width: 1.8;
 }
-.tab[aria-selected='true'] {
+.tab[aria-current] {
   color: var(--acct);
   background: var(--bg);
 }
@@ -1117,7 +1117,7 @@ textarea {
   color: var(--soft);
   font: inherit;
   font-size: 14px;
-  min-height: 40px;
+  min-height: 44px;
   cursor: pointer;
   margin-top: 4px;
 }
@@ -1143,7 +1143,7 @@ textarea {
   gap: 6px;
 }
 .rate-sm .chip {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   font-size: 14px;
 }
@@ -1191,9 +1191,6 @@ textarea {
   text-decoration: none;
 }
 #mealChips {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
   gap: 6px;
 }
 @media (max-width: 380px) {
@@ -1220,7 +1217,8 @@ textarea {
   justify-content: center;
   text-align: center;
   font-size: 14px;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min-content;
 }
 details summary {
   cursor: pointer;
@@ -1228,4 +1226,22 @@ details summary {
   min-height: 44px;
   display: flex;
   align-items: center;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.upd {
+  position: fixed;
+  inset: calc(12px + env(safe-area-inset-top)) 16px auto;
+  width: auto;
+  max-width: 480px;
+  margin: 0 auto;
+  z-index: 6;
 }

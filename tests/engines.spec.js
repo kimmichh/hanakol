@@ -129,10 +129,53 @@ test('feast: a full menu, shopping list and timeline for every style and size', 
   expect(bad).toEqual([]);
 });
 
-test('season: Ramadan mode turns on by itself in 2027 and can be forced', () => {
-  expect(boot({ now: '2027-02-20T12:00:00+02:00' })('() => isRam()')).toBe(true);
-  expect(boot({ now: '2027-04-20T12:00:00+02:00' })('() => isRam()')).toBe(false);
-  expect(boot({ saved: { prefs: { ram: 'on' } } })('() => isRam()')).toBe(true);
+test('feast: never puts a disliked or hidden salad on the table', () => {
+  const run = boot({ saved: { dislike: ['بتنجان'], hidden: ['b:حمص بالطحينة'] } });
+  const seen = run(`() => { const out = new Set();
+    for (let i = 0; i < 100; i++) { rollAll(); roll('sal1'); menu.sal.forEach(x => out.add(x)) }
+    return [...out] }`);
+  expect(seen.length).toBeGreaterThan(3);
+  expect(seen).not.toContain('بابا غنوج');
+  expect(seen).not.toContain('حمص بالطحينة');
+});
+
+test('season: Ramadan turns on by itself every year and can be forced', () => {
+  const ram = (day, prefs = {}) => boot({ now: day + 'T12:00:00+02:00', saved: { prefs } })('() => isRam()');
+  for (const [day, on] of [
+    ['2027-02-07', false],
+    ['2027-02-08', true],
+    ['2027-03-09', true],
+    ['2027-03-10', false],
+    ['2028-01-27', false],
+    ['2028-02-10', true],
+    ['2030-01-20', true],
+    ['2030-12-28', true],
+    ['2030-06-01', false],
+  ])
+    expect([day, ram(day)]).toEqual([day, on]);
+  expect(ram('2027-06-01', { ram: 'on' })).toBe(true);
+  expect(ram('2027-02-20', { ram: 'off' })).toBe(false);
+});
+
+test('catalog: renaming a recipe keeps favourites, history, ratings and the saved feast', () => {
+  const edit = (id, text) =>
+    id === 'dishes'
+      ? text.replace(/^كشري\|/m, 'كشري مصري=كشري|')
+      : id === 'sweets'
+        ? text.replace(/^بسبوسة\|/m, 'بسبوسة بيتي=بسبوسة|')
+        : text;
+  const feast = { at: '2026-12-25', fz: {}, m1: 'b:كشري', m2: null, rice: null, sweet: 'بسبوسة', sal: [] };
+  const run = boot({ edit, saved: { fav: ['b:كشري'], rate: { 'b:كشري': 1 }, feast } });
+  expect(run(`() => fav.map(id => byId(id).n)`)).toEqual(['كشري مصري']);
+  expect(run(`() => rate[byName('كشري مصري').id]`)).toBe(1);
+  expect(run(`() => ingOf(byName('كشري مصري'), 4).length`)).toBeGreaterThan(3);
+  expect(run(`() => { loadFeast(); return [menu.m1.n, menu.sweet] }`)).toEqual(['كشري مصري', 'بسبوسة بيتي']);
+});
+
+test('catalog: a custom dish with unexpected fields does not break anything', () => {
+  const run = boot({ saved: { custom: [{ id: 'u1', n: 'أكلتي', ing: ['2 كوباية رز'], st: [], q: 'x' }] } });
+  expect(run(`() => ingOf(byId('u1'), 8)`)).toHaveLength(1);
+  expect(run(`() => shopItems([byId('u1')]).length`)).toBeGreaterThan(-1);
 });
 
 test('language: address follows the chosen gender', () => {

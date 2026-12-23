@@ -387,7 +387,7 @@ function shopItems(days) {
   };
   days.filter(Boolean).forEach(d => {
     const nn = d._n || n;
-    if (QTY[d.n] && !(d.id && d.id[0] === 'u')) QTY[d.n].forEach(x => add(x.r, x.q, nn));
+    if (d.q) d.q.forEach(x => add(x.r, x.q, nn));
     else d.ing.forEach(w => add(w.trim(), null, nn));
   });
   return Object.values(M);

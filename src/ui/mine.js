@@ -34,8 +34,7 @@ let delStack = [];
 const purgeRefs = () => {
   const gone = delStack.filter(d => d.id[0] === 'u').map(d => d.id);
   if (!gone.length) return;
-  fav = fav.filter(x => !gone.includes(x));
-  store('fav', fav);
+  dropFavourites(gone);
   gone.forEach(id => delete rate[id]);
   store('rate', rate);
   setHist(hist.filter(h => !gone.includes(h.id)));
@@ -52,14 +51,7 @@ $('#mine').addEventListener('click', e => {
   const d = dishes.find(x => x.id === b.dataset.del) || custom.find(x => x.id === b.dataset.del);
   if (!d) return;
   delStack.push(d);
-  if (d.id[0] === 'u') {
-    custom = custom.filter(x => x.id !== d.id);
-    store('custom', custom);
-  } else {
-    if (!hidden.includes(d.id)) hidden.push(d.id);
-    store('hidden', hidden);
-  }
-  rebuild();
+  removeDish(d);
   renderMine();
   renderLog();
   drawWheel();
@@ -92,18 +84,11 @@ $('#toast').addEventListener('click', e => {
     return;
   }
   if (e.target.id === 'undo' && delStack.length) {
-    delStack.forEach(d => {
-      if (d.id[0] === 'u') {
-        if (!custom.some(x => x.id === d.id)) custom.unshift(d);
-      } else hidden = hidden.filter(x => x !== d.id);
-    });
-    store('custom', custom);
-    store('hidden', hidden);
+    bringBackDishes(delStack);
     delStack = [];
     const t = $('#toast');
     t._undo = 0;
     clearTimeout(t._t);
-    rebuild();
     renderMine();
     renderLog();
     drawWheel();
@@ -235,9 +220,7 @@ $('#reset').addEventListener('click', e => {
     setTimeout(() => (e.target.textContent = 'رجّعي كل الأكلات اللي اتشالت'), 3000);
     return;
   }
-  hidden = [];
-  store('hidden', hidden);
-  rebuild();
+  unhideAll();
   renderMine();
   drawWheel();
   toast('رجعت كل الأكلات');

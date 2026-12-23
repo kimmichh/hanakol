@@ -4,7 +4,9 @@ function show(t) {
   if (t === 'mine') renderLog();
   if (t === 'week') renderWeek();
   if (t === 'mine') renderStats();
-  $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  $$('.tab').forEach(b =>
+    b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
+  );
   ['ask', 'week', 'wheel', 'feast', 'mine'].forEach(v => ($('#v-' + v).hidden = v !== t));
   {
     const v = $('#v-' + t);

@@ -8,13 +8,13 @@ const { modules, tables, paths, reviewers } = require('../src/modules');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 // Writes from ui into engine state that predate the rule. The number may only go down.
-const MAX_FOREIGN_WRITES = 12;
+const MAX_FOREIGN_WRITES = 0;
 
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 
 const LANGUAGE = new Set(
-  'Array Boolean Date Error Infinity JSON Map Math NaN Number Object Promise RegExp Set String Symbol decodeURIComponent encodeURIComponent isNaN parseFloat parseInt undefined'.split(
+  'Array Boolean Date Error Infinity Intl JSON Map Math NaN Number Object Promise RegExp Set String Symbol decodeURIComponent encodeURIComponent isNaN parseFloat parseInt undefined'.split(
     ' ',
   ),
 );

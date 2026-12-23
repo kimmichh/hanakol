@@ -23,10 +23,10 @@ function dishHTML(d, ctx) {
   return `<p class="why">${d.kind ? (d.kind === 'sw' ? 'حاجة حلوة تفرّح' : 'مشروب يروّق') : ctx === 'ask' ? esc(why(d)) : ctx === 'spin' ? 'العجلة اختارت يا ' + esc(CHEF()) : 'العجلة اختارت'}</p><div class="ttl"><h2>${esc(d.n)}</h2><button class="heart" data-fav="${esc(d.id)}" aria-pressed="${fv}" aria-label="${fv ? 'شيليها من المفضلة' : 'ضيفيها للمفضلة'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div><div class="meta">${tags}</div>
   ${d.kind ? '' : `<p class="amt"><b>يمشي معاها:</b> ${esc(pair(d))}</p>`}${isRam() && ctx === 'ask' && ans.meal === 'g' ? ramTable() : ''}
   <h3>${d.kind === 'dr' ? 'بنعمل لـ' : 'بنطبخ لـ'}</h3><div class="chips ppl">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button class="chip" data-ppl="${n}" aria-pressed="${n === prefs.ppl}">${NP(n)}</button>`).join('')}</div>
-  ${!QTY[d.n] && !(d.ing.length && d.ing[0]) && amounts(d, prefs.ppl).length ? `<p class="amt"><b>تقريبًا:</b> ${amounts(d, prefs.ppl).map(esc).join('، ')}</p>` : ''}
+  ${!d.q && !(d.ing.length && d.ing[0]) && amounts(d, prefs.ppl).length ? `<p class="amt"><b>تقريبًا:</b> ${amounts(d, prefs.ppl).map(esc).join('، ')}</p>` : ''}
   ${
     d.ing.length && d.ing[0]
-      ? `<h3>هتحتاجي${QTY[d.n] || (d.id && d.id[0] === 'u') ? ' لـ' + NP(prefs.ppl || 4) : ''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتيه على واتساب.</p><div class="chips ing">${ingOf(
+      ? `<h3>هتحتاجي${d.q || (d.id && d.id[0] === 'u') ? ' لـ' + NP(prefs.ppl || 4) : ''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتيه على واتساب.</p><div class="chips ing">${ingOf(
           d,
         )
           .map((x, i) => `<button class="chip" data-miss="${i}" aria-pressed="${mis.includes(i)}">${esc(x)}</button>`)

@@ -37,3 +37,31 @@ test('opening another file does not replace the saved app', async ({ page }) => 
   await page.goto(site.url);
   await expect(page.locator('h1')).toContainText('هناكل ايه');
 });
+
+test('a slow network opens the saved app, then offers the new version', async ({ page }) => {
+  site.state.delay = 5000;
+  site.state.extra = '<p id="new"></p>';
+  await page.goto(site.url, { waitUntil: 'commit' });
+  await expect(page.locator('h1')).toContainText('هناكل ايه');
+  await expect(page.locator('#new')).toHaveCount(0);
+  await expect(page.locator('#upd')).toBeVisible({ timeout: 10_000 });
+  site.state.delay = 0;
+  await page.fill('#naIn', 'منى');
+  await page.click('#naOk');
+  await page.click('#upd');
+  await expect(page.locator('#new')).toHaveCount(1);
+  await expect(page.locator('#upd')).toBeHidden();
+});
+
+test('an app left open finds a new version when the user comes back', async ({ page }) => {
+  site.state.extra = '<p id="new"></p>';
+  const back = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await back();
+  await expect(page.locator('#upd')).toBeHidden();
+  await page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 7 * 36e5;
+  });
+  await back();
+  await expect(page.locator('#upd')).toBeVisible();
+});

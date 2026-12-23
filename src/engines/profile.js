@@ -14,3 +14,7 @@ const PH = () => {
   else if (/^1[0125]\d{8}$/.test(p)) p = '20' + p;
   return /^[1-9]\d{9,14}$/.test(p) && !/^20(?!1[0125]\d{8}$)/.test(p) ? p : '';
 };
+function setPrefs(change) {
+  prefs = { ...prefs, ...change };
+  store('prefs', prefs);
+}

@@ -9,8 +9,8 @@ Read `VISION.md` and `ARCHITECTURE.md` first. They decide when something is uncl
 
 ## What matters here
 
-- A dish needs a row in `dishes`, a row in `qty` (for 4 people) and a row in `cat` for each new ingredient. The three must name the ingredient the same way, and the steps must match them too.
-- Ids come from names. Never rename a recipe without adding the old/new pair to `RN` in `src/core/storage.js`, applying the same rename in the tables and the lists in `engines/feast.js`.
+- A dish is one row in `dishes`, with quantities for 4 people, and a row in `cat` for each new ingredient. Ingredients, quantities and `cat` must name things the same way, and the steps must match them too.
+- To rename a recipe write `new name=first name` in its table. The part after `=` is its id for good: never drop or change it. Update the lists in `engines/feast.js` through the feast agent.
 - Do not invent recipes to fill gaps. State where quantities and times came from, and mark anything nobody has cooked as unverified in your report.
 - Food safety beats taste: check cooking times for chicken, minced meat, fish and eggs, and fridge times for anything prepared ahead.
 

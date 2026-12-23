@@ -17,7 +17,7 @@ function restore() {
   if (!S) return;
   if (S.day === today()) {
     Object.assign(ans, S.ans || {});
-    shown = SA(S.shown || []);
+    setShown(SA(S.shown || []));
     if (isObj(S.missing))
       for (const k in S.missing) if (Array.isArray(S.missing[k])) missing[k] = S.missing[k].filter(Number.isInteger);
     for (const g of ['meal', 'time', 'mood'])

@@ -128,21 +128,17 @@ function lineUse(x, n) {
   return [st.k, ((x.q * n) / 4) * f];
 }
 function useOf(d, n) {
-  const Q = QTY[d.n];
-  if (!Q) return {};
   const out = {};
-  Q.forEach(x => {
+  (d.q || []).forEach(x => {
     const u = lineUse(x, n);
     if (u) out[u[0]] = (out[u[0]] || 0) + u[1];
   });
   return out;
 }
 function shortOf(d, n) {
-  const Q = QTY[d.n];
-  if (!Q || (d.id && d.id[0] === 'u')) return [];
   const need = {},
     idx = {};
-  Q.forEach((x, i) => {
+  (d.q || []).forEach((x, i) => {
     const u = lineUse(x, n);
     if (u) {
       need[u[0]] = (need[u[0]] || 0) + u[1];

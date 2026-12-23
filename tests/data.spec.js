@@ -11,18 +11,21 @@ const table = id =>
     .map(l => l.split('|'));
 
 const cat = table('cat'),
-  qty = table('qty'),
+  sides = table('sides'),
   data = table('dishes');
 const sweets = table('sweets'),
   drinks = table('drinks'),
   tips = table('tips');
+// A renamed recipe is `new name=first name`.
+const name = f => f[0].split('=')[0];
 const recipes = [
-  ...data.map(f => ({ n: f[0], t: f[2], ing: f[5], st: f[6] })),
-  ...sweets.map(f => ({ n: f[0], t: f[1], ing: f[2], st: f[3] })),
-  ...drinks.map(f => ({ n: f[0], t: f[1], ing: f[3], st: f[4] })),
+  ...data.map(f => ({ n: name(f), t: f[2], ing: f[5], st: f[6], q: f[7] })),
+  ...sweets.map(f => ({ n: name(f), t: f[1], ing: f[2], st: f[3], q: f[4] })),
+  ...drinks.map(f => ({ n: name(f), t: f[1], ing: f[3], st: f[4], q: f[5] })),
 ];
 const names = new Set(recipes.map(r => r.n));
 const bare = s => s.replace(/\s*\([^)]*\)/g, '').trim();
+const qty = [...recipes.map(r => [r.n, r.q]), ...sides];
 const lines = Object.fromEntries(qty.map(([n, r]) => [n, r.split('؛ ').map(x => x.replace(/^(- |\d+(\.\d+)? )/, ''))]));
 const dups = a => a.filter((x, i) => a.indexOf(x) !== i);
 // Text of a `const NAME=...;` declaration, for the lists that live in code.
@@ -32,10 +35,10 @@ const quoted = s => [...s.matchAll(/'([^']+)'/g)].map(m => m[1]);
 test('every row has the right number of fields', () => {
   for (const [rows, n] of [
     [cat, 3],
-    [qty, 2],
-    [data, 7],
-    [sweets, 4],
-    [drinks, 5],
+    [sides, 2],
+    [data, 8],
+    [sweets, 5],
+    [drinks, 6],
   ])
     expect(rows.filter(f => f.length !== n)).toEqual([]);
   expect(tips.filter(f => f.length < 3)).toEqual([]);
@@ -44,6 +47,8 @@ test('every row has the right number of fields', () => {
 test('names are unique', () => {
   expect(dups(recipes.map(r => r.n))).toEqual([]);
   expect(dups(qty.map(f => f[0]))).toEqual([]);
+  // a new recipe must not take over the id of a renamed one
+  expect(dups([...data, ...sweets, ...drinks].map(f => f[0].split('=').pop()))).toEqual([]);
   expect(dups(cat.map(f => f[0]))).toEqual([]);
 });
 

@@ -139,12 +139,7 @@ document.addEventListener('click', e => {
     g = b.dataset.loosen,
     r = $('#result');
   if (g === 'again') {
-    if (k === 'sw') shownSw = [];
-    else if (k === 'dr') shownDr = [];
-    else {
-      const p = askPool().map(d => d.id);
-      shown = shown.filter(id => !p.includes(id));
-    }
+    forgetShown(k);
   } else {
     const key = LOOSE[k][g][0];
     ans[key] = Array.isArray(ans[key]) ? [] : null;

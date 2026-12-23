@@ -8,9 +8,11 @@
     "format": "prettier --write .",
     "test": "prettier --check . && npm run check && playwright test",
     "test:data": "playwright test tests/data.spec.js",
-    "test:engines": "playwright test tests/engines.spec.js"
+    "test:engines": "playwright test tests/engines.spec.js",
+    "test:a11y": "playwright test tests/a11y.spec.js"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.63.0",
     "acorn": "^8.19.2",
     "eslint-scope": "^8.4.0",

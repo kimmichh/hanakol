@@ -53,6 +53,8 @@ const fz = { guests: 8, fstyle: 'mix' };
 let menu = null;
 const fishOff = () => dislike.some(w => w === 'سمك' || w === 'جمبري');
 const okD = n => !!byName(n);
+// Salads this home eats: no hidden dish and nothing with a disliked ingredient.
+const salads = () => SALADS.filter(x => okD(x) || SIDES[x]);
 const RICEY = d => d && /مندي|برياني|كبسة|فتة|مقلوبة|فريك|صيادية|رز/.test(d.n);
 function fPools() {
   const s = fz.fstyle,
@@ -94,14 +96,14 @@ function roll(k) {
   if (k === 'sweet') menu.sweet = pickS(SWEETS);
   if (k === 'sal') {
     const base = fz.fstyle === 'سمك' ? ['طحينة'] : [];
-    const rest = SALADS.filter(x => !base.includes(x) && (x === 'طحينة' || okD(x) || QTY[x])).sort(
-      () => Math.random() - 0.5,
-    );
+    const rest = salads()
+      .filter(x => !base.includes(x))
+      .sort(() => Math.random() - 0.5);
     menu.sal = base.concat(rest).slice(0, 3);
   }
   if (/^sal\d$/.test(k)) {
     const i = +k[3],
-      q = SALADS.filter(x => !menu.sal.includes(x));
+      q = salads().filter(x => !menu.sal.includes(x));
     if (q.length) menu.sal[i] = rnd(q);
   }
 }
@@ -110,7 +112,7 @@ const rollAll = () => {
   ['m1', 'm2', 'side', 'rice', 'soup', 'sal', 'sweet'].forEach(roll);
   if (menu.rice === undefined) menu.rice = null;
 };
-const fRice = n => byName(n) || { n, id: 'x:' + n, ing: [], tg: [], t: 2 };
+const fRice = n => byName(n) || { n, id: 'x:' + n, q: SIDES[n], ing: [], tg: [], t: 2 };
 function fParts() {
   const n = fz.guests,
     mains = [menu.m1, menu.m2].filter(Boolean),
@@ -121,7 +123,7 @@ function fParts() {
   if (menu.soup) P.push({ ...menu.soup, _n: n * 0.8 });
   if (menu.rice) P.push({ ...fRice(menu.rice), _n: n * 0.8 });
   (menu.sal || []).forEach(x => P.push({ ...fRice(x), _n: n * 0.5 }));
-  const sw = SW.find(x => x.n === menu.sweet);
+  const sw = sweetByName(menu.sweet);
   if (sw) P.push({ ...sw, _n: n * 0.5 });
   return P;
 }
@@ -142,7 +144,7 @@ function fPlan() {
     L = [];
   const mar = mains.filter(d => !d.tg.includes('سمك') && /تبّلي|تبلي|تتبيل/.test(d.st.join(' '))).map(d => d.n),
     fmar = mains.filter(d => d.tg.includes('سمك') && /تبّلي|تبلي|تتبيل/.test(d.st.join(' '))).map(d => d.n),
-    sw = SW.find(x => x.n === menu.sweet),
+    sw = sweetByName(menu.sweet),
     roll2 = menu.side && /محشي|ورق عنب|رقاق/.test(menu.side.n);
   L.push('قبلها بيومين: اشتري البقالة والعطارة' + (meat ? '، واللحمة والفراخ وخليهم في التلاجة' : '') + '.');
   const d1 = [];
@@ -195,9 +197,9 @@ function loadFeast() {
     m2: F.m2 ? byId(F.m2) : null,
     side: F.side ? byId(F.side) : null,
     soup: F.soup ? byId(F.soup) : null,
-    rice: F.rice || null,
-    sweet: SWEETS.includes(F.sweet) ? F.sweet : null,
-    sal: Array.isArray(F.sal) ? F.sal.filter(x => SALADS.includes(x)) : [],
+    rice: F.rice ? (byName(F.rice) || { n: F.rice }).n : null,
+    sweet: (sweetByName(F.sweet) || {}).n || null,
+    sal: Array.isArray(F.sal) ? F.sal.map(x => (byName(x) || { n: x }).n).filter(x => salads().includes(x)) : [],
   };
   let fixed = 0;
   if (!menu.m1) {
@@ -221,4 +223,8 @@ function loadFeast() {
   }
   if (menu.sal.length < 3) roll('sal');
   return menu.m1 ? fixed : -1;
+}
+function clearFeast() {
+  menu = null;
+  saveFeast();
 }

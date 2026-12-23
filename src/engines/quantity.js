@@ -1,11 +1,3 @@
-const QTY = {};
-table('qty').forEach(l => {
-  const [n, r] = l.split('|');
-  QTY[n] = r.split('؛ ').map(x => {
-    const m = x.match(/^(\d+(?:\.\d+)?) (.*)$/);
-    return m ? { q: +m[1], r: m[2] } : { q: null, r: x.replace(/^- /, '') };
-  });
-});
 const NP = n => (n === 1 ? 'فرد واحد' : n === 2 ? 'فردين' : AD(n) + ' ' + (n >= 3 && n <= 10 ? 'أفراد' : 'فرد'));
 const SSU = {
   كوباية: 'كوباية',
@@ -142,17 +134,12 @@ function fw(n) {
   return AD(w) + (fr ? ' و' + fr : '');
 }
 function ingOf(d, n) {
-  const Q = d.id && d.id[0] === 'u' ? null : QTY[d.n];
-  if (!Q) {
-    if (d.id && d.id[0] === 'u') {
-      const b = d.pp || 4,
-        m = n || prefs.ppl || 4;
-      return b === m ? d.ing : d.ing.map(x => SS(x, (4 * m) / b));
-    }
-    return d.ing;
-  }
   n = n || prefs.ppl || 4;
-  return Q.map(x => (x.q == null ? x.r + ' (على حسب الدوق)' : fq((x.q * n) / 4, x.r)));
+  if (!d.q) {
+    const b = d.pp || 4;
+    return b === n ? d.ing : d.ing.map(x => SS(x, (4 * n) / b));
+  }
+  return d.q.map(x => (x.q == null ? x.r + ' (على حسب الدوق)' : fq((x.q * n) / 4, x.r)));
 }
 const PER = {
   فراخ: [250, 'جم فراخ'],

@@ -21,12 +21,12 @@ const modules = [
   engine('season', 'suggestions', ['profile']),
   engine('tips', 'recipes'),
   engine('suggest', 'suggestions', ['catalog', 'history']),
-  engine('pantry', 'kitchen', ['profile', 'quantity']),
+  engine('pantry', 'kitchen', ['profile']),
   engine('planner', 'week-planner', ['catalog', 'history', 'suggest']),
   engine('stock', 'kitchen', ['planner']),
   engine('shopping', 'shopping', ['profile', 'catalog', 'quantity', 'pantry', 'planner', 'stock']),
   engine('kitchen', 'kitchen', ['catalog', 'suggest', 'pantry', 'planner', 'stock', 'shopping']),
-  engine('feast', 'feast', ['catalog', 'quantity', 'shopping']),
+  engine('feast', 'feast', ['catalog', 'shopping']),
   engine('cooking', 'cooking', ['profile', 'catalog', 'history', 'suggest', 'pantry']),
   engine('share', 'sharing', ['profile', 'quantity', 'suggest', 'shopping', 'feast']),
   engine('backup', 'user-data'),
@@ -53,13 +53,15 @@ const modules = [
   ui('review', 'sharing'),
   ui('rating', 'cooking'),
   ui('state', 'user-data'),
+  ui('announce', 'interface'),
+  ui('update', 'platform'),
   ui('boot', 'platform'),
   ui('onboarding', 'interface'),
   ui('dialogs', 'interface'),
 ];
 
 // Recipe tables, in the order they are embedded in the page.
-const tables = ['tips', 'drinks', 'sweets', 'cat', 'qty', 'dishes'];
+const tables = ['tips', 'drinks', 'sweets', 'cat', 'sides', 'dishes'];
 
 // Owners of everything outside the modules.
 const paths = {

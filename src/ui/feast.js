@@ -86,8 +86,7 @@ $('#feast').addEventListener('click', e => {
     return;
   }
   if (e.target.id === 'feastClr') {
-    menu = null;
-    store('feast', null);
+    clearFeast();
     $('#feast').hidden = true;
     toast('مسحنا المنيو');
     return;

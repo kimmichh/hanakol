@@ -1,6 +1,7 @@
-// Offline cache. The page comes from the network first, with the saved copy as fallback.
+// Offline cache. The page comes from the network first. The saved copy is used when the network fails,
+// answers with an error, or takes longer than SLOW.
 // Icons, manifest and fonts come from the cache first and refresh in the background.
-const C = 'hanakol-v2';
+const C = 'hanakol-v3';
 const CORE = [
   './',
   './index.html',
@@ -11,6 +12,7 @@ const CORE = [
   './icon-180.png',
   './icon-32.png',
 ];
+const SLOW = 3000;
 const ROOT = new URL('./', self.location).pathname;
 
 self.addEventListener('install', e => {
@@ -37,17 +39,45 @@ const save = (key, res) =>
     .then(c => c.put(key, res))
     .catch(() => {});
 
-async function page(e) {
-  const saved = () => caches.match('./index.html');
-  try {
-    const res = await fetch(e.request);
-    // Only a good copy of the app itself may replace the saved one.
-    if (res.ok) e.waitUntil(save('./index.html', res.clone()));
-    return res.status >= 500 ? (await saved()) || res : res;
-  } catch (err) {
-    return (await saved()) || Response.error();
-  }
+const saved = () => caches.match('./index.html');
+
+// Saves a good copy of the app. Returns true when it differs from the one saved before.
+async function keep(res) {
+  const old = await saved();
+  const same = old && (await old.text()) === (await res.clone().text());
+  if (!same) await save('./index.html', res);
+  return !!old && !same;
 }
+
+async function page(e) {
+  let usedSaved = false;
+  const net = fetch(e.request);
+  e.waitUntil(
+    net
+      .then(res => res.ok && keep(res.clone()))
+      .then(async changed => {
+        const client = changed && usedSaved && (await self.clients.get(e.resultingClientId));
+        if (client) client.postMessage('new-version');
+      })
+      .catch(() => {}),
+  );
+  const copy = await saved();
+  if (!copy) return net;
+  const res = await Promise.race([net.catch(() => null), new Promise(r => setTimeout(r, SLOW))]);
+  if (res && res.status < 500) return res;
+  usedSaved = true;
+  return copy;
+}
+
+self.addEventListener('message', e => {
+  if (e.data !== 'check') return;
+  e.waitUntil(
+    fetch('./', { cache: 'no-cache' })
+      .then(res => res.ok && keep(res))
+      .then(changed => changed && e.source.postMessage('new-version'))
+      .catch(() => {}),
+  );
+});
 
 async function asset(e) {
   const hit = await caches.match(e.request);

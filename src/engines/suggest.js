@@ -228,3 +228,15 @@ function pickWheel() {
     .slice(0, Math.min(8, src.length))
     .sort(() => Math.random() - 0.5);
 }
+// Lets already shown suggestions come up again. `kind` is 'main', 'sw' or 'dr'.
+function forgetShown(kind) {
+  if (kind === 'sw') shownSw = [];
+  else if (kind === 'dr') shownDr = [];
+  else {
+    const now = askPool().map(d => d.id);
+    shown = shown.filter(id => !now.includes(id));
+  }
+}
+const setShown = ids => {
+  shown = ids;
+};

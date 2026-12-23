@@ -68,7 +68,7 @@ function showSweet(r, s0, ag) {
     let f = p.filter(x => !shownSw.includes(x.id) && x.id !== cur);
     if (!f.length) {
       if (ag && outOf('sw', p.length)) return;
-      shownSw = [];
+      forgetShown('sw');
       f = p.filter(x => x.id !== cur);
       if (!f.length) f = p;
     }
@@ -90,7 +90,7 @@ function showDrink(r, x0, ag) {
     let f = p.filter(y => !shownDr.includes(y.id) && y.id !== cur);
     if (!f.length) {
       if (ag && outOf('dr', p.length)) return;
-      shownDr = [];
+      forgetShown('dr');
       f = p.filter(y => y.id !== cur);
       if (!f.length) f = p;
     }
