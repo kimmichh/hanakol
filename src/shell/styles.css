@@ -156,10 +156,10 @@ header {
   font-size: 16px;
   max-width: 30ch;
 }
-svg.pot {
+svg.top {
   width: min(350px, 92vw);
   display: block;
-  margin: 6px auto -6px;
+  margin: 6px auto 4px;
 }
 .steam path {
   fill: none;
@@ -250,15 +250,54 @@ svg.pot {
     transform: rotate(4deg) translateY(-3px);
   }
 }
-svg.pot .lid {
+.sign {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 12%;
+  animation: sign-in 0.9s var(--ease);
 }
-svg.pot.jig .lid {
-  animation: jig 0.18s linear infinite;
+.sign.jig {
+  animation: jig 0.24s linear infinite;
 }
-svg.pot.jig .steam path {
-  animation-duration: 1s;
+.sign .beat,
+.sign .hat {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+.sign .beat {
+  animation: beat 2.4s ease-in-out infinite;
+}
+.sign.glad .beat {
+  animation-duration: 0.7s;
+}
+.sign.glad .hat {
+  animation: hat-up 0.9s ease-out 2;
+}
+@keyframes sign-in {
+  0% {
+    transform: rotate(-5deg);
+  }
+  35% {
+    transform: rotate(3.5deg);
+  }
+  70% {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes beat {
+  30% {
+    transform: scale(1.14);
+  }
+  60% {
+    transform: scale(0.98);
+  }
+}
+@keyframes hat-up {
+  35% {
+    transform: translateY(-18px) rotate(-8deg);
+  }
+  70% {
+    transform: translateY(3px);
+  }
 }
 .shufT {
   filter: blur(0.4px);
@@ -1357,21 +1396,6 @@ svg.art.mini {
 .none p {
   margin: 4px 0 10px;
 }
-.blink {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: blink 4.6s infinite;
-}
-@keyframes blink {
-  0%,
-  95%,
-  100% {
-    transform: none;
-  }
-  97.5% {
-    transform: scaleY(0.1);
-  }
-}
 .lantern {
   transform-box: fill-box;
   transform-origin: 50% 0;
@@ -1530,6 +1554,21 @@ svg.art.mini {
   object-fit: contain;
   border-radius: 16px;
   margin-top: 8px;
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 4.6s infinite;
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
 }
 /* ---- the first visit ---- */
 .hi-on {

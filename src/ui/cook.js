@@ -170,7 +170,7 @@ document.addEventListener('click', e => {
         : '') +
       '<div class="row"><button class="btn ghost" id="cClose">تمام</button><button class="btn ghost" id="cUndo">تراجعي، لسه مخلصتش</button></div>';
     serve($('#cookCard'));
-    potMood('happy', 6000);
+    signGlad(6000);
     ['result', 'wres'].forEach(x => {
       const b = $('#' + x),
         dd = b.dataset.id && byId0(b.dataset.id);

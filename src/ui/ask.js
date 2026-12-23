@@ -64,9 +64,8 @@ function shuffle(fn) {
   r.dataset.id = '';
   r.innerHTML = `<p class="why">بدوّرلك على حاجة حلوة…</p><div class="plate">${ans.meal === 'dr' ? emptyGlass() : coveredArt()}</div><h2 class="shufT">…</h2>`;
   flip(r);
-  const pot = $('svg.pot');
-  if (pot) pot.classList.add('jig');
-  potMood('think', 1000);
+  const sign = $('#sign');
+  sign.classList.add('jig');
   const src = ans.meal === 'dr' ? drinkPool() : ans.meal === 'sw' || ans.mood === 'sw' ? sweetPool() : askPool(),
     h = r.querySelector('.shufT');
   let n = 0;
@@ -74,7 +73,7 @@ function shuffle(fn) {
     h.textContent = src[Math.floor(Math.random() * src.length)].n;
     if (++n > 9) {
       clearInterval(t);
-      if (pot) pot.classList.remove('jig');
+      sign.classList.remove('jig');
       shuffling = false;
       fn();
     }
