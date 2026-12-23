@@ -41,7 +41,12 @@ const catOf = p => {
   const q = p.replace(/\s*\([^)]*\)/g, '').trim();
   return CATL[q] ? q : null;
 };
-const SW = table('sweets').map(l => {
+// Recipes the owner took out. The row stays, so history, photos and notes keep their dish,
+// but only people who had it in their favourites still see it.
+const RETIRED = ['b:كوسة محشية لحمة بالبشاميل', 's:جلاش بالمكسرات'];
+let fav = SA(load('fav', []));
+const offered = d => !RETIRED.includes(d.id) || fav.includes(d.id);
+const ALL_SW = table('sweets').map(l => {
   const f = l.split('|');
   const m = f[3].match(/التلاجة (?:([٠-٩\d]+) ساعات|(ساعتين)|(ساعة))/),
     ch = !m ? 0 : m[2] ? 2 : m[3] ? 1 : +m[1].replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
@@ -56,6 +61,7 @@ const SW = table('sweets').map(l => {
     st: f[3].split('؛ '),
   };
 });
+const SW = ALL_SW.filter(offered);
 const DR = table('drinks').map(l => {
   const f = l.split('|');
   return {
@@ -111,23 +117,23 @@ const DISLIKE = [
   'قلقاس',
   'سبانخ',
 ];
-let dislike = SA(load('dislike', [])),
-  fav = SA(load('fav', []));
+let dislike = SA(load('dislike', []));
 const banned = d =>
   dislike.some(w => d.n.includes(w) || d.ing.join(' ').includes(w) || (w === 'سمك' && d.tg.includes('سمك')));
 let dishes;
 const rebuild = () => {
-  dishes = custom.concat(BASE.filter(d => !hidden.includes(d.id))).filter(d => !banned(d));
+  dishes = custom.concat(BASE.filter(d => !hidden.includes(d.id) && offered(d))).filter(d => !banned(d));
 };
 rebuild();
 const byId0 = id =>
   dishes.find(d => d.id === id) ||
   EXTRA().find(d => d.id === id) ||
   custom.find(d => d.id === id) ||
-  BASE.find(d => d.id === id);
+  BASE.find(d => d.id === id) ||
+  ALL_SW.find(d => d.id === id);
 // Accepts the first name too, as saved menus hold names.
 const byName = n => dishes.find(d => d.n === n) || dishes.find(d => d.id === 'b:' + n);
-const sweetByName = n => SW.find(s => s.n === n) || SW.find(s => s.id === 's:' + n);
+const sweetByName = n => ALL_SW.find(s => s.n === n) || ALL_SW.find(s => s.id === 's:' + n);
 const byId = id => dishes.find(d => d.id === id) || EXTRA().find(d => d.id === id);
 // The user's own dish is deleted; a built-in one is only hidden.
 function removeDish(d) {

@@ -149,7 +149,7 @@ function fPlan() {
   L.push('قبلها بيومين: اشتري البقالة والعطارة' + (meat ? '، واللحمة والفراخ وخليهم في التلاجة' : '') + '.');
   const d1 = [];
   if (mar.length) d1.push('تبّلي ' + joinAr(mar) + ' وسيبيها في التلاجة');
-  if (roll2) d1.push(/رقاق/.test(menu.side.n) ? 'جهّزي حشوة ' + menu.side.n : 'جهّزي الحشو ولفّي ' + menu.side.n);
+  if (roll2) d1.push((/رقاق/.test(menu.side.n) ? 'جهّزي حشوة ' : 'جهّزي الحشو ولفّي ') + menu.side.n + ' (في التلاجة)');
   if (sw && sw.ch) d1.push('اعملي ' + sw.n + ' عشان محتاجة تلاجة ' + AD(sw.ch) + ' ساعات');
   if (fish) d1.push('اشتري السمك والجمبري بالليل ونضفيهم وخليهم في التلاجة');
   d1.push('اغسلي خضار السلطات');
@@ -159,7 +159,7 @@ function fPlan() {
   const d0 = [];
   if (fmar.length) d0.push('تبّلي ' + joinAr(fmar) + ' الصبح');
   if (sw && !sw.ch) d0.push('اعملي ' + sw.n + ' الصبح');
-  if (menu.side) d0.push((roll2 ? 'اطبخي ' : 'اعملي ') + menu.side.n + ' الصبح');
+  if (menu.side) d0.push((roll2 ? 'اطبخي ' : 'اعملي ') + menu.side.n + ' الصبح (في التلاجة، وسخنيها كويس قبل الأكل)');
   if (long.length) d0.push('ابدئي ' + joinAr(long) + ' قبل الضيوف بـ٣ ساعات');
   if (short.length) d0.push(joinAr(short) + ' قبل الضيوف بساعة ونص');
   if (menu.soup) d0.push('الشوربة قبلها بساعة');

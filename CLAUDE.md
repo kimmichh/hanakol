@@ -16,6 +16,7 @@ Arabic (Egyptian) RTL meal-suggestion PWA. Vanilla JS, no framework, no backend.
 - Work on a branch, never directly on `main`.
 - Never lose user data. Everything lives in `localStorage` under `hnakl.*`; a change of shape needs a migration, and old backup files must still import.
 - Recipe ids are `b:` dish, `s:` sweet, `k:` drink + the **first** name. To rename a recipe, write `new name=first name` in its table: the id stays, so favourites, history and ratings survive. Never drop or change the part after `=`. Then update the new name in `engines/feast.js` and `tips` if it is listed there (the data tests tell you).
+- To take a recipe out, add its id to `RETIRED` in `engines/catalog.js` and keep its row: history, photos and favourites still need it.
 - Text from the user or a backup goes through `esc()` before `innerHTML`.
 - When the file list in `CORE` or the caching logic in `sw.js` changes, bump the cache name `C`.
 - Engines never touch the page. A new engine, dependency or stored key is declared (`src/modules.js`, `SAVED` in `engines/backup.js`).

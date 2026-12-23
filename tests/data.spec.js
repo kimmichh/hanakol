@@ -105,3 +105,17 @@ test('tip patterns are valid and exact tips name a real recipe', () => {
   keys.filter(k => k[0] !== '=').forEach(k => expect(() => new RegExp(k)).not.toThrow());
   expect(keys.filter(k => k[0] === '=' && !names.has(k.slice(1)))).toEqual([]);
 });
+
+test('salt and pepper in the steps are in the quantities too', () => {
+  const lacking = (word, line, except = []) =>
+    data.filter(f => word.test(f[6]) && !f[7].includes(line) && !except.includes(f[0])).map(f => f[0]);
+  expect(lacking(/ملح/, 'ملح', ['جبنة بالطماطم'])).toEqual([]);
+  expect(lacking(/[وب]?ملح و?ال?فلفل|بالملح والفلفل|الملح والفلفل/, 'فلفل أسود')).toEqual([]);
+});
+
+test('chicken breast is cooked until done, not only by the clock', () => {
+  const byClock = data.filter(
+    f => /صدور فراخ/.test(f[5]) && /على كل ناحية(?! (لحد|من))/.test(f[6]) && !/صافية|تبيض|تستوي|يبيض/.test(f[6]),
+  );
+  expect(byClock.map(f => f[0])).toEqual([]);
+});
