@@ -25,13 +25,21 @@ const test = base.test.extend({
   },
   // Same, with the name dialog already answered.
   home: async ({ app }, use) => {
-    await app.fill('#naIn', 'منى');
-    await app.click('#naOk');
+    await signIn(app);
     await use(app);
   },
 });
 
+// The shortest way through the first visit.
+async function signIn(page, name = 'منى', sex = 'f') {
+  await page.click('#hiGo');
+  await page.click('#trSkip');
+  await page.fill('#naIn', name);
+  await page.click(`#naSex [data-sx=${sex}]`);
+  await page.click('#naOk');
+  await page.click('#hiDone');
+}
 const openTab = (page, t) => page.click(`.tab[data-t=${t}]`);
 const stored = (page, k) => page.evaluate(k => JSON.parse(localStorage.getItem('hnakl.' + k)), k);
 
-module.exports = { test, expect: base.expect, openTab, stored };
+module.exports = { test, expect: base.expect, openTab, stored, signIn };

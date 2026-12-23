@@ -77,7 +77,7 @@ function recapFile(r, top, pics) {
     say(times(t.n), 660, 32, '#75594f', 500, at, 300);
   });
   say('طبخنا ' + times(r.meals), 810, 58, '#3b2a27');
-  say('هناكل ايه انهاردة؟', 980, 32, '#75594f', 500);
+  say('مطبخنا الصغير', 980, 32, '#75594f', 500);
   return pngFile(c, 'حصاد-مطبخنا');
 }
 $('#recapShare').addEventListener('click', () => {

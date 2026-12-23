@@ -150,6 +150,7 @@ document.addEventListener('click', e => {
       }, 4000);
       return;
     }
+    countDish('cooked', cooking.id);
     const lowK = finishCooking(t);
     greet();
     renderPantry();

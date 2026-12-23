@@ -43,7 +43,7 @@ test('a photo and a note are kept, backed up, restored and wiped', async ({ home
   await home.click('#wipeAll');
   await home.click('#wipeAll');
   await home.waitForURL(u => !u.search);
-  await home.click('#naSkip');
+  await home.click('#hiSkip');
   await openTab(home, 'mine');
   await expect(home.locator('#album .tile')).toHaveCount(0);
 
@@ -64,7 +64,7 @@ test('wiping everything removes the photos too', async ({ home }) => {
   await expect(home.locator('#mmPic img')).toBeVisible();
   await home.goto(home.url() + '?reset=1');
   await home.waitForURL(u => !u.search);
-  await home.click('#naSkip');
+  await home.click('#hiSkip');
   await cookedApp(home);
   await home.click('#album [data-mem="b:كشري"]');
   await home.waitForTimeout(300);

@@ -1,19 +1,34 @@
 const fs = require('fs');
-const { test, expect, openTab, stored } = require('./fixtures');
+const { test, expect, openTab, stored, signIn } = require('./fixtures');
 
-test('first visit asks for a name and greets with it', async ({ app }) => {
-  await expect(app.locator('#nameAsk')).toBeVisible();
+test('first visit: the welcome, the tour, the name and the favourites, once', async ({ app }) => {
+  await expect(app.locator('#hi .hero')).toBeVisible();
+  await app.click('#hiGo');
+  for (let i = 0; i < 4; i++) await app.click('#trNext');
   await app.fill('#naIn', 'منى');
   await app.click('#naOk');
-  await expect(app.locator('#nameAsk')).toBeHidden();
+  await app.click('#hiFav [data-love="b:كشري"]');
+  await app.click('#hiPpl [data-n="6"]');
+  await app.click('#hiDone');
+  await expect(app.locator('#hi')).toBeHidden();
   await expect(app.locator('#hello')).toContainText('منى');
+  expect(await stored(app, 'fav')).toEqual(['b:كشري']);
+  expect((await stored(app, 'prefs')).ppl).toBe(6);
+  await app.reload();
+  await expect(app.locator('#hi')).toBeHidden();
+});
+
+test('the welcome can be skipped with one tap, and the tour replayed later', async ({ app }) => {
+  await app.click('#hiSkip');
+  await expect(app.locator('#q')).toBeVisible();
+  await openTab(app, 'mine');
+  await app.click('#tourAgain');
+  for (let i = 0; i < 4; i++) await app.click('#trNext');
+  await expect(app.locator('#hi')).toBeHidden();
 });
 
 test('male form is used after choosing it', async ({ app }) => {
-  await app.fill('#naIn', 'علي');
-  await app.click('#naSex [data-sx=m]');
-  await app.click('#naOk');
-  await expect(app.locator('#q')).toBeVisible();
+  await signIn(app, 'علي', 'm');
   await expect(app.locator('label[for=q]')).toContainText('اكتب اسمها');
 });
 

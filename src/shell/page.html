@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4e6dc" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1d1716" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="هناكل ايه">
+<meta name="apple-mobile-web-app-title" content="مطبخنا الصغير">
+<meta name="hnakl:count" content="">
+<meta property="og:image" content="https://kimmichh.github.io/hanakol/og.jpg">
+<meta property="og:title" content="مطبخنا الصغير">
+<meta property="og:description" content="هناكل ايه انهاردة؟ أكلة واحدة على مزاجك، بمقاديرها وخطواتها وقائمة المشتريات.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>هناكل ايه انهاردة</title>
+<title>مطبخنا الصغير | هناكل ايه انهاردة؟</title>
 <meta name="claude:search" content="تطبيق موبايل بالعربي يقترح أكلة واحدة للطبخ النهاردة بعد أسئلة قصيرة: الوجبة، الوقت، اللي في البيت، والمزاج. فيه قاموس أكثر من ١٥٠ أكلة مصرية وبيتي بمقادير تقريبية حسب عدد الأفراد، ومفضلة، وقايمة ناقص تتبعت على واتساب بالمكونات والخطوات. فيه وضع عزومة يعمل منيو كامل بالمقادير حسب عدد الضيوف، وخطة أسبوع بقايمة مشتريات، ووضع رمضان، وقاموس حلويات، وعجلة حظ لأكلات البيت، قايمة أكلات تتعدل، ومنع تكرار نفس الأكلة في الأسبوع، وزرار مشاركة على واتساب. شكل هادي بألوان دافية ورسمة حلة بتطلع بخار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -35,7 +39,8 @@
     <g class="lid"><path d="M40 74c0-10 40-18 90-18s90 8 90 18c0 4-4 6-10 6H50c-6 0-10-2-10-6z" fill="var(--rose)"/>
     <rect x="118" y="44" width="24" height="14" rx="7" fill="var(--soft)"/></g>
   </svg>
-  <h1>هناكل ايه انهاردة؟</h1>
+  <h1>مطبخنا الصغير</h1>
+  <p class="tagline">هناكل ايه انهاردة؟</p>
   <p class="hello" id="hello">أهلًا بيكي</p>
   <p class="nudge" id="nudge">كام سؤال صغيرين، وأنا أختارلك.</p>
   <div class="week" id="week" aria-label="الأسبوع ده"></div>
@@ -43,6 +48,10 @@
 
 <section id="v-ask">
   <div class="card dish" id="cookCard" hidden></div>
+  <div class="card" id="insCard" hidden>
+    <p class="q" role="heading" aria-level="2">حطي مطبخنا الصغير على شاشة موبايلك<small>يفتح بدوسة، ويشتغل من غير نت</small></p>
+    <div class="row"><button class="btn sage" id="insShow">وريني إزاي</button><button class="btn ghost" id="insNo">مش دلوقتي</button></div>
+  </div>
   <div class="card">
     <label class="q" for="q">في دماغك أكلة معينة؟<small>اكتبي اسمها، وهتطلعلك بمكوناتها وطريقتها</small></label>
     <input type="search" id="q" placeholder="مثلًا: ملوخية، بسبوسة، كفتة…" autocomplete="off">
@@ -219,7 +228,13 @@
     </details>
     <details style="margin-top:14px"><summary>ابدئي من جديد</summary><p class="hint">بيمسح كل حاجة على الموبايل ده (أكلاتك، المفضلة، السجل، الصور والملحوظات، الإعدادات). احفظي نسخة الأول لو محتاجاها.</p><div class="row"><button class="btn ghost" id="wipeLog">امسحي السجل بس</button><button class="btn ghost" id="wipeAll">امسحي كل حاجة</button></div></details>
     <details style="margin-top:14px"><summary>إحصائيات الاستخدام</summary><ul class="list" id="stats"></ul></details>
-    <p class="hint">كل حاجة متسجلة على الموبايل ده بس. ضيفي الصفحة للشاشة الرئيسية من قايمة المتصفح عشان تفتح زي التطبيق.</p>
+    <div id="countRow" hidden>
+      <label class="f" for="sCount">ساعدونا نحسّن التطبيق</label>
+      <select id="sCount"><option value="on">عدّ الاستخدام من غير أسماء</option><option value="off">من غير عدّ</option></select>
+      <p class="hint">بنعدّ الزيارات والأقسام والأكلات اللي بتتطبخ من التطبيق، عن طريق خدمة GoatCounter. اسمك ورقمك وأكلاتك وبحثك مابيتبعتوش.</p>
+    </div>
+    <p class="hint">بياناتك متسجلة على الموبايل ده بس.</p>
+    <div class="row"><button class="btn sage" id="insOpen">ثبتيه على شاشة الموبايل</button><button class="btn ghost" id="tourAgain">شوفي الشرح تاني</button></div>
   </div>
 </section>
 </main>
@@ -256,13 +271,56 @@
   <p class="hint">الصورة والملحوظة على الموبايل ده بس، وبيدخلوا في النسخة الاحتياطية.</p>
   <div class="row"><button class="btn" id="mmClose">تمام</button><button class="btn ghost" id="mmOpen">افتحي الوصفة</button></div>
 </div></div>
-<div class="pop" id="nameAsk" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="naT">
-  <p class="q" id="naT">أهلًا وسهلًا 🌿<small>اسمك إيه عشان أسلّم عليك؟</small></p>
-  <input type="text" id="naIn" maxlength="20" placeholder="اسمك" autocomplete="given-name">
-  <div class="chips" role="group" aria-label="نكلمك إزاي؟" id="naSex" style="margin:14px 0 4px"><button class="chip" data-sx="f" aria-pressed="true">أنثى</button><button class="chip" data-sx="m" aria-pressed="false">ذكر</button></div>
-  <div class="row"><button class="btn" id="naOk">يلا بينا</button><button class="btn ghost" id="naSkip">بعدين</button></div>
-  <button class="lnk" id="naBk" style="margin-top:10px;min-height:44px">عندي نسخة قديمة من التطبيق، رجّعيها</button>
+<div class="pop" id="ins" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="insT">
+  <h2 id="insT">على شاشة موبايلك</h2>
+  <div class="chips" role="group" aria-label="نوع الموبايل" id="insOs" style="margin-top:12px"><button class="chip" data-os="android" aria-pressed="false">أندرويد</button><button class="chip" data-os="ios" aria-pressed="false">آيفون</button></div>
+  <div class="row"><button class="btn" id="insNow" hidden>ثبتيه دلوقتي</button></div>
+  <ol class="how" id="insSteps"></ol>
+  <p class="hint" id="insNote" hidden>لو استعملتيه في سفاري قبل كده، احفظي نسخة احتياطية من الإعدادات الأول ورجّعيها بعد التثبيت، لأن الآيفون بيبدأ التطبيق المتثبت من جديد.</p>
+  <div class="row"><button class="btn ghost" id="insClose">تمام</button></div>
 </div></div>
+<div class="pop" id="inApp" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="iaT">
+  <h2 id="iaT">افتحيه في المتصفح</h2>
+  <p>انتي جوه <b id="iaApp"></b>، وهنا مفضلتك وأكلاتك ممكن ماتتحفظش، ومش هتعرفي تثبتيه.</p>
+  <div class="row"><a class="btn" id="iaGo" hidden>افتحي في المتصفح</a></div>
+  <p class="hint">أو دوسي على النقط التلاتة فوق واختاري «فتح في المتصفح»، أو انسخي اللينك وافتحيه في <span id="iaWhere"></span>:</p>
+  <input type="text" id="iaLink" readonly dir="ltr" aria-label="لينك مطبخنا الصغير">
+  <div class="row"><button class="btn sage" id="iaCopy">انسخي اللينك</button><button class="btn ghost" id="iaStay">كمّلي هنا</button></div>
+</div></div>
+<div class="pop hi" id="hi" role="dialog" aria-modal="true" aria-label="أهلًا بيكم في مطبخنا الصغير" hidden>
+  <section class="hs hero">
+    <div class="stage" id="hiStage" aria-hidden="true"></div>
+    <h2 tabindex="-1">مطبخنا الصغير</h2>
+    <p class="tagline">هناكل ايه انهاردة؟</p>
+    <p class="lead">سؤال كل يوم، وإجابته بقت أكلة واحدة على مزاجكم، بمقاديرها وخطواتها.</p>
+    <button class="btn big" id="hiGo">يلا نبدأ</button>
+    <div class="links"><button class="lnk" id="hiSkip">ندخل على طول</button><button class="lnk" id="naBk">معايا نسخة احتياطية</button></div>
+  </section>
+  <section class="hs tour" hidden>
+    <button class="lnk skip" id="trSkip"></button>
+    <div class="mock" id="trScene" aria-hidden="true"></div>
+    <div aria-live="polite"><h2 id="trT" tabindex="-1"></h2><p class="lead" id="trP"></p><p class="sr" id="trN"></p></div>
+    <div class="tdots" id="trDots" aria-hidden="true"></div>
+    <div class="row"><button class="btn" id="trNext"></button><button class="btn ghost" id="trBack">رجوع</button></div>
+  </section>
+  <section class="hs" hidden>
+    <h2 tabindex="-1">نتعرف؟</h2>
+    <label class="f" for="naIn">اسمك إيه عشان أسلّم عليك؟</label>
+    <input type="text" id="naIn" maxlength="20" placeholder="اسمك" autocomplete="given-name">
+    <p class="f" id="naSexT">نكلمك إزاي؟</p>
+    <div class="chips" role="group" aria-labelledby="naSexT" id="naSex"><button class="chip" data-sx="f" aria-pressed="true">أنثى</button><button class="chip" data-sx="m" aria-pressed="false">ذكر</button></div>
+    <p class="hint">الاسم بيفضل على الموبايل ده بس.</p>
+    <div class="row"><button class="btn" id="naOk">اللي بعده</button><button class="btn ghost" id="naSkip">من غير اسم</button></div>
+  </section>
+  <section class="hs" hidden>
+    <h2 tabindex="-1" id="hiName"></h2>
+    <p class="f" id="hiPplT">بنطبخ عادةً لكام فرد؟</p>
+    <div class="chips" role="group" aria-labelledby="hiPplT" id="hiPpl"><button class="chip" data-n="2" aria-pressed="false">٢</button><button class="chip" data-n="3" aria-pressed="false">٣</button><button class="chip" data-n="4" aria-pressed="true">٤</button><button class="chip" data-n="5" aria-pressed="false">٥</button><button class="chip" data-n="6" aria-pressed="false">٦</button><button class="chip" data-n="8" aria-pressed="false">٨</button></div>
+    <p class="f">بتحبوا إيه من دول؟ دوسي عليه يروح للمفضلة.</p>
+    <div class="album" id="hiFav"></div>
+    <div class="row stick"><button class="btn" id="hiDone">يلا على المطبخ</button></div>
+  </section>
+</div>
 
 <!--@data-->
 <!--@code-->
