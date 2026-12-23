@@ -12,9 +12,20 @@ for (const colorScheme of ['light', 'dark'])
         const { violations } = await new AxeBuilder({ page: app }).analyze();
         violations.forEach(v => v.nodes.forEach(n => problems.push(`${screen}: ${v.id} ${n.target}`)));
       };
+      await scan('welcome');
+      await app.click('#hiGo');
+      await scan('tour');
+      for (const _ of [1, 2, 3]) {
+        await app.click('#trNext');
+        await scan('tour');
+      }
+      await app.click('#trNext');
       await scan('name');
       await app.fill('#naIn', 'منى');
       await app.click('#naOk');
+      await app.click('#hiFav .tile >> nth=0');
+      await scan('favourites');
+      await app.click('#hiDone');
       await app.click('#go');
       await scan('suggestion');
       await app.click('#result [data-cook]');

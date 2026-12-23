@@ -160,6 +160,10 @@ function unhideAll() {
   store('hidden', hidden);
   rebuild();
 }
+function addFavourites(ids) {
+  fav = [...new Set([...fav, ...ids])];
+  store('fav', fav);
+}
 function dropFavourites(ids) {
   fav = fav.filter(x => !ids.includes(x));
   store('fav', fav);

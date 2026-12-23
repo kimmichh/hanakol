@@ -1,4 +1,4 @@
-// The kitchen at the top of the page: a window that follows the clock, something for the season, and the pot's face.
+// The kitchen at the top of the page: a window that follows the clock, something for the season, and the programme's sign.
 const SKY = {
   morning: ['#bfe3ef', '#fbe3b4', aE(-14, 28, 11, 11, '#f9c440')],
   day: ['#9fd4ec', '#dff1f5', aE(8, 4, 11, 11, '#fbd24e') + aE(-28, 22, 12, 5, '#fff') + aE(-18, 19, 9, 6, '#fff')],
@@ -88,6 +88,7 @@ const windowArt = ([top, low, inside]) =>
   aL('M-10 -18V56M-46 19H26', '#c99a72', 4) +
   aR(-58, 60, 96, 8, 4, '#b98560');
 
+// The face of the small pot in the cooking card.
 const EYES =
   aE(108, 112, 5, 6, '#fff') +
   aE(152, 112, 5, 6, '#fff') +
@@ -116,18 +117,15 @@ function drawScene() {
   const now = new Date(),
     part = partOfDay(now.getHours()),
     season = seasonOf(now),
-    mood = cooking ? 'cooking' : part === 'night' && (now.getHours() >= 23 || now.getHours() < 5) ? 'sleepy' : 'calm',
-    key = [part, season, mood].join();
+    key = [part, season].join();
   if (key === sceneNow) return;
   sceneNow = key;
   $('#scene').innerHTML = windowArt(SKY[part]) + (DECOR[season] || '');
-  $('#face').innerHTML = FACES[mood];
 }
-// A passing mood, then back to normal.
-function potMood(mood, ms) {
-  $('#face').innerHTML = FACES[mood];
-  setTimeout(() => {
-    sceneNow = '';
-    drawScene();
-  }, ms);
+// The sign's hearts and hat join in for a moment.
+function signGlad(ms) {
+  const s = $('#sign');
+  s.classList.add('glad');
+  clearTimeout(s._t);
+  s._t = setTimeout(() => s.classList.remove('glad'), ms);
 }

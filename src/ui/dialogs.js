@@ -24,8 +24,9 @@ document.addEventListener('keydown', e => {
   if (!p) return;
   if (e.key === 'Escape') {
     e.preventDefault();
-    if (p.id === 'nameAsk') $('#naSkip').click();
+    if (p.id === 'hi') hiReplay ? hiClose() : $('#hiSkip').click();
     else if (p.id === 'kit') $('#kLater').click();
+    else if (p.id === 'inApp') $('#iaStay').click();
     else if (p.id === 'mem') $('#mmClose').click();
     else p.hidden = true;
     return;

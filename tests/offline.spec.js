@@ -1,6 +1,7 @@
 // The service worker. The app registers it on https only, so the tests register it themselves.
 const { test, expect } = require('@playwright/test');
 const { startServer } = require('./server');
+const { signIn } = require('./fixtures');
 
 let site;
 test.beforeEach(async ({ page }) => {
@@ -18,16 +19,16 @@ test.afterEach(() => site.stop());
 test('opens offline', async ({ page }) => {
   await site.stop();
   await page.reload();
-  await expect(page.locator('h1')).toContainText('هناكل ايه');
+  await expect(page.locator('h1')).toContainText('مطبخنا الصغير');
 });
 
 test('a server error neither shows nor replaces the saved app', async ({ page }) => {
   site.state.failing = true;
   await page.reload();
-  await expect(page.locator('h1')).toContainText('هناكل ايه');
+  await expect(page.locator('h1')).toContainText('مطبخنا الصغير');
   await site.stop();
   await page.reload();
-  await expect(page.locator('h1')).toContainText('هناكل ايه');
+  await expect(page.locator('h1')).toContainText('مطبخنا الصغير');
 });
 
 test('opening another file does not replace the saved app', async ({ page }) => {
@@ -35,19 +36,18 @@ test('opening another file does not replace the saved app', async ({ page }) => 
   await page.goto(site.url + 'nothing-here.html');
   await site.stop();
   await page.goto(site.url);
-  await expect(page.locator('h1')).toContainText('هناكل ايه');
+  await expect(page.locator('h1')).toContainText('مطبخنا الصغير');
 });
 
 test('a slow network opens the saved app, then offers the new version', async ({ page }) => {
   site.state.delay = 5000;
   site.state.extra = '<p id="new"></p>';
   await page.goto(site.url, { waitUntil: 'commit' });
-  await expect(page.locator('h1')).toContainText('هناكل ايه');
+  await expect(page.locator('h1')).toContainText('مطبخنا الصغير');
   await expect(page.locator('#new')).toHaveCount(0);
   await expect(page.locator('#upd')).toBeVisible({ timeout: 10_000 });
   site.state.delay = 0;
-  await page.fill('#naIn', 'منى');
-  await page.click('#naOk');
+  await signIn(page);
   await page.click('#upd');
   await expect(page.locator('#new')).toHaveCount(1);
   await expect(page.locator('#upd')).toBeHidden();

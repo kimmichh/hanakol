@@ -1,7 +1,7 @@
 // Offline cache. The page comes from the network first. The saved copy is used when the network fails,
 // answers with an error, or takes longer than SLOW.
 // Icons, manifest and fonts come from the cache first and refresh in the background.
-const C = 'hanakol-v3';
+const C = 'hanakol-v4';
 const CORE = [
   './',
   './index.html',

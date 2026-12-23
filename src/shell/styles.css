@@ -111,6 +111,41 @@ header {
   padding-top: calc(22px + env(safe-area-inset-top));
   text-align: center;
 }
+.tagline {
+  font-family: 'El Messiri', Tajawal, serif;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 2px 0 0;
+}
+.how {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.how li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+}
+.how svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.how small {
+  display: block;
+  color: var(--soft);
+  text-align: start;
+}
 .hello {
   color: var(--soft);
   font-size: 17px;
@@ -121,10 +156,10 @@ header {
   font-size: 16px;
   max-width: 30ch;
 }
-svg.pot {
+svg.top {
   width: min(350px, 92vw);
   display: block;
-  margin: 6px auto -6px;
+  margin: 6px auto 4px;
 }
 .steam path {
   fill: none;
@@ -215,15 +250,54 @@ svg.pot {
     transform: rotate(4deg) translateY(-3px);
   }
 }
-svg.pot .lid {
+.sign {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 12%;
+  animation: sign-in 0.9s var(--ease);
 }
-svg.pot.jig .lid {
-  animation: jig 0.18s linear infinite;
+.sign.jig {
+  animation: jig 0.24s linear infinite;
 }
-svg.pot.jig .steam path {
-  animation-duration: 1s;
+.sign .beat,
+.sign .hat {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+.sign .beat {
+  animation: beat 2.4s ease-in-out infinite;
+}
+.sign.glad .beat {
+  animation-duration: 0.7s;
+}
+.sign.glad .hat {
+  animation: hat-up 0.9s ease-out 2;
+}
+@keyframes sign-in {
+  0% {
+    transform: rotate(-5deg);
+  }
+  35% {
+    transform: rotate(3.5deg);
+  }
+  70% {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes beat {
+  30% {
+    transform: scale(1.14);
+  }
+  60% {
+    transform: scale(0.98);
+  }
+}
+@keyframes hat-up {
+  35% {
+    transform: translateY(-18px) rotate(-8deg);
+  }
+  70% {
+    transform: translateY(3px);
+  }
 }
 .shufT {
   filter: blur(0.4px);
@@ -1322,21 +1396,6 @@ svg.art.mini {
 .none p {
   margin: 4px 0 10px;
 }
-.blink {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: blink 4.6s infinite;
-}
-@keyframes blink {
-  0%,
-  95%,
-  100% {
-    transform: none;
-  }
-  97.5% {
-    transform: scaleY(0.1);
-  }
-}
 .lantern {
   transform-box: fill-box;
   transform-origin: 50% 0;
@@ -1496,6 +1555,259 @@ svg.art.mini {
   border-radius: 16px;
   margin-top: 8px;
 }
+.blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 4.6s infinite;
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+/* ---- the first visit ---- */
+.hi-on {
+  overflow: hidden;
+}
+.hi {
+  background: radial-gradient(120% 70% at 50% 28%, var(--card), var(--bg) 75%);
+  z-index: 19;
+  text-align: center;
+}
+.hs {
+  width: min(460px, 100%);
+  animation: hs-in var(--slow) var(--ease) backwards;
+}
+.hs[hidden] {
+  display: none;
+}
+.hs h2 {
+  font-size: 32px;
+  outline: none;
+}
+.hs .chips {
+  justify-content: center;
+}
+.hs .btn.big {
+  font-size: 21px;
+  min-height: 60px;
+  margin-top: 18px;
+}
+.lead {
+  margin: 8px auto 0;
+  max-width: 32ch;
+}
+.hero h2,
+.hero > p,
+.hero > button,
+.hero > .links {
+  animation: hs-in 0.6s 0.5s var(--ease) backwards;
+}
+.hero .tagline {
+  font-size: 28px;
+  color: var(--acct);
+  animation-delay: 0.6s;
+}
+.hero .lead {
+  animation-delay: 0.7s;
+}
+.hero > button,
+.hero > .links {
+  animation-delay: 0.8s;
+}
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 8px;
+}
+.links .lnk,
+.lnk.skip {
+  color: var(--soft);
+}
+.stage {
+  --w: min(92vw, 54vh, 440px);
+  position: relative;
+  width: var(--w);
+  height: var(--w);
+  margin: 0 auto 14px;
+  animation: logo-in 0.8s var(--pop) backwards;
+}
+.stage object {
+  color-scheme: light; /* the same as inside logo.svg, or the browser paints a white box behind it */
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rays {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--rose) 0 12deg, transparent 12deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, #000 60%, transparent);
+  mask: radial-gradient(closest-side, #000 60%, transparent);
+  opacity: 0.6;
+  animation: spin-slow 60s linear infinite;
+}
+.mock {
+  width: 232px;
+  height: 330px;
+  margin: 0 auto 20px;
+  border: 7px solid var(--ink);
+  border-radius: 34px;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+.shot {
+  width: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.shot > * {
+  animation: hs-in var(--slow) var(--ease) backwards;
+}
+.shot svg.art {
+  width: 180px;
+}
+.shot .pick,
+.shot .go {
+  padding: 9px 20px;
+  border-radius: 99px;
+  background: var(--acc);
+  color: var(--onacc);
+  font-weight: 700;
+}
+.shot .pick {
+  animation: pick 0.5s calc(0.3s + var(--i) * 0.35s) var(--pop) backwards;
+}
+.shot .go {
+  animation-delay: 0.5s;
+}
+.shot ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  text-align: start;
+}
+.shot li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 14px;
+}
+.shot li i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--soft);
+  border-radius: 6px;
+}
+.shot li.on i {
+  background: var(--acc);
+  border-color: var(--acc);
+  animation: tick-in 0.3s calc(0.5s + var(--i) * 0.4s) var(--pop) backwards;
+}
+.tdots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 16px 0 4px;
+}
+.tdots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--rose);
+  transition: width var(--mid) var(--ease);
+}
+.tdots .on {
+  width: 26px;
+  background: var(--acc);
+}
+#hiFav {
+  margin-top: 10px;
+}
+#hiFav .tile {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 16px;
+}
+#hiFav .tile[aria-pressed='true'] {
+  border-color: var(--acc);
+  background: var(--card);
+}
+#hiFav .tile[aria-pressed='true']::after {
+  content: '♥';
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 8px;
+  color: var(--acc);
+  font-size: 20px;
+}
+.stick {
+  position: sticky;
+  bottom: -20px;
+  padding: 12px 0 20px;
+  background: linear-gradient(transparent, var(--bg) 14px);
+}
+#iaGo {
+  text-align: center;
+  text-decoration: none;
+}
+#inApp {
+  z-index: 21;
+}
+@keyframes hs-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pick {
+  from {
+    background: var(--card);
+    color: var(--ink);
+    transform: scale(0.85);
+  }
+}
+@keyframes tick-in {
+  from {
+    background: transparent;
+    border-color: var(--soft);
+    transform: scale(0.6);
+  }
+}
+
 /* ---- no motion: the phone's setting or the app's ---- */
 .still *,
 .still *::before,

@@ -1,4 +1,4 @@
-# هناكل ايه انهاردة
+# مطبخنا الصغير
 
 Arabic (Egyptian) RTL meal-suggestion PWA. Vanilla JS, no framework, no backend.
 

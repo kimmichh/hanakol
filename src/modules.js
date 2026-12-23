@@ -15,6 +15,7 @@ const modules = [
   core('photos', 'user-data'),
 
   engine('profile', 'user-data'),
+  engine('device', 'platform'),
   engine('language', 'language', ['profile']),
   engine('catalog', 'recipes'),
   engine('plate', 'recipes'),
@@ -67,7 +68,9 @@ const modules = [
   ui('announce', 'interface'),
   ui('update', 'platform'),
   ui('boot', 'platform'),
+  ui('install', 'platform'),
   ui('onboarding', 'interface'),
+  ui('count', 'platform'),
   ui('dialogs', 'interface'),
 ];
 

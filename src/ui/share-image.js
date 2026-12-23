@@ -118,7 +118,7 @@ function recipeCanvas(d) {
   x.font = '500 30px ' + F;
   x.fillStyle = '#8a6f66';
   x.textAlign = 'center';
-  x.fillText('هناكل ايه انهاردة؟', W / 2, h - 90);
+  x.fillText('مطبخنا الصغير', W / 2, h - 90);
   return c;
 }
 function pngFile(canvas, name) {
