@@ -52,8 +52,18 @@ function pick(cur) {
     const g = pool.filter(d => d.id !== cur);
     if (g.length) pool = g;
   }
+  // Nothing new for two weeks: lean a little towards a dish the house has not tried.
+  const firstDay = {};
+  hist.forEach(h => (firstDay[h.id] = Math.max(firstDay[h.id] ?? 0, daysAgo(h.d))));
+  const breakLoop = hist.length >= 5 && Object.values(firstDay).every(n => n >= 14);
+  const helps = challengeTest();
   const sc = d => {
-    let s = Math.random() * 1.5 + (fav.includes(d.id) ? 2 : 0) + rv(d);
+    let s =
+      Math.random() * 1.5 +
+      (fav.includes(d.id) ? 2 : 0) +
+      rv(d) +
+      (helps(d) ? 2.5 : 0) +
+      (breakLoop && !(d.id in firstDay) ? 1.5 : 0);
     if (ans.meal) {
       s += (d.ml || 'g').includes(ans.meal) ? 5 : -5;
     }
@@ -72,8 +82,7 @@ function pick(cur) {
     }
     return s;
   };
-  pool.sort((a, b) => sc(b) - sc(a));
-  return pool[0];
+  return pool.map(d => [sc(d), d]).sort((a, b) => b[0] - a[0])[0][1];
 }
 const HAVEN = {
   فراخ: 'الفراخ',
@@ -88,6 +97,22 @@ const HAVEN = {
   بقول: 'البقول',
   جبن: 'الجبنة',
 };
+const longSince = n =>
+  n < 14
+    ? 'أكتر من أسبوع'
+    : n < 21
+      ? 'أسبوعين'
+      : n < 30
+        ? '٣ أسابيع'
+        : n < 60
+          ? 'شهر'
+          : n < 90
+            ? 'شهرين'
+            : Math.floor(n / 30) <= 10
+              ? AD(Math.floor(n / 30)) + ' شهور'
+              : n < 365
+                ? AD(Math.floor(n / 30)) + ' شهر'
+                : 'أكتر من سنة';
 function why(d) {
   if (relaxed.length) return 'مفيش حاجة على كل اختياراتك، فدي أقرب حاجة من غير ' + joinAr(relaxed.map(k => RLX[k]));
   const p = [];
@@ -98,6 +123,11 @@ function why(d) {
     .filter(Boolean);
   if (hit.length) p.push('فيها ' + joinAr(hit) + ' اللي عندك');
   if (ans.mood && d.m === ans.mood) p.push('مناسبة لمزاجك');
+  if (challengeTest()(d)) p.push('تنفع في التحدي');
+  const ago = sinceCooked(d.id);
+  if (ago >= 7) p.push('بقالكم ' + longSince(ago) + ' ماطبختوهاش');
+  // the log used to keep 30 days only, so "new" is said once it reaches back two months
+  else if (ago == null && hist.some(h => daysAgo(h.d) >= 60)) p.push('جديدة عليكم');
   if (!p.length && ans.meal && (d.ml || '').includes(ans.meal)) p.push('تنفع ' + MEAL[ans.meal]);
   return p.length ? p.join('، و') : 'اختيار حلو لليوم';
 }
@@ -240,3 +270,16 @@ function forgetShown(kind) {
 const setShown = ids => {
   shown = ids;
 };
+// Three different choices for the family to vote on, with different main ingredients where possible.
+function pickThree(not = []) {
+  const kind = ans.meal === 'sw' || ans.meal === 'dr' ? ans.meal : 'main',
+    all = poolOf(kind).filter(d => kind !== 'main' || !isSide(d)),
+    fresh = all.filter(d => !not.includes(d.id)),
+    rest = (fresh.length >= 3 ? fresh : all).slice().sort(() => Math.random() - 0.5),
+    out = [];
+  for (const strict of [true, false])
+    for (const d of rest)
+      if (out.length < 3 && !out.includes(d) && !(strict && kind === 'main' && out.some(o => o.tg[0] === d.tg[0])))
+        out.push(d);
+  return out;
+}

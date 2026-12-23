@@ -12,7 +12,14 @@
   };
   if (/[?&]reset=1/.test(location.search)) {
     wipe();
-    location.replace(location.pathname);
+    const go = () => location.replace(location.pathname);
+    try {
+      const r = indexedDB.deleteDatabase('hanakol');
+      r.onsuccess = r.onerror = go;
+      setTimeout(go, 1500);
+    } catch (e) {
+      go();
+    }
     return;
   }
   window.__boot = 0;

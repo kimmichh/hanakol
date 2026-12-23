@@ -13,17 +13,25 @@ const SAVED = {
   pantry: {},
   cooking: null,
   rate: {},
+  notes: {},
+  challenge: null,
   inv: {},
   kit: {},
   feast: null,
   state: null,
 };
-function exportBackup() {
+// `photos` (id -> data URL) travels beside the data. Older versions of the app ignore it.
+function exportBackup(photos = {}) {
   const data = {};
   savedKeys().forEach(k => {
     if (k !== 'state') data['hnakl.' + k] = readRaw(k);
   });
-  return JSON.stringify({ app: 'hanakol', v: 1, at: new Date().toISOString(), data });
+  return JSON.stringify({ app: 'hanakol', v: 1, at: new Date().toISOString(), data, photos });
+}
+// The pictures in a file that parseBackup already accepted.
+function photosIn(text) {
+  const { photos } = JSON.parse(text);
+  return isObj(photos) ? Object.fromEntries(Object.entries(photos).filter(([, v]) => isPhoto(v))) : {};
 }
 // Returns the checked contents, or throws: 'newer' for a file from a later version, 'invalid' for anything else.
 function parseBackup(text) {

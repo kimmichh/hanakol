@@ -164,6 +164,9 @@ document.addEventListener('click', e => {
       (lowK.length
         ? `<div class="low-ask">${joinAr(lowK.map(k => STAP.find(t => t.k === k).lb))} ${lowK.length > 1 ? 'قربوا يخلصوا' : 'قرب يخلص'}. أضيف${lowK.length > 1 ? 'هم' : 'ه'} للمشتريات؟<br><button class="btn sage" data-pshop="${lowK.join(',')}">أيوه، ضيفي</button></div>`
         : '') +
+      (d
+        ? `<div class="row"><button class="btn sage" data-mem="${esc(d.id)}">📷 صورة أو ملحوظة للذكرى</button></div>`
+        : '') +
       '<div class="row"><button class="btn ghost" id="cClose">تمام</button><button class="btn ghost" id="cUndo">تراجعي، لسه مخلصتش</button></div>';
     serve($('#cookCard'));
     potMood('happy', 6000);

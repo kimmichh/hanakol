@@ -1416,6 +1416,86 @@ svg.art.mini {
 .tnote .chip {
   margin-top: 6px;
 }
+.dish ul.vote {
+  padding: 0;
+}
+/* ---- album, recap, challenge ---- */
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px 8px;
+}
+.tile {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.tile svg.art.mini,
+.top3 svg.art.mini {
+  width: 84px;
+}
+.tile.grey svg {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.tile.grey,
+.tile small,
+.top3 small {
+  color: var(--soft);
+}
+.top3 {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.top3 > div {
+  flex: 1 1 0;
+}
+.top3 svg.art.mini {
+  margin: 0 auto;
+}
+.top3 span,
+.top3 small {
+  display: block;
+}
+.dots {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+}
+.dots i {
+  width: 54px;
+  height: 30px;
+  border: 2px dashed var(--soft);
+  border-radius: 50%;
+}
+#mem .popbox {
+  background: var(--card);
+}
+#mmPic img {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  border-radius: 16px;
+  margin-top: 8px;
+}
 /* ---- no motion: the phone's setting or the app's ---- */
 .still *,
 .still *::before,

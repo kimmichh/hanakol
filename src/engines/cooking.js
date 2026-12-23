@@ -70,7 +70,7 @@ function finishCooking(day) {
     hist
       .filter(h => !(h.d === day && h.id === cooking.id))
       .concat({ id: cooking.id, d: day })
-      .filter(h => daysAgo(h.d) < 30),
+      .filter(h => daysAgo(h.d) < HIST_DAYS),
   );
   const low = d ? cookPantry(d, cooking.ppl) : [];
   cancelCooking();

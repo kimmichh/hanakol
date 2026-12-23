@@ -36,3 +36,6 @@ function waFeast() {
       .join('\n');
   return 'https://wa.me/' + PH() + '?text=' + encodeURIComponent(msg);
 }
+const waVote = list =>
+  'https://wa.me/?text=' +
+  encodeURIComponent('ناكل ايه النهاردة؟ ردوا برقم:\n' + list.map((d, i) => AD(i + 1) + '. ' + d.n).join('\n'));

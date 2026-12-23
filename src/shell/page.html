@@ -82,6 +82,7 @@
       </div>
     </div>
     <div class="row"><button class="btn" id="go">اختارلي</button></div>
+    <div class="row"><button class="btn ghost" id="vote">محتارين؟ خلّي العيلة تختار</button></div>
   </div>
   <div class="card dish" id="result" hidden></div>
 </section>
@@ -172,6 +173,19 @@
     <p class="hint" id="more"></p>
     <div class="row"><button class="btn ghost" id="reset">رجّعي كل الأكلات اللي اتشالت</button></div>
   </div>
+  <div class="card" id="recapCard" hidden>
+    <p class="q" role="heading" aria-level="2">حصاد آخر ٣٠ يوم</p>
+    <div id="recap"></div>
+    <div class="row"><button class="btn sage" id="recapShare">شاركي الحصاد صورة</button></div>
+  </div>
+  <div class="card">
+    <p class="q" role="heading" aria-level="2">ألبوم المطبخ<small id="albumN"></small></p>
+    <div class="album" id="album"></div>
+    <div class="row"><button class="btn ghost" id="albumAll"></button></div>
+  </div>
+  <div class="card">
+    <details><summary>تحدي صغير، لو ليكي مزاج</summary><p class="hint">أسبوعين براحتكم. لو ماكملش، عادي خالص.</p><div id="chal" style="margin-top:10px"></div></details>
+  </div>
   <div class="card">
     <p class="q" role="heading" aria-level="2">طبختي إيه آخر فترة</p>
     <ul class="list" id="log"></ul>
@@ -199,11 +213,11 @@
     <p class="hint">بالكود الدولي من غير +. لو سبتيه فاضي، واتساب هيسألك تبعتي لمين.</p>
     <p class="hint">بيتحفظ لوحده أول ما تغيّري.</p>
     <details style="margin-top:14px"><summary>نسخة احتياطية</summary>
-      <p class="hint">احفظي ملف فيه كل حاجة (أكلاتك، المفضلة، المخزن، الإعدادات)، عشان لو غيرتي الموبايل أو اتمسح المتصفح.</p>
+      <p class="hint">احفظي ملف فيه كل حاجة (أكلاتك، المفضلة، المخزن، الصور والملحوظات، الإعدادات)، عشان لو غيرتي الموبايل أو اتمسح المتصفح.</p>
       <div class="row"><button class="btn sage" id="bkSave">احفظي نسخة</button><button class="btn ghost" id="bkLoad">رجّعي من ملف</button></div>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
     </details>
-    <details style="margin-top:14px"><summary>ابدئي من جديد</summary><p class="hint">بيمسح كل حاجة على الموبايل ده (أكلاتك، المفضلة، السجل، الإعدادات). احفظي نسخة الأول لو محتاجاها.</p><div class="row"><button class="btn ghost" id="wipeLog">امسحي السجل بس</button><button class="btn ghost" id="wipeAll">امسحي كل حاجة</button></div></details>
+    <details style="margin-top:14px"><summary>ابدئي من جديد</summary><p class="hint">بيمسح كل حاجة على الموبايل ده (أكلاتك، المفضلة، السجل، الصور والملحوظات، الإعدادات). احفظي نسخة الأول لو محتاجاها.</p><div class="row"><button class="btn ghost" id="wipeLog">امسحي السجل بس</button><button class="btn ghost" id="wipeAll">امسحي كل حاجة</button></div></details>
     <details style="margin-top:14px"><summary>إحصائيات الاستخدام</summary><ul class="list" id="stats"></ul></details>
     <p class="hint">كل حاجة متسجلة على الموبايل ده بس. ضيفي الصفحة للشاشة الرئيسية من قايمة المتصفح عشان تفتح زي التطبيق.</p>
   </div>
@@ -231,6 +245,16 @@
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
   <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+</div></div>
+<div class="pop" id="mem" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="mmT">
+  <h2 id="mmT"></h2><p class="why" id="mmWhen"></p>
+  <div id="mmPic"></div>
+  <div class="row"><button class="btn ghost" id="mmAdd"></button><button class="btn ghost" id="mmDrop" hidden>شيلي الصورة</button></div>
+  <input type="file" id="mmFile" accept="image/*" hidden>
+  <label class="f" for="mmNote">ملحوظة للمرة الجاية</label>
+  <textarea id="mmNote" maxlength="300" placeholder="مثلًا: زودت شطة، والرز محتاج مية أقل"></textarea>
+  <p class="hint">الصورة والملحوظة على الموبايل ده بس، وبيدخلوا في النسخة الاحتياطية.</p>
+  <div class="row"><button class="btn" id="mmClose">تمام</button><button class="btn ghost" id="mmOpen">افتحي الوصفة</button></div>
 </div></div>
 <div class="pop" id="nameAsk" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="naT">
   <p class="q" id="naT">أهلًا وسهلًا 🌿<small>اسمك إيه عشان أسلّم عليك؟</small></p>
