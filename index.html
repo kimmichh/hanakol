@@ -1791,9 +1791,14 @@ svg.art.mini {
   padding: 12px 0 20px;
   background: linear-gradient(transparent, var(--bg) 14px);
 }
-#iaGo {
+#iaGo,
+#fbSend {
   text-align: center;
   text-decoration: none;
+}
+.fbbtn {
+  width: 100%;
+  margin-top: 10px;
 }
 #inApp {
   z-index: 21;
@@ -2042,7 +2047,7 @@ svg.art.mini {
     <div id="countRow" hidden>
       <label class="f" for="sCount">ساعدونا نحسّن التطبيق</label>
       <select id="sCount"><option value="on">عدّ الاستخدام من غير أسماء</option><option value="off">من غير عدّ</option></select>
-      <p class="hint">بنعدّ الزيارات والأقسام والأكلات اللي بتتطبخ من التطبيق، عن طريق خدمة GoatCounter. اسمك ورقمك وأكلاتك وبحثك مابيتبعتوش.</p>
+      <p class="hint">بنعدّ الزيارات والأقسام والأكلات اللي بتتطبخ من التطبيق وتقييمها، عن طريق خدمة GoatCounter. اسمك ورقمك وأكلاتك وبحثك مابيتبعتوش.</p>
     </div>
     <p class="hint">بياناتك متسجلة على الموبايل ده بس.</p>
     <div class="row"><button class="btn sage" id="insOpen">ثبتيه على شاشة الموبايل</button><button class="btn ghost" id="tourAgain">شوفي الشرح تاني</button></div>
@@ -2071,6 +2076,17 @@ svg.art.mini {
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
   <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+</div></div>
+<div class="pop" id="fb" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="fbT fbS">
+  <h2 id="fbT"></h2><p class="why" id="fbS">رأيك بيوصل لمطبخنا الصغير، وبيه بنظبط الوصفة</p>
+  <div class="rate-ask" id="fbRate"></div>
+  <p class="f" id="fbQ">فيه حاجة محتاجة تتظبط؟</p>
+  <div class="chips" role="group" aria-labelledby="fbQ" id="fbWhat"></div>
+  <label class="f" for="fbWords">التعديل اللي تقترحيه</label>
+  <textarea id="fbWords" maxlength="300" placeholder="مثلًا: كوبايتين مية كتير، كوباية ونص أحسن"></textarea>
+  <div class="row"><a class="btn" id="fbSend" href="https://m.me/mtbkhna.alsghyr" target="_blank" rel="noopener">ابعتيه على ماسنجر</a></div>
+  <p class="hint">هيفتحلك رسالة لصفحة مطبخنا الصغير، وانتي اللي بتدوسي إرسال. الصفحة هتشوف اسمك على فيسبوك.</p>
+  <div class="row"><button class="btn ghost" id="fbKeep">احفظيه عندي</button><button class="btn ghost" id="fbClose">تمام</button></div>
 </div></div>
 <div class="pop" id="mem" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="mmT">
   <h2 id="mmT"></h2><p class="why" id="mmWhen"></p>
@@ -3230,6 +3246,12 @@ const GM = {
   استعملتيه: 'استعملته',
   ورجّعيها: 'ورجّعها',
   شوفي: 'شوف',
+  قوليلنا: 'قولنا',
+  ابعتيه: 'ابعته',
+  احفظيه: 'احفظه',
+  الصقيه: 'الصقه',
+  تقترحيه: 'تقترحه',
+  عدّليها: 'عدّلها',
   بصّي: 'بصّ',
   شاركي: 'شارك',
   ابعتيهم: 'ابعتهم',
@@ -4195,6 +4217,33 @@ function recap() {
   if (meals < 4) return null;
   const top = list.slice().sort((a, b) => b.n - a.n || a.last - b.last);
   return { meals, kinds: list.length, top: top.slice(0, 3).map(o => ({ id: o.d.id, n: o.n })) };
+}
+// ==== engines/feedback.js
+// What a cook tells the programme about a recipe. It becomes a message to the page, sent by the cook, never by the app.
+const PAGE = 'mtbkhna.alsghyr';
+const ISSUES = {
+  amounts: 'المقادير',
+  time: 'الوقت',
+  taste: 'الطعم',
+  step: 'خطوة مش واضحة',
+  missing: 'حاجة ناقصة',
+};
+function feedbackText(d, issues, words) {
+  const mine = RATES.find(([v]) => v === rate[d.id]);
+  return [
+    `رأيي في وصفة «${d.n}» من موقع مطبخنا الصغير`,
+    mine && 'التقييم: ' + mine[1],
+    issues.length && 'محتاج يتظبط: ' + issues.map(k => ISSUES[k]).join('، '),
+    words.trim(),
+    `(كنت بطبخ لـ${NP(prefs.ppl)})`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+// Messenger takes a ready message of 2083 encoded characters at most. A longer one is pasted instead.
+function feedbackLink(text) {
+  const t = encodeURIComponent(text);
+  return `https://m.me/${PAGE}` + (t.length <= 2083 ? '?text=' + t : '');
 }
 // ==== engines/challenge.js
 // One small optional challenge at a time. It is counted from the cooking log, ends by itself, and never blames.
@@ -7505,6 +7554,8 @@ function signGlad(ms) {
   s._t = setTimeout(() => s.classList.remove('glad'), ms);
 }
 // ==== ui/card.js
+// A dish the user wrote: the programme has no say in it.
+const own = id => !id || id[0] === 'u';
 const rateBtns = (id, cls) =>
   `<div class="chips ${cls || ''}">${RATES.map(([v, l]) => `<button class="chip" data-rate="${v}" data-rid="${esc(id)}" aria-pressed="${rate[id] === v}">${l}</button>`).join('')}</div>`;
 function tipsHTML(d) {
@@ -7543,7 +7594,7 @@ function dishHTML(d, ctx) {
   }
   ${d.st.length && d.st[0] ? `<h3>الخطوات</h3><ol>${d.st.map(x => `<li>${esc(SS(x, prefs.ppl || 4))}</li>`).join('')}</ol>` : ''}${tipsHTML(d)}${notes[d.id] ? `<p class="amt"><b>ملحوظتك:</b> ${esc(notes[d.id])}</p>` : ''}
   <div class="row">${cooking && cooking.id === d.id ? '<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>' : `<button class="btn" data-cook="${esc(d.id)}">بطبخها دلوقتي</button>`}${ctx === 'ask' ? (d.kind === 'sw' ? '<button class="btn ghost" id="againSw">لأ، حاجة حلوة تانية</button>' : d.kind === 'dr' ? '<button class="btn ghost" id="againDr">لأ، مشروب تاني</button>' : '<button class="btn ghost" id="again">لأ، غيرها</button>') : ctx === 'spin' ? '<button class="btn ghost" id="spinAgain">لفّي تاني</button>' : ''}</div>
-  <a class="wa" data-share="${esc(d.id)}" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>${PH() ? '' : '<p class="hint">لو حطيتي رقم من الإعدادات ⚙︎، الرسايل هتروح له على طول.</p>'}`;
+  <a class="wa" data-share="${esc(d.id)}" href="${waLink(d)}" target="_blank" rel="noopener">خدي رأي حد على واتساب</a>${PH() ? '' : '<p class="hint">لو حطيتي رقم من الإعدادات ⚙︎، الرسايل هتروح له على طول.</p>'}${own(d.id) ? '' : `<button class="btn ghost fbbtn" data-fb="${esc(d.id)}">رأيك في الوصفة أو تعديل عليها</button>`}`;
 }
 function ramTable() {
   const soups = dishes.filter(d => d.n.startsWith('شوربة'));
@@ -9922,6 +9973,63 @@ document.addEventListener('click', e => {
   if (b) openMemory(b.dataset.mem);
 });
 readPhotos();
+// ==== ui/feedback.js
+// «رأيك في الوصفة»: a rating, what went wrong, and a suggested change, sent to the programme's page on Messenger.
+let fbDish = null;
+const fbIssues = () => $$('#fbWhat .chip[aria-pressed=true]').map(c => c.dataset.issue);
+function openFeedback(id) {
+  fbDish = byId0(id);
+  if (!fbDish) return;
+  $('#fbT').textContent = fbDish.n;
+  $('#fbRate').innerHTML = 'عجبتكم؟' + rateBtns(id);
+  $('#fbWhat').innerHTML = Object.entries(ISSUES)
+    .map(([k, t]) => `<button class="chip" data-issue="${k}" aria-pressed="false">${t}</button>`)
+    .join('');
+  $('#fbWords').value = '';
+  $('#fb').hidden = false;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fb]');
+  if (b) openFeedback(b.dataset.fb);
+});
+$('#fbWhat').addEventListener('click', e => {
+  const c = e.target.closest('[data-issue]');
+  if (c) c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true');
+});
+$('#fbSend').addEventListener('click', e => {
+  const issues = fbIssues(),
+    words = $('#fbWords').value;
+  if (rate[fbDish.id] == null && !issues.length && !words.trim()) {
+    e.preventDefault();
+    toast('قوليلنا رأيك الأول، ولو بدوسة واحدة');
+    return;
+  }
+  const text = feedbackText(fbDish, issues, words);
+  e.currentTarget.href = feedbackLink(text);
+  issues.forEach(k => countDish('issue-' + k, fbDish.id));
+  // Copied as well, in case Messenger opens without the words.
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(
+      () => toast('الكلام اتنسخ. لو مش مكتوب في ماسنجر، الصقيه'),
+      () => {},
+    );
+});
+$('#fbKeep').addEventListener('click', () => {
+  const words = $('#fbWords').value.trim();
+  if (!words) {
+    $('#fbWords').focus();
+    toast('اكتبي التعديل الأول');
+    return;
+  }
+  const all = [notes[fbDish.id], words].filter(Boolean).join('\n');
+  if (all.length > 300) {
+    toast('الملحوظة بقت طويلة، عدّليها من ألبوم الأكلات');
+    return;
+  }
+  setNote(fbDish.id, all);
+  toast('اتحفظ، وهتلاقيه مع الوصفة');
+});
+$('#fbClose').addEventListener('click', () => ($('#fb').hidden = true));
 // ==== ui/review.js
 // review WhatsApp lists before sending
 let wrBase = '',
@@ -10001,6 +10109,7 @@ document.addEventListener('click', e => {
   if (rate[id] === v) delete rate[id];
   else rate[id] = v;
   store('rate', rate);
+  if (rate[id] != null) countDish('rated-' + ['bad', 'ok', 'good'][rate[id] + 1], id);
   renderLog();
   const msg =
     rate[id] === 1
@@ -10011,7 +10120,16 @@ document.addEventListener('click', e => {
           ? 'تمام، اتسجلت «عادي».'
           : 'اتشال التقييم.';
   const ra = r.closest('.rate-ask');
-  if (ra) ra.innerHTML = 'عجبتكم؟' + rateBtns(id) + '<p class="hint rmsg">' + msg + '</p>';
+  if (ra)
+    ra.innerHTML =
+      'عجبتكم؟' +
+      rateBtns(id) +
+      '<p class="hint rmsg">' +
+      msg +
+      '</p>' +
+      (own(id) || r.closest('#fb')
+        ? ''
+        : `<button class="btn ghost fbbtn" data-fb="${esc(id)}">قوليلنا رأيك في الوصفة</button>`);
   else toast(rate[id] == null ? 'اتشال التقييم' : 'اتسجل');
 });
 // ==== ui/state.js

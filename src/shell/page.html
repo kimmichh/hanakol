@@ -222,7 +222,7 @@
     <div id="countRow" hidden>
       <label class="f" for="sCount">ساعدونا نحسّن التطبيق</label>
       <select id="sCount"><option value="on">عدّ الاستخدام من غير أسماء</option><option value="off">من غير عدّ</option></select>
-      <p class="hint">بنعدّ الزيارات والأقسام والأكلات اللي بتتطبخ من التطبيق، عن طريق خدمة GoatCounter. اسمك ورقمك وأكلاتك وبحثك مابيتبعتوش.</p>
+      <p class="hint">بنعدّ الزيارات والأقسام والأكلات اللي بتتطبخ من التطبيق وتقييمها، عن طريق خدمة GoatCounter. اسمك ورقمك وأكلاتك وبحثك مابيتبعتوش.</p>
     </div>
     <p class="hint">بياناتك متسجلة على الموبايل ده بس.</p>
     <div class="row"><button class="btn sage" id="insOpen">ثبتيه على شاشة الموبايل</button><button class="btn ghost" id="tourAgain">شوفي الشرح تاني</button></div>
@@ -251,6 +251,17 @@
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
   <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+</div></div>
+<div class="pop" id="fb" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="fbT fbS">
+  <h2 id="fbT"></h2><p class="why" id="fbS">رأيك بيوصل لمطبخنا الصغير، وبيه بنظبط الوصفة</p>
+  <div class="rate-ask" id="fbRate"></div>
+  <p class="f" id="fbQ">فيه حاجة محتاجة تتظبط؟</p>
+  <div class="chips" role="group" aria-labelledby="fbQ" id="fbWhat"></div>
+  <label class="f" for="fbWords">التعديل اللي تقترحيه</label>
+  <textarea id="fbWords" maxlength="300" placeholder="مثلًا: كوبايتين مية كتير، كوباية ونص أحسن"></textarea>
+  <div class="row"><a class="btn" id="fbSend" href="https://m.me/mtbkhna.alsghyr" target="_blank" rel="noopener">ابعتيه على ماسنجر</a></div>
+  <p class="hint">هيفتحلك رسالة لصفحة مطبخنا الصغير، وانتي اللي بتدوسي إرسال. الصفحة هتشوف اسمك على فيسبوك.</p>
+  <div class="row"><button class="btn ghost" id="fbKeep">احفظيه عندي</button><button class="btn ghost" id="fbClose">تمام</button></div>
 </div></div>
 <div class="pop" id="mem" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="mmT">
   <h2 id="mmT"></h2><p class="why" id="mmWhen"></p>
