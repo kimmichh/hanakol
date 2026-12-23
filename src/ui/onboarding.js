@@ -1,15 +1,5 @@
 // The first visit: an opening scene, a short tour, the name, then a few favourites.
 // Shown once. The tour alone can be replayed from the settings.
-const HI_DISHES = [
-  // name, where it lands around the pot, in stage units
-  ['ملوخية بالفراخ', -31, -2],
-  ['كشري', 31, -2],
-  ['مكرونة بالبشاميل', -25, -26],
-  ['حواوشي', 25, -26],
-  ['فراخ بانيه', 0, -37],
-  ['شكشوكة', -31, 22],
-  ['محشي كرنب', 31, 22],
-];
 const LOVED =
   'كشري،ملوخية بالفراخ،مكرونة بالبشاميل،محشي كرنب،فراخ بانيه،حواوشي،كفتة مشوية،صينية بطاطس باللحمة،شكشوكة،سمك مشوي وصيادية،كبدة إسكندراني،بيتزا البيت'.split(
     '،',
@@ -59,23 +49,10 @@ function hiClose() {
   $('#hi').hidden = true;
   document.documentElement.classList.remove('hi-on');
 }
+// logo.svg looks after its own movement and taps. It is loaded for the first visit only.
 function drawHero() {
-  const pot = $('.pot').cloneNode(true);
-  pot.querySelector('#scene').remove();
-  pot.querySelector('#face').innerHTML = FACES.happy;
-  pot.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  pot.setAttribute('viewBox', '20 8 220 164');
-  pot.setAttribute('class', 'hpot');
   $('#hiStage').innerHTML =
-    '<div class="rays"></div>' +
-    HI_DISHES.map(
-      ([n, x, y], i) =>
-        `<div class="fly" style="--x:${x};--y:${y};--i:${i}"><div class="bob">${dishArt(
-          BASE.find(d => d.n === n),
-          'mini',
-        )}</div></div>`,
-    ).join('');
-  $('#hiStage').appendChild(pot);
+    '<div class="rays"></div><object type="image/svg+xml" data="logo.svg" tabindex="-1" aria-label="لوجو مطبخنا الصغير"></object>';
 }
 function tour(i) {
   hiSlide = i;

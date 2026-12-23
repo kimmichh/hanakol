@@ -92,3 +92,15 @@ test.describe('Chrome on Android', () => {
     await expect(home.locator('#insCard')).toBeHidden();
   });
 });
+
+test('the logo answers a tap, and keeps still when motion is reduced', async ({ page, site }) => {
+  await page.goto(site.url + 'logo.svg');
+  const box = await page.locator('#cup').boundingBox();
+  const cup = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.click(...cup);
+  await expect(page.locator('.go')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.mouse.click(...cup);
+  await expect(page.locator('#cup')).toHaveClass(/go/);
+});
