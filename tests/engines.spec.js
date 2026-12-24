@@ -119,6 +119,15 @@ test('kitchen: an inventory feeds the suggestions and clears the shopping list',
   expect(r).toEqual({ filled: true, have: ['فراخ', 'رز'], g: true });
 });
 
+test('shopping: a note in brackets is never cut into an item of its own', () => {
+  const names = boot()(
+    '() => [...Object.values(kitList()).flat(), ...dishes.concat(EXTRA()).flatMap(d => shopItems([d]))].map(i => i.n)',
+  );
+  const halves = names.filter(n => (n.match(/\(/g) || []).length !== (n.match(/\)/g) || []).length);
+  expect(halves).toEqual([]);
+  expect(names).toContain('جبنة قديمة');
+});
+
 test('feast: a full menu, shopping list and timeline for every style and size', () => {
   const bad =
     boot()(`() => { const out = []; for (const fstyle of ['mix', 'فراخ', 'لحمة', 'سمك']) for (const guests of [6, 8, 10, 12, 15]) for (let i = 0; i < 5; i++) {

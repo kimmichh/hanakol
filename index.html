@@ -5199,7 +5199,7 @@ function shopItems(days) {
     const parts =
       q == null
         ? nm
-            .split(/ و(?=[^\s])|، /)
+            .split(/(?: و(?=\S)|، )(?![^(]*\))/) // not inside brackets
             .map(s => s.trim())
             .filter(Boolean)
         : [nm];
