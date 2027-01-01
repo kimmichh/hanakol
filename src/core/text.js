@@ -11,6 +11,20 @@ const SA = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string') : []);
 const AD = x => x.toLocaleString('ar-EG');
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
+// The next choice for ↻. Everything in `pool` comes up once before anything comes back, and then it all
+// comes back in the same order. `seen` is the order so far and is changed here; `best` chooses among new ones.
+// `round` says that the list has been gone through.
+function nextOf(seen, pool, cur, best) {
+  seen.splice(0, seen.length, ...seen.filter(x => pool.includes(x)));
+  if (pool.includes(cur) && !seen.includes(cur)) seen.push(cur);
+  const at = seen.indexOf(cur),
+    rest = pool.filter(x => !seen.includes(x));
+  if (at >= 0 && at < seen.length - 1) return { id: seen[at + 1], round: false };
+  if (!rest.length) return { id: seen[0], round: true };
+  const id = best(rest);
+  seen.push(id);
+  return { id, round: false };
+}
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const norm = s =>

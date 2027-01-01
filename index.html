@@ -1252,21 +1252,26 @@ textarea {
   text-align: center;
   text-decoration: none;
 }
-#wrRemGo {
-  display: block;
-}
 #wrRem {
   margin: 4px 0 10px;
 }
-:root[data-reminders] .wa.list {
-  flex-direction: column;
-  gap: 0;
-  padding: 6px 0;
+#wrTo {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 4px;
 }
-:root[data-reminders] .wa.list::after {
-  content: 'أو على الريمايندرز';
-  font-size: 14px;
-  font-weight: 400;
+#wrTo .btn {
+  flex: 1;
+  padding-inline: 8px;
+}
+#wrTo #wrSend {
+  background: #25d366;
+  color: #0d2b17;
+}
+/* it opens the choice of where to send, so it is not in WhatsApp's colour */
+.wa.list {
+  background: var(--acc);
+  color: var(--onacc);
 }
 #wrRemHow {
   font: inherit;
@@ -1957,6 +1962,9 @@ nav.six .tab {
   opacity: 0.75;
   text-decoration: line-through;
 }
+.roff .fx {
+  color: var(--soft);
+}
 </style>
 </head>
 <body>
@@ -2036,7 +2044,7 @@ nav.six .tab {
     <div id="pShopBox" hidden>
       <p class="f" id="g5">محتاجين نشتري<small class="hint" style="display:block">دوسي على اللي اشتريتيه، وهيرجع مليان.</small></p>
       <div class="chips" role="group" aria-labelledby="g5" id="pShop"></div>
-      <a class="wa list" id="pWa" target="_blank" rel="noopener">ابعتي الناقص على واتساب</a>
+      <a class="wa list" id="pWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     </div>
   </div>
   <div class="card">
@@ -2049,7 +2057,7 @@ nav.six .tab {
   <div class="card dish" id="wkDish" hidden></div>
   <div class="card" id="wkShopCard" hidden>
     <p class="q" role="heading" aria-level="2">مشتريات الأسبوع<small id="wkPpl"></small></p>
-    <a class="wa list" id="wkWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <a class="wa list" id="wkWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     <div id="wkShop"></div>
     <div class="row"><button class="btn ghost" id="wkBought">اشتريتهم كلهم ✓</button></div>
   </div>
@@ -2084,7 +2092,7 @@ nav.six .tab {
 
 <section id="v-ramadan" hidden>
   <div class="card">
-    <p class="q" role="heading" aria-level="2">سفرة رمضان<small>سحور وفطار لكل يوم، بالمشتريات والخزين. وأي حاجة مش عاجباكي دوسي ↻ جنبها.</small></p>
+    <p class="q" role="heading" aria-level="2">سفرة رمضان<small>سحور وفطار لكل يوم، بالمشتريات والخزين. ↻ بتغيّر الأكلة، و× بتشيلها من اليوم.</small></p>
     <label class="f" for="ramCount">نخطط لكام يوم؟ (لحد ٣٠)</label>
     <input type="text" inputmode="numeric" id="ramCount" maxlength="2" autocomplete="off">
     <div class="chips" role="group" aria-label="عدد الأيام" style="margin-top:8px"><button class="chip" data-rn="7">أسبوع</button><button class="chip" data-rn="15">١٥ يوم</button><button class="chip" data-rn="20">٢٠ يوم</button><button class="chip" data-rn="30">الشهر كله</button></div>
@@ -2106,7 +2114,7 @@ nav.six .tab {
   <div class="card" id="ramShopCard" hidden>
     <p class="q" role="heading" aria-level="2">مشتريات السفرة<small id="ramPpl"></small></p>
     <div class="chips" role="group" aria-label="مشتريات كام يوم" style="margin-bottom:12px"><button class="chip" data-rshop="3" aria-pressed="true">أول ٣ أيام</button><button class="chip" data-rshop="7" aria-pressed="false">أسبوع</button></div>
-    <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     <div id="ramShop"></div>
   </div>
   <div class="card" id="ramPrep"></div>
@@ -2227,15 +2235,15 @@ nav.six .tab {
   <button class="klater" id="kLater">اقفلي وكمّلي بعدين</button>
 </div></div>
 <div class="pop" id="waRev" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="wrT">
-  <p class="q" id="wrT">راجعي قبل ما تبعتي<small>عدّلي الكمية زي ما انتي عايزة، أو امسحي اللي مش محتاجاه.</small></p>
+  <p class="q" id="wrT">تبعتيها على فين؟<small>راجعي القايمة تحت الأول: عدّلي الكمية، أو امسحي اللي مش محتاجاه.</small></p>
+  <div id="wrTo"><a class="btn" id="wrSend" target="_blank" rel="noopener">واتساب</a><a class="btn" id="wrRemGo" hidden>الريمايندرز</a></div>
   <div id="wrRem" hidden>
-    <a class="btn ghost" id="wrRemGo">نزّليها في الريمايندرز</a>
-    <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">أول مرة، أو مش بتنزل؟</button>
+    <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">الريمايندرز: أول مرة، أو مش بتنزل؟</button>
     <div class="low-ask" id="wrRemBox" hidden>مرة واحدة بس:<ol><li>نزّلي تطبيق Scriptable، مجاني من الأب ستور.</li><li>نزّلي ملف مطبخنا، وافتحيه بالتطبيق.</li><li>ارجعي هنا ودوسي «خلاص جهزت»، واختاري الليستة. لو مشتركة، القايمة هتظهر للي معاكي فيها.</li></ol><div class="chips"><a class="chip" href="https://apps.apple.com/app/id1405459188" target="_blank" rel="noopener">التطبيق</a><a class="chip" href="Matbakhna.scriptable" download>ملف مطبخنا</a><button class="chip" id="wrRemOk">خلاص جهزت، نزّليها</button></div></div>
   </div>
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
-  <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+  <div class="row"><button class="btn ghost" id="wrBack">رجوع</button></div>
 </div></div>
 <div class="pop" id="fb" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="fbT fbS">
   <h2 id="fbT"></h2><p class="why" id="fbS">رأيك بيوصل لمطبخنا الصغير، وبيه بنظبط الوصفة</p>
@@ -3210,6 +3218,20 @@ const SA = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string') : []);
 const AD = x => x.toLocaleString('ar-EG');
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
+// The next choice for ↻. Everything in `pool` comes up once before anything comes back, and then it all
+// comes back in the same order. `seen` is the order so far and is changed here; `best` chooses among new ones.
+// `round` says that the list has been gone through.
+function nextOf(seen, pool, cur, best) {
+  seen.splice(0, seen.length, ...seen.filter(x => pool.includes(x)));
+  if (pool.includes(cur) && !seen.includes(cur)) seen.push(cur);
+  const at = seen.indexOf(cur),
+    rest = pool.filter(x => !seen.includes(x));
+  if (at >= 0 && at < seen.length - 1) return { id: seen[at + 1], round: false };
+  if (!rest.length) return { id: seen[0], round: true };
+  const id = best(rest);
+  seen.push(id);
+  return { id, round: false };
+}
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const norm = s =>
@@ -3447,6 +3469,7 @@ const GM = {
   احفظي: 'احفظ',
   غيرتي: 'غيرت',
   راجعي: 'راجع',
+  تبعتيها: 'تبعتها',
   عدّلي: 'عدّل',
   انتي: 'انت',
   امسحي: 'امسح',
@@ -5023,7 +5046,34 @@ function fitDay(i, days, pool, ex) {
   const c = ok.length ? ok : pool.filter(d => !used.includes(d.id));
   return c.sort((a, b) => sc(b) - sc(a))[0];
 }
+// What ↻ has shown on each day, while the app is open.
+let weekSeen = {};
+// Changes one day of the week. Returns null when there is nothing else to offer.
+function swapDay(i) {
+  const days = weekDays(),
+    old = days[i],
+    others = days.map((d, j) => (j === i ? null : d)),
+    pool = weekPool()
+      .filter(d => !others.some(x => x && x.id === d.id))
+      .map(d => d.id);
+  const next = nextOf(
+    (weekSeen[i] = weekSeen[i] || []),
+    pool,
+    old && old.id,
+    rest =>
+      fitDay(
+        i,
+        others,
+        weekPool().filter(d => rest.includes(d.id)),
+      ).id,
+  );
+  if (!next.id || (old && next.id === old.id)) return null;
+  week.ids[i] = next.id;
+  store('week', week);
+  return next;
+}
 function newWeek() {
+  weekSeen = {};
   const pool = weekPool(),
     days = Array(7).fill(null),
     ti = (new Date().getDay() + 1) % 7;
@@ -5720,20 +5770,30 @@ function fPools() {
     };
   return { m1: FM['فراخ'], m2: FM['لحمة'], side: FSIDE.x, soup: FSOUP['لحمة'], rice: FRICE.x };
 }
+// What ↻ has shown in each place of the menu, while the app is open.
+let feastSeen = {};
 function roll(k) {
   const P = fPools(),
     cur = menu[k],
-    ids = [menu.m1, menu.m2, menu.side].filter(Boolean).map(d => d.id);
+    ids = [menu.m1, menu.m2, menu.side].filter(d => d && d !== cur).map(d => d.id);
+  let round = false;
+  const turn = (pool, now, best) => {
+    const next = nextOf((feastSeen[k] = feastSeen[k] || []), pool, now, best);
+    round = next.round;
+    return next.id;
+  };
   const pickD = list => {
     const p = (list || []).map(byName).filter(Boolean),
-      q = p.filter(d => !ids.includes(d.id) && d !== cur),
-      f = q.filter(d => fav.includes(d.id));
-    return f.length && Math.random() < 0.5 ? rnd(f) : q.length ? rnd(q) : p.length ? rnd(p) : null;
+      q = p.filter(d => !ids.includes(d.id)).map(d => d.id);
+    if (!q.length) return p.length ? rnd(p) : null;
+    return byId0(
+      turn(q, cur && cur.id, rest => {
+        const f = rest.filter(id => fav.includes(id));
+        return f.length && Math.random() < 0.5 ? rnd(f) : rnd(rest);
+      }),
+    );
   };
-  const pickS = list => {
-    const q = list.filter(x => x !== cur);
-    return rnd(q.length ? q : list);
-  };
+  const pickS = list => turn(list, cur, rnd);
   if (k === 'm1') menu.m1 = pickD(P.m1);
   if (k === 'm2') menu.m2 = P.m2 ? pickD(P.m2) : null;
   if (k === 'side') menu.side = pickD(P.side);
@@ -5749,12 +5809,14 @@ function roll(k) {
   }
   if (/^sal\d$/.test(k)) {
     const i = +k[3],
-      q = salads().filter(x => !menu.sal.includes(x));
-    if (q.length) menu.sal[i] = rnd(q);
+      q = salads().filter(x => x === menu.sal[i] || !menu.sal.includes(x));
+    menu.sal[i] = turn(q, menu.sal[i], rnd);
   }
+  return round;
 }
 const rollAll = () => {
   menu = {};
+  feastSeen = {};
   ['m1', 'm2', 'side', 'rice', 'soup', 'sal', 'sweet'].forEach(roll);
   if (menu.rice === undefined) menu.rice = null;
 };
@@ -5934,7 +5996,7 @@ const RAM_SHELVES = [
 
 let ram = load('ramadan', { start: '', days: [], mode: 'all', shop: 3, n: 7, prep: [], maghrib: '' });
 if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(ram.start)) ram.start = '';
-ram.days = ram.days.filter(isObj).map(d => ({ ...d, got: isObj(d.got) ? d.got : {} }));
+ram.days = ram.days.filter(isObj).map(d => ({ ...d, got: isObj(d.got) ? d.got : {}, off: isObj(d.off) ? d.off : {} }));
 ram.shop = ram.shop === 7 ? 7 : 3;
 const ramCount = n => Math.min(RAM_MAX, Math.max(1, Math.round(+n) || 7));
 ram.n = ramCount(ram.n);
@@ -5997,7 +6059,7 @@ function ramPool(k, main, sweet = 'any') {
   return list;
 }
 // Picks row `k` of day `i`, different from what it holds now. Each wish is dropped if nothing fits it.
-function ramPick(i, k, sweet) {
+function ramPick(i, k, sweet, only) {
   const day = ram.days[i],
     main = ramDish(day.m),
     others = ram.days.filter((_, j) => j !== i),
@@ -6007,7 +6069,9 @@ function ramPick(i, k, sweet) {
     count = p =>
       (i < 7 && ram.days.length <= 7 ? others : around).filter(x => ramDish(x.m) && protKey(ramDish(x.m)) === p).length,
     most = { فراخ: 3, لحمة: 2, سمك: 1, بقول: 2, خضار: 2 };
-  let list = prefer(ramPool(k, main, sweet), d => d.id !== day[k]);
+  let list = ramPool(k, main, sweet);
+  if (only) list = list.filter(d => only.includes(d.id));
+  list = prefer(list, d => d.id !== day[k]);
   list = prefer(list, d => !week.some(x => x[k] === d.id));
   list = prefer(list, d => !others.some(x => x[k] === d.id));
   if (k === 'm') {
@@ -6021,7 +6085,7 @@ function ramPick(i, k, sweet) {
   day[k] = best ? best[1].id : null;
 }
 function ramFill(i) {
-  const day = (ram.days[i] = { st: '', got: {} }),
+  const day = (ram.days[i] = { st: '', got: {}, off: {} }),
     before = i % 2 ? ram.days[i - 1] : {};
   ['m', 'h', 'p'].forEach(k => ramPick(i, k));
   // one pot and one jug do for two days, and something sweet every other day
@@ -6029,10 +6093,37 @@ function ramFill(i) {
   if (i % 2 === 0) ramPick(i, 'w', i % 4 ? 'milk' : 'syrup');
   else day.w = null;
 }
+// What ↻ has shown on each row, while the app is open.
+const ramSeen = new WeakMap();
 function ramSwap(i, k) {
-  ramPick(i, k);
-  // a new main may not go with the old side
-  if (k === 'm' && !ramPool('p', ramDish(ram.days[i].m)).some(d => d.id === ram.days[i].p)) ramPick(i, 'p');
+  const day = ram.days[i],
+    rows = ramSeen.get(day) || {},
+    pool = ramPool(k, ramDish(day.m)).map(d => d.id);
+  ramSeen.set(day, rows);
+  const next = nextOf((rows[k] = rows[k] || []), pool, day[k], rest => {
+    ramPick(i, k, 'any', rest);
+    return day[k];
+  });
+  day[k] = next.id || null;
+  // a new main may not go with the old side; a side taken off stays off
+  if (k === 'm' && ram.days[i].p && !ramPool('p', ramDish(ram.days[i].m)).some(d => d.id === ram.days[i].p))
+    ramPick(i, 'p');
+  saveRam();
+  return next.round;
+}
+// Takes a row off a day's table. What was there is kept in `off`, so adding the row back undoes a slip.
+function ramDrop(i, k) {
+  const day = ram.days[i];
+  if (day[k]) day.off[k] = day[k];
+  day[k] = null;
+  saveRam();
+}
+function ramAdd(i, k) {
+  const day = ram.days[i],
+    was = day.off[k];
+  delete day.off[k];
+  if (was && ramPool(k, ramDish(day.m)).some(d => d.id === was)) day[k] = was;
+  else ramPick(i, k);
   saveRam();
 }
 function newRam(start) {
@@ -6116,7 +6207,7 @@ const ramAhead = day =>
     .map(d => d.n);
 // When to walk into the kitchen: the slower of main and side, before the maghrib the user typed. Quarter hours.
 function ramStart(day) {
-  if (!ram.maghrib || day.st) return '';
+  if (!ram.maghrib || day.st || !(ramDish(day.m) || ramDish(day.p))) return '';
   const t = Math.max(1, ...['m', 'p'].map(k => (ramDish(day[k]) || {}).t || 1)),
     [h, m] = ram.maghrib.split(':').map(Number),
     at = Math.floor((h * 60 + m - { 1: 60, 2: 105, 3: 180 }[t]) / 15) * 15;
@@ -6425,6 +6516,8 @@ const burstAt = (el, n, big) => {
   const r = el.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2, n, big);
 };
+// said when ↻ has shown everything and starts over
+const ROUND = 'شفتي كل الاختيارات هنا، وبنعيد من الأول';
 const toast = t => {
   const e = $('#toast');
   if (e._undo > Date.now()) return;
@@ -8117,12 +8210,12 @@ function dishHTML(d, ctx) {
   ${!d.q && !(d.ing.length && d.ing[0]) && amounts(d, prefs.ppl).length ? `<p class="amt"><b>تقريبًا:</b> ${amounts(d, prefs.ppl).map(esc).join('، ')}</p>` : ''}
   ${
     d.ing.length && d.ing[0]
-      ? `<h3>هتحتاجي${d.q || (d.id && d.id[0] === 'u') ? ' لـ' + NP(prefs.ppl || 4) : ''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتيه على واتساب.</p><div class="chips ing">${ingOf(
+      ? `<h3>هتحتاجي${d.q || (d.id && d.id[0] === 'u') ? ' لـ' + NP(prefs.ppl || 4) : ''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتي النواقص.</p><div class="chips ing">${ingOf(
           d,
         )
           .map((x, i) => `<button class="chip" data-miss="${i}" aria-pressed="${mis.includes(i)}">${esc(x)}</button>`)
           .join('')}</div>
-  ${mis.length ? `<a class="wa list" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>` : ''}`
+  ${mis.length ? `<a class="wa list" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي النواقص (${mis.length.toLocaleString('ar-EG')})</a>` : ''}`
       : ''
   }
   ${d.st.length && d.st[0] ? `<h3>الخطوات</h3><ol>${d.st.map(x => `<li>${esc(SS(x, prefs.ppl || 4))}</li>`).join('')}</ol>` : ''}${tipsHTML(d)}${notes[d.id] ? `<p class="amt"><b>ملحوظتك:</b> ${esc(notes[d.id])}</p>` : ''}
@@ -8586,7 +8679,7 @@ function renderCook() {
   ${
     L.length && L[0]
       ? `<h3>المكونات</h3><p class="hint">علّمي على اللي ناقص.</p><div class="chips ing">${L.map((x, i) => `<button class="chip" data-cmiss="${i}" aria-pressed="${ms.includes(i)}">${esc(x)}</button>`).join('')}</div>
-  ${ms.length ? `<a class="wa list" href="https://wa.me/${PH()}?text=${encodeURIComponent('ناقصني عشان ' + d.n + ':\n' + ms.map(i => '- ' + L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${ms.length.toLocaleString('ar-EG')})</a>` : ''}`
+  ${ms.length ? `<a class="wa list" href="https://wa.me/${PH()}?text=${encodeURIComponent('ناقصني عشان ' + d.n + ':\n' + ms.map(i => '- ' + L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي النواقص (${ms.length.toLocaleString('ar-EG')})</a>` : ''}`
       : ''
   }
   ${st.length ? `<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}${dn === st.length ? ' · خلصتي كل الخطوات يا ' + esc(CHEF()) + '، دوسي «خلصت»' : dn && dn === st.length - 1 ? ' · فاضل خطوة واحدة' : ''}</small></h3>${st.map((x, i) => `<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i) ? CHECK : ''}</span><span>${esc(SS(x, cooking.ppl || 4))}</span></button>${cooking.steps.includes(i) ? '' : `<div class="tms">${timersHTML(i, x)}</div>`}`).join('')}${timerNote()}` : ''}
@@ -9227,7 +9320,7 @@ function renderFeast() {
     .map(x => `<li>${esc(x)}</li>`)
     .join('')}</ol>
   <div class="row">${add}<button class="btn ghost" id="feastAll">منيو تاني خالص</button><button class="btn ghost" id="feastClr">امسحي المنيو</button></div>
-  <a class="wa list" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والمشتريات على واتساب</a>
+  <a class="wa list" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والنواقص</a>
   <p class="hint">دوسي على اسم أي أكلة عشان تشوفي طريقتها، و↻ عشان تغيّريها لوحدها.</p>`;
   saveFeast();
 }
@@ -9257,7 +9350,7 @@ $('#feastGo').addEventListener('click', () => {
 $('#feast').addEventListener('click', e => {
   const b = e.target.closest('[data-re]');
   if (b) {
-    roll(b.dataset.re);
+    if (roll(b.dataset.re)) toast(ROUND);
     renderFeast();
     return;
   }
@@ -9484,18 +9577,9 @@ $('#wk').addEventListener('click', e => {
   const re = e.target.closest('[data-wkre]');
   if (re) {
     const i = +re.dataset.wkre,
-      days = weekDays(),
-      old = days[i];
-    days[i] = null;
-    const nd = fitDay(i, days, weekPool(), old && old.id);
-    if (!nd) {
-      days[i] = old;
-      toast('مفيش بديل مناسب لليوم ده');
-      return;
-    }
-    days[i] = nd;
-    week.ids = days.map(d => (d ? d.id : null));
-    store('week', week);
+      next = swapDay(i);
+    if (!next) return toast('مفيش بديل مناسب لليوم ده');
+    if (next.round) toast(ROUND);
     renderWeek();
     return;
   }
@@ -10137,12 +10221,13 @@ function ramDayHTML(i) {
     at = ramStart(day);
   const row = ([k, label]) => {
     const d = ramDish(day[k]);
+    const on = `${label} يوم ${dayName(date)}`;
     if (!d)
-      return `<li><span class="fx"><b>${label}</b><button class="lnk" data-rre="${i},${k}">+ ${k === 'w' ? 'ضيفي حلو' : 'اختاريلي'}</button></span></li>`;
+      return `<li class="roff"><span class="fx"><b>${label}</b>مش في السفرة</span><button class="chip" data-radd="${i},${k}" aria-label="ضيفي ${on}">+ ضيفي</button></li>`;
     const name = d.id.startsWith('x:') ? esc(d.n) : `<button class="lnk" data-ropen="${i},${k}">${esc(d.n)}</button>`;
-    return `<li>${dishArt(d, 'mini')}<span class="fx"><b>${label}</b>${name}</span><button class="x sm2" data-rre="${i},${k}" aria-label="غيّري ${label} يوم ${dayName(date)}">↻</button></li>`;
+    return `<li>${dishArt(d, 'mini')}<span class="fx"><b>${label}</b>${name}</span><button class="x sm2" data-rre="${i},${k}" aria-label="غيّري ${on}">↻</button><button class="x sm2" data-rdrop="${i},${k}" aria-label="شيلي ${on}">×</button></li>`;
   };
-  return `<details class="card rday" data-rday="${i}"${i === ramOpen ? ' open' : ''}><summary>${main && !day.st ? dishArt(main, 'mini') : ''}<span><b>${dayName(date)} <small>${daysAgo(key(date)) === 0 ? 'النهاردة' : dateAr(date)}</small></b>${day.st ? RAM_AWAY[day.st] : main ? esc(main.n) : ''}</span></summary>
+  return `<details class="card rday" data-rday="${i}"${i === ramOpen ? ' open' : ''}><summary>${main && !day.st ? dishArt(main, 'mini') : ''}<span><b>${dayName(date)} <small>${daysAgo(key(date)) === 0 ? 'النهاردة' : dateAr(date)}</small></b>${day.st ? RAM_AWAY[day.st] : main ? esc(main.n) : 'من غير طبق رئيسي'}</span></summary>
   <ul class="list feast">${RAM_ROWS.filter(([k]) => k === 'h' || !day.st)
     .map(row)
     .join('')}</ul>
@@ -10208,12 +10293,12 @@ function renderStock() {
         const need = lacks.find(x => x.id === g.id);
         return `<details class="shelf" data-shelf="${g.id}"${open.includes(g.id) ? ' open' : ''}><summary><span>${g.label}${g.cooks ? ` <small>${g.cooks === 1 ? 'طبخة واحدة' : `حوالي ${AD(g.cooks)} ${g.cooks > 10 ? 'طبخة' : 'طبخات'}`}</small>` : ''}</span><small>${need ? 'ناقص ' + AD(need.items.length) : 'كله عندك ✓'}</small></summary>
   <div class="chips shop">${g.items.map(it => `<button class="chip sh" data-rhave="${esc(it.key)}" aria-pressed="${has(it)}">${esc(sLabel(it))}</button>`).join('')}</div>
-  ${g.id === 'سمك' ? '<p class="hint">السمك الطازة أحسن يتجاب في يومه، أو هاتيه متجمد جاهز.</p>' : ''}${need ? link([need], `ابعتي الناقص من ${g.label}`) : ''}</details>`;
+  ${g.id === 'سمك' ? '<p class="hint">السمك الطازة أحسن يتجاب في يومه، أو هاتيه متجمد جاهز.</p>' : ''}${need ? link([need], `ابعتي نواقص ${g.label}`) : ''}</details>`;
       })
       .join('') +
     '<p class="hint">دوسي على اللي جبتيه، وهيتشال من مشتريات السفرة كمان. الكميات على قد سفرة الأيام اللي فوق، فزوّدي لو عندكم عزومات.</p>' +
     '<p class="hint">هاتي اللحوم والفراخ قبل رمضان بأسبوع، وقسّميها أكياس، كل كيس على قد طبخة، واكتبي عليه التاريخ. لو الفريزر صغير، خططي لأيام أقل وكمّليها بعدين.</p>' +
-    (left ? link(lacks, `ابعتي الناقص كله على واتساب (${AD(left)})`) : '');
+    (left ? link(lacks, `ابعتي النواقص كلها (${AD(left)})`) : '');
 }
 function renderPrep() {
   const open = $('#ramPrep details[open]'),
@@ -10247,12 +10332,14 @@ $('#v-ramadan').addEventListener('click', e => {
     setRam({ mode: b.dataset.rmode });
     renderRam();
     if (ramLeft().length) toast('هيمشي على أي تغيير أو خطة جديدة');
-  } else if ((b = at('rre'))) {
-    const [i, k] = b.dataset.rre.split(',');
-    ramSwap(+i, k);
+  } else if ((b = at('rre') || at('rdrop') || at('radd'))) {
+    const { rre, rdrop, radd } = b.dataset,
+      row = rre || rdrop || radd,
+      [i, k] = row.split(',');
+    if ((rre ? ramSwap : rdrop ? ramDrop : ramAdd)(+i, k)) toast(ROUND);
     renderRam();
-    const again = $(`[data-rre="${i},${k}"]`);
-    if (again) again.focus({ preventScroll: true });
+    const next = $(`[data-${rdrop ? 'radd' : 'rre'}="${row}"]`);
+    if (next) next.focus({ preventScroll: true });
   } else if ((b = at('ropen'))) {
     const [i, k] = b.dataset.ropen.split(',');
     const d = ramDish(ram.days[i][k]);
@@ -10851,7 +10938,7 @@ $('#fbKeep').addEventListener('click', () => {
 });
 $('#fbClose').addEventListener('click', () => ($('#fb').hidden = true));
 // ==== ui/review.js
-// review WhatsApp lists before sending
+// One send button on the page; here the list is reviewed and sent to WhatsApp or Reminders
 let wrBase = '',
   wrOrig = '';
 function wrHref(first) {
@@ -10874,7 +10961,7 @@ function wrHref(first) {
     (own.length ? out.slice(0, -own.length) : out).concat(OTHER + ':', ...own.map(x => '- ' + x)).join('\n'),
   );
   $('#wrRemGo').href = remindLink(buy);
-  $('#wrRem').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
+  $('#wrRem').hidden = $('#wrRemGo').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
     try {
       localStorage.setItem('hnakl_wr', JSON.stringify({ k: wrOrig, v: t }));
@@ -10887,8 +10974,8 @@ function wrRow(v, own) {
 document.addEventListener(
   'click',
   e => {
-    const a = e.target.closest('a.wa');
-    if (!a || !/الناقص|المشتريات|المنيو/.test(a.textContent) || !a.href.includes('text=')) return;
+    const a = e.target.closest('a.wa.list');
+    if (!a || !a.href.includes('text=')) return;
     const txt = decodeURIComponent(a.href.split('text=')[1] || ''),
       ls = txt.split('\n');
     if (!ls.some(l => l.startsWith('- '))) return;
@@ -11105,8 +11192,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:')
 const DEVICE = deviceOf(navigator.userAgent, navigator.maxTouchPoints),
   HERE = location.origin + location.pathname,
   installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-// these phones can also send a list to Reminders; the green buttons say so
-if (DEVICE.os === 'ios' && !DEVICE.inApp) document.documentElement.dataset.reminders = '';
 const ICON = {
   share: '<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>',
   dots: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="4"/>',

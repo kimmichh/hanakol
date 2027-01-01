@@ -1,4 +1,4 @@
-// review WhatsApp lists before sending
+// One send button on the page; here the list is reviewed and sent to WhatsApp or Reminders
 let wrBase = '',
   wrOrig = '';
 function wrHref(first) {
@@ -21,7 +21,7 @@ function wrHref(first) {
     (own.length ? out.slice(0, -own.length) : out).concat(OTHER + ':', ...own.map(x => '- ' + x)).join('\n'),
   );
   $('#wrRemGo').href = remindLink(buy);
-  $('#wrRem').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
+  $('#wrRem').hidden = $('#wrRemGo').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
     try {
       localStorage.setItem('hnakl_wr', JSON.stringify({ k: wrOrig, v: t }));
@@ -34,8 +34,8 @@ function wrRow(v, own) {
 document.addEventListener(
   'click',
   e => {
-    const a = e.target.closest('a.wa');
-    if (!a || !/الناقص|المشتريات|المنيو/.test(a.textContent) || !a.href.includes('text=')) return;
+    const a = e.target.closest('a.wa.list');
+    if (!a || !a.href.includes('text=')) return;
     const txt = decodeURIComponent(a.href.split('text=')[1] || ''),
       ls = txt.split('\n');
     if (!ls.some(l => l.startsWith('- '))) return;

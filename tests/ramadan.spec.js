@@ -51,6 +51,29 @@ test.describe('engine', () => {
     expect(run(`() => ramPool('m').some(d => d.id === 'u1')`)).toBe(true);
   });
 
+  test('a row taken off leaves the shopping, stays off, and comes back as it was', () => {
+    const run = boot({ now: BEFORE });
+    run(`() => newRam('2027-2-8')`);
+    const before = run(table);
+    const parts = `() => ramParts(ram.days[2]).length`;
+    const n = run(parts);
+    run(`() => { ramDrop(2, 's'); ramDrop(2, 'p') }`);
+    expect(run(parts)).toBe(n - 2);
+    for (let x = 0; x < 10; x++) run(`() => ramSwap(2, 'm')`);
+    expect(run(`() => [ram.days[2].s, ram.days[2].p]`)).toEqual([null, null]);
+    run(`() => ramAdd(2, 's')`);
+    expect(run(table)[2].s).toBe(before[2].s);
+    // with nothing to cook there is no hour to start, and the lists still work
+    run(`() => { ram.maghrib = '18:00'; RAM_ROWS.forEach(([k]) => ramDrop(2, k)) }`);
+    expect(run(`() => ramStart(ram.days[2])`)).toBe('');
+    expect(run(parts)).toBe(0);
+    expect(run(`() => ramItems().length && ramStock().length`)).toBeGreaterThan(0);
+    // a plan saved before rows could be taken off
+    const old = boot({ now: BEFORE, saved: { ramadan: { start: '2027-2-8', days: [{ m: 'b:كشري', w: null }] } } });
+    old(`() => ramAdd(0, 'w')`);
+    expect(old(`() => !!ram.days[0].w`)).toBe(true);
+  });
+
   test('swapping changes one row, and a new main takes a side that suits it', () => {
     const run = boot({ now: BEFORE });
     run(`() => newRam('2027-2-8')`);
@@ -242,6 +265,17 @@ test.describe('the tab', () => {
     const moved = await stored(app, 'ramadan');
     expect([moved.start, moved.days.map(d => d.m)]).toEqual(['2027-2-9', ids]);
     await expect(app.locator('.rday summary').first()).toContainText('٩ فبراير');
+  });
+
+  test('× takes a dish off the day and the same place offers to add it', async ({ app }) => {
+    const name = await app.locator('[data-ropen="0,s"]').innerText();
+    await app.click('[data-rdrop="0,s"]');
+    await expect(app.locator('[data-ropen="0,s"]')).toHaveCount(0);
+    await expect(app.locator('[data-radd="0,s"]')).toBeFocused();
+    await app.reload();
+    await openTab(app, 'ramadan');
+    await app.click('[data-radd="0,s"]');
+    await expect(app.locator('[data-ropen="0,s"]')).toHaveText(name);
   });
 
   test('an invitation leaves only suhoor, and the list goes through the review', async ({ app }) => {

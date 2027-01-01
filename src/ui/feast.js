@@ -28,7 +28,7 @@ function renderFeast() {
     .map(x => `<li>${esc(x)}</li>`)
     .join('')}</ol>
   <div class="row">${add}<button class="btn ghost" id="feastAll">منيو تاني خالص</button><button class="btn ghost" id="feastClr">امسحي المنيو</button></div>
-  <a class="wa list" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والمشتريات على واتساب</a>
+  <a class="wa list" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والنواقص</a>
   <p class="hint">دوسي على اسم أي أكلة عشان تشوفي طريقتها، و↻ عشان تغيّريها لوحدها.</p>`;
   saveFeast();
 }
@@ -58,7 +58,7 @@ $('#feastGo').addEventListener('click', () => {
 $('#feast').addEventListener('click', e => {
   const b = e.target.closest('[data-re]');
   if (b) {
-    roll(b.dataset.re);
+    if (roll(b.dataset.re)) toast(ROUND);
     renderFeast();
     return;
   }

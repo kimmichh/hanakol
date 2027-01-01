@@ -527,3 +527,46 @@ test('share: the iPhone script writes each item once, in the list that was chose
   expect(asked).toBe(3);
   expect(added).toHaveLength(3);
 });
+
+test.describe('↻ goes through everything before it repeats', () => {
+  // taps through a slot, and checks a full lap without a repeat and a second lap in the same order
+  const lap = (run, tap, size) => {
+    const ids = run(`n => Array.from({ length: n }, () => (${tap})())`, size * 2);
+    expect(size).toBeGreaterThan(2);
+    expect(new Set(ids.slice(0, size)).size).toBe(size);
+    expect(ids.slice(size)).toEqual(ids.slice(0, size));
+  };
+
+  test('on every row of a Ramadan day', () => {
+    const run = boot({ now: '2027-02-01T12:00:00+02:00' });
+    for (const k of ['h', 's', 'm', 'd', 'w']) {
+      run(`() => newRam('2027-2-8')`);
+      lap(run, `() => (ramSwap(2, '${k}'), ram.days[2].${k})`, run(`k => ramPool(k).length`, k));
+    }
+  });
+
+  test('on a day of the week plan, without a dish from another day', () => {
+    const run = boot({ now: '2026-07-18T12:00:00+03:00' });
+    run('() => newWeek()');
+    const others = run('() => week.ids.filter((x, i) => x && i !== 3)');
+    const size = run(`o => weekPool().filter(d => !o.includes(d.id)).length`, others);
+    lap(run, `() => (swapDay(3), week.ids[3])`, size);
+    expect(run('() => week.ids.filter((x, i) => x && i !== 3)')).toEqual(others);
+  });
+
+  test('in the feast menu', () => {
+    const run = boot();
+    run('() => rollAll()');
+    lap(run, `() => (roll('sweet'), menu.sweet)`, run('() => SWEETS.length'));
+    lap(run, `() => (roll('soup'), menu.soup.id)`, run('() => fPools().soup.filter(n => byName(n)).length'));
+    lap(run, `() => (roll('sal1'), menu.sal[1])`, run('() => salads().length - 2'));
+  });
+
+  test('and the round is announced once per lap', () => {
+    const run = boot({ now: '2027-02-01T12:00:00+02:00' });
+    run(`() => newRam('2027-2-8')`);
+    const n = run(`() => ramPool('s').length`);
+    const said = run(`n => Array.from({ length: n * 2 }, () => ramSwap(0, 's'))`, n);
+    expect(said.filter(Boolean)).toHaveLength(2);
+  });
+});

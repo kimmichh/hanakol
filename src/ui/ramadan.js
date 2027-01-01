@@ -53,12 +53,13 @@ function ramDayHTML(i) {
     at = ramStart(day);
   const row = ([k, label]) => {
     const d = ramDish(day[k]);
+    const on = `${label} يوم ${dayName(date)}`;
     if (!d)
-      return `<li><span class="fx"><b>${label}</b><button class="lnk" data-rre="${i},${k}">+ ${k === 'w' ? 'ضيفي حلو' : 'اختاريلي'}</button></span></li>`;
+      return `<li class="roff"><span class="fx"><b>${label}</b>مش في السفرة</span><button class="chip" data-radd="${i},${k}" aria-label="ضيفي ${on}">+ ضيفي</button></li>`;
     const name = d.id.startsWith('x:') ? esc(d.n) : `<button class="lnk" data-ropen="${i},${k}">${esc(d.n)}</button>`;
-    return `<li>${dishArt(d, 'mini')}<span class="fx"><b>${label}</b>${name}</span><button class="x sm2" data-rre="${i},${k}" aria-label="غيّري ${label} يوم ${dayName(date)}">↻</button></li>`;
+    return `<li>${dishArt(d, 'mini')}<span class="fx"><b>${label}</b>${name}</span><button class="x sm2" data-rre="${i},${k}" aria-label="غيّري ${on}">↻</button><button class="x sm2" data-rdrop="${i},${k}" aria-label="شيلي ${on}">×</button></li>`;
   };
-  return `<details class="card rday" data-rday="${i}"${i === ramOpen ? ' open' : ''}><summary>${main && !day.st ? dishArt(main, 'mini') : ''}<span><b>${dayName(date)} <small>${daysAgo(key(date)) === 0 ? 'النهاردة' : dateAr(date)}</small></b>${day.st ? RAM_AWAY[day.st] : main ? esc(main.n) : ''}</span></summary>
+  return `<details class="card rday" data-rday="${i}"${i === ramOpen ? ' open' : ''}><summary>${main && !day.st ? dishArt(main, 'mini') : ''}<span><b>${dayName(date)} <small>${daysAgo(key(date)) === 0 ? 'النهاردة' : dateAr(date)}</small></b>${day.st ? RAM_AWAY[day.st] : main ? esc(main.n) : 'من غير طبق رئيسي'}</span></summary>
   <ul class="list feast">${RAM_ROWS.filter(([k]) => k === 'h' || !day.st)
     .map(row)
     .join('')}</ul>
@@ -124,12 +125,12 @@ function renderStock() {
         const need = lacks.find(x => x.id === g.id);
         return `<details class="shelf" data-shelf="${g.id}"${open.includes(g.id) ? ' open' : ''}><summary><span>${g.label}${g.cooks ? ` <small>${g.cooks === 1 ? 'طبخة واحدة' : `حوالي ${AD(g.cooks)} ${g.cooks > 10 ? 'طبخة' : 'طبخات'}`}</small>` : ''}</span><small>${need ? 'ناقص ' + AD(need.items.length) : 'كله عندك ✓'}</small></summary>
   <div class="chips shop">${g.items.map(it => `<button class="chip sh" data-rhave="${esc(it.key)}" aria-pressed="${has(it)}">${esc(sLabel(it))}</button>`).join('')}</div>
-  ${g.id === 'سمك' ? '<p class="hint">السمك الطازة أحسن يتجاب في يومه، أو هاتيه متجمد جاهز.</p>' : ''}${need ? link([need], `ابعتي الناقص من ${g.label}`) : ''}</details>`;
+  ${g.id === 'سمك' ? '<p class="hint">السمك الطازة أحسن يتجاب في يومه، أو هاتيه متجمد جاهز.</p>' : ''}${need ? link([need], `ابعتي نواقص ${g.label}`) : ''}</details>`;
       })
       .join('') +
     '<p class="hint">دوسي على اللي جبتيه، وهيتشال من مشتريات السفرة كمان. الكميات على قد سفرة الأيام اللي فوق، فزوّدي لو عندكم عزومات.</p>' +
     '<p class="hint">هاتي اللحوم والفراخ قبل رمضان بأسبوع، وقسّميها أكياس، كل كيس على قد طبخة، واكتبي عليه التاريخ. لو الفريزر صغير، خططي لأيام أقل وكمّليها بعدين.</p>' +
-    (left ? link(lacks, `ابعتي الناقص كله على واتساب (${AD(left)})`) : '');
+    (left ? link(lacks, `ابعتي النواقص كلها (${AD(left)})`) : '');
 }
 function renderPrep() {
   const open = $('#ramPrep details[open]'),
@@ -163,12 +164,14 @@ $('#v-ramadan').addEventListener('click', e => {
     setRam({ mode: b.dataset.rmode });
     renderRam();
     if (ramLeft().length) toast('هيمشي على أي تغيير أو خطة جديدة');
-  } else if ((b = at('rre'))) {
-    const [i, k] = b.dataset.rre.split(',');
-    ramSwap(+i, k);
+  } else if ((b = at('rre') || at('rdrop') || at('radd'))) {
+    const { rre, rdrop, radd } = b.dataset,
+      row = rre || rdrop || radd,
+      [i, k] = row.split(',');
+    if ((rre ? ramSwap : rdrop ? ramDrop : ramAdd)(+i, k)) toast(ROUND);
     renderRam();
-    const again = $(`[data-rre="${i},${k}"]`);
-    if (again) again.focus({ preventScroll: true });
+    const next = $(`[data-${rdrop ? 'radd' : 'rre'}="${row}"]`);
+    if (next) next.focus({ preventScroll: true });
   } else if ((b = at('ropen'))) {
     const [i, k] = b.dataset.ropen.split(',');
     const d = ramDish(ram.days[i][k]);

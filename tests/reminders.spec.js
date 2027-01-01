@@ -17,6 +17,9 @@ test.describe('on an iPhone', () => {
 
   test('explains the setup once, then sends the reviewed list', async ({ home }) => {
     await openReview(home);
+    // one button on the page, and both ways to send are in sight before the list
+    await expect(home.locator('#wrSend')).toBeInViewport({ ratio: 1 });
+    await expect(home.locator('#wrRemGo')).toBeInViewport({ ratio: 1 });
     await home.locator('#wrList input').first().fill('٥ كيلو بصل & توم');
     await home.click('#wrAdd');
     await home.locator('#wrList input').last().fill('مناديل');
@@ -48,6 +51,14 @@ test.describe('on an iPhone', () => {
 
 test('other phones do not see it', async ({ home }) => {
   await openReview(home);
-  await expect(home.locator('#wrSend')).toBeVisible();
+  await expect(home.locator('#wrSend')).toBeInViewport({ ratio: 1 });
   await expect(home.locator('#wrRem')).toBeHidden();
+});
+
+test('the page itself has one send button, whatever it is sent with', async ({ home }) => {
+  await openTab(home, 'week');
+  await home.click('#wkNew');
+  await expect(home.locator('#wkWa')).toHaveText('ابعتي النواقص');
+  for (const el of await home.locator('a.wa.list').all())
+    expect(await el.textContent()).not.toMatch(/واتساب|ريمايندرز/);
 });

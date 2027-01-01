@@ -74,20 +74,30 @@ function fPools() {
     };
   return { m1: FM['فراخ'], m2: FM['لحمة'], side: FSIDE.x, soup: FSOUP['لحمة'], rice: FRICE.x };
 }
+// What ↻ has shown in each place of the menu, while the app is open.
+let feastSeen = {};
 function roll(k) {
   const P = fPools(),
     cur = menu[k],
-    ids = [menu.m1, menu.m2, menu.side].filter(Boolean).map(d => d.id);
+    ids = [menu.m1, menu.m2, menu.side].filter(d => d && d !== cur).map(d => d.id);
+  let round = false;
+  const turn = (pool, now, best) => {
+    const next = nextOf((feastSeen[k] = feastSeen[k] || []), pool, now, best);
+    round = next.round;
+    return next.id;
+  };
   const pickD = list => {
     const p = (list || []).map(byName).filter(Boolean),
-      q = p.filter(d => !ids.includes(d.id) && d !== cur),
-      f = q.filter(d => fav.includes(d.id));
-    return f.length && Math.random() < 0.5 ? rnd(f) : q.length ? rnd(q) : p.length ? rnd(p) : null;
+      q = p.filter(d => !ids.includes(d.id)).map(d => d.id);
+    if (!q.length) return p.length ? rnd(p) : null;
+    return byId0(
+      turn(q, cur && cur.id, rest => {
+        const f = rest.filter(id => fav.includes(id));
+        return f.length && Math.random() < 0.5 ? rnd(f) : rnd(rest);
+      }),
+    );
   };
-  const pickS = list => {
-    const q = list.filter(x => x !== cur);
-    return rnd(q.length ? q : list);
-  };
+  const pickS = list => turn(list, cur, rnd);
   if (k === 'm1') menu.m1 = pickD(P.m1);
   if (k === 'm2') menu.m2 = P.m2 ? pickD(P.m2) : null;
   if (k === 'side') menu.side = pickD(P.side);
@@ -103,12 +113,14 @@ function roll(k) {
   }
   if (/^sal\d$/.test(k)) {
     const i = +k[3],
-      q = salads().filter(x => !menu.sal.includes(x));
-    if (q.length) menu.sal[i] = rnd(q);
+      q = salads().filter(x => x === menu.sal[i] || !menu.sal.includes(x));
+    menu.sal[i] = turn(q, menu.sal[i], rnd);
   }
+  return round;
 }
 const rollAll = () => {
   menu = {};
+  feastSeen = {};
   ['m1', 'm2', 'side', 'rice', 'soup', 'sal', 'sweet'].forEach(roll);
   if (menu.rice === undefined) menu.rice = null;
 };

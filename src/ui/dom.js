@@ -40,6 +40,8 @@ const burstAt = (el, n, big) => {
   const r = el.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2, n, big);
 };
+// said when ↻ has shown everything and starts over
+const ROUND = 'شفتي كل الاختيارات هنا، وبنعيد من الأول';
 const toast = t => {
   const e = $('#toast');
   if (e._undo > Date.now()) return;

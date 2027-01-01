@@ -5,13 +5,18 @@ const { test, expect, openTab } = require('./fixtures');
 for (const colorScheme of ['light', 'dark'])
   test.describe(colorScheme, () => {
     test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } });
-    test('every screen passes the accessibility rules', async ({ app }) => {
+    // every screen is scanned in both colours; in two parts, so each stays well inside the time limit
+    const scanner = page => {
       const problems = [];
       const scan = async screen => {
-        await app.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
-        const { violations } = await new AxeBuilder({ page: app }).analyze();
+        await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
+        const { violations } = await new AxeBuilder({ page }).analyze();
         violations.forEach(v => v.nodes.forEach(n => problems.push(`${screen}: ${v.id} ${n.target}`)));
       };
+      return { problems, scan };
+    };
+    test('the first visit passes the accessibility rules', async ({ app }) => {
+      const { problems, scan } = scanner(app);
       await scan('welcome');
       await app.click('#hiGo');
       await scan('tour');
@@ -30,6 +35,12 @@ for (const colorScheme of ['light', 'dark'])
       await scan('suggestion');
       await app.click('#result [data-cook]');
       await scan('cooking');
+      expect(problems).toEqual([]);
+    });
+    test('every tab passes the accessibility rules', async ({ home: app }) => {
+      const { problems, scan } = scanner(app);
+      await app.click('#go');
+      await app.click('#result [data-cook]');
       await openTab(app, 'week');
       await app.click('#wkNew');
       await scan('week');

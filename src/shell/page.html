@@ -99,7 +99,7 @@
     <div id="pShopBox" hidden>
       <p class="f" id="g5">محتاجين نشتري<small class="hint" style="display:block">دوسي على اللي اشتريتيه، وهيرجع مليان.</small></p>
       <div class="chips" role="group" aria-labelledby="g5" id="pShop"></div>
-      <a class="wa list" id="pWa" target="_blank" rel="noopener">ابعتي الناقص على واتساب</a>
+      <a class="wa list" id="pWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     </div>
   </div>
   <div class="card">
@@ -112,7 +112,7 @@
   <div class="card dish" id="wkDish" hidden></div>
   <div class="card" id="wkShopCard" hidden>
     <p class="q" role="heading" aria-level="2">مشتريات الأسبوع<small id="wkPpl"></small></p>
-    <a class="wa list" id="wkWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <a class="wa list" id="wkWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     <div id="wkShop"></div>
     <div class="row"><button class="btn ghost" id="wkBought">اشتريتهم كلهم ✓</button></div>
   </div>
@@ -147,7 +147,7 @@
 
 <section id="v-ramadan" hidden>
   <div class="card">
-    <p class="q" role="heading" aria-level="2">سفرة رمضان<small>سحور وفطار لكل يوم، بالمشتريات والخزين. وأي حاجة مش عاجباكي دوسي ↻ جنبها.</small></p>
+    <p class="q" role="heading" aria-level="2">سفرة رمضان<small>سحور وفطار لكل يوم، بالمشتريات والخزين. ↻ بتغيّر الأكلة، و× بتشيلها من اليوم.</small></p>
     <label class="f" for="ramCount">نخطط لكام يوم؟ (لحد ٣٠)</label>
     <input type="text" inputmode="numeric" id="ramCount" maxlength="2" autocomplete="off">
     <div class="chips" role="group" aria-label="عدد الأيام" style="margin-top:8px"><button class="chip" data-rn="7">أسبوع</button><button class="chip" data-rn="15">١٥ يوم</button><button class="chip" data-rn="20">٢٠ يوم</button><button class="chip" data-rn="30">الشهر كله</button></div>
@@ -169,7 +169,7 @@
   <div class="card" id="ramShopCard" hidden>
     <p class="q" role="heading" aria-level="2">مشتريات السفرة<small id="ramPpl"></small></p>
     <div class="chips" role="group" aria-label="مشتريات كام يوم" style="margin-bottom:12px"><button class="chip" data-rshop="3" aria-pressed="true">أول ٣ أيام</button><button class="chip" data-rshop="7" aria-pressed="false">أسبوع</button></div>
-    <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     <div id="ramShop"></div>
   </div>
   <div class="card" id="ramPrep"></div>
@@ -290,15 +290,15 @@
   <button class="klater" id="kLater">اقفلي وكمّلي بعدين</button>
 </div></div>
 <div class="pop" id="waRev" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="wrT">
-  <p class="q" id="wrT">راجعي قبل ما تبعتي<small>عدّلي الكمية زي ما انتي عايزة، أو امسحي اللي مش محتاجاه.</small></p>
+  <p class="q" id="wrT">تبعتيها على فين؟<small>راجعي القايمة تحت الأول: عدّلي الكمية، أو امسحي اللي مش محتاجاه.</small></p>
+  <div id="wrTo"><a class="btn" id="wrSend" target="_blank" rel="noopener">واتساب</a><a class="btn" id="wrRemGo" hidden>الريمايندرز</a></div>
   <div id="wrRem" hidden>
-    <a class="btn ghost" id="wrRemGo">نزّليها في الريمايندرز</a>
-    <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">أول مرة، أو مش بتنزل؟</button>
+    <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">الريمايندرز: أول مرة، أو مش بتنزل؟</button>
     <div class="low-ask" id="wrRemBox" hidden>مرة واحدة بس:<ol><li>نزّلي تطبيق Scriptable، مجاني من الأب ستور.</li><li>نزّلي ملف مطبخنا، وافتحيه بالتطبيق.</li><li>ارجعي هنا ودوسي «خلاص جهزت»، واختاري الليستة. لو مشتركة، القايمة هتظهر للي معاكي فيها.</li></ol><div class="chips"><a class="chip" href="https://apps.apple.com/app/id1405459188" target="_blank" rel="noopener">التطبيق</a><a class="chip" href="Matbakhna.scriptable" download>ملف مطبخنا</a><button class="chip" id="wrRemOk">خلاص جهزت، نزّليها</button></div></div>
   </div>
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
-  <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+  <div class="row"><button class="btn ghost" id="wrBack">رجوع</button></div>
 </div></div>
 <div class="pop" id="fb" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="fbT fbS">
   <h2 id="fbT"></h2><p class="why" id="fbS">رأيك بيوصل لمطبخنا الصغير، وبيه بنظبط الوصفة</p>

@@ -53,7 +53,34 @@ function fitDay(i, days, pool, ex) {
   const c = ok.length ? ok : pool.filter(d => !used.includes(d.id));
   return c.sort((a, b) => sc(b) - sc(a))[0];
 }
+// What ↻ has shown on each day, while the app is open.
+let weekSeen = {};
+// Changes one day of the week. Returns null when there is nothing else to offer.
+function swapDay(i) {
+  const days = weekDays(),
+    old = days[i],
+    others = days.map((d, j) => (j === i ? null : d)),
+    pool = weekPool()
+      .filter(d => !others.some(x => x && x.id === d.id))
+      .map(d => d.id);
+  const next = nextOf(
+    (weekSeen[i] = weekSeen[i] || []),
+    pool,
+    old && old.id,
+    rest =>
+      fitDay(
+        i,
+        others,
+        weekPool().filter(d => rest.includes(d.id)),
+      ).id,
+  );
+  if (!next.id || (old && next.id === old.id)) return null;
+  week.ids[i] = next.id;
+  store('week', week);
+  return next;
+}
 function newWeek() {
+  weekSeen = {};
   const pool = weekPool(),
     days = Array(7).fill(null),
     ti = (new Date().getDay() + 1) % 7;
