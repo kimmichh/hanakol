@@ -917,6 +917,8 @@ label.f {
 input[type='text'],
 input[type='tel'],
 input[type='search'],
+input[type='date'],
+input[type='time'],
 textarea,
 select {
   -webkit-appearance: none;
@@ -1451,7 +1453,8 @@ svg.art.mini {
   border-bottom: 1px solid var(--line);
   padding-inline-start: 34px;
 }
-#wkShop h3 {
+#wkShop h3,
+#ramShop h3 {
   margin: 16px 0 8px;
 }
 .tms > * {
@@ -1850,4 +1853,65 @@ svg.art.mini {
 }
 .still .steam path {
   opacity: 0.4;
+}
+/* ---- the Ramadan tab */
+nav.six .tab {
+  padding-inline: 0;
+}
+@media (max-width: 360px) {
+  nav.six .tab {
+    font-size: 12px;
+  }
+}
+#insCard:not([hidden]) ~ #ramCard {
+  display: none;
+}
+#hiRam {
+  margin-top: 12px;
+}
+.rday {
+  padding: 12px 20px;
+}
+.rday > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  cursor: pointer;
+}
+.rday > summary b {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+.rday > summary span {
+  flex: 1;
+  font-weight: 700;
+}
+.rday > summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 6px;
+  border: solid var(--soft);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.rday[open] > summary::after {
+  transform: rotate(225deg);
+}
+.prep {
+  gap: 6px;
+}
+.prep .cstep {
+  flex: 1;
+  border: 0;
+  padding: 4px 0;
+}
+.prep small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
 }

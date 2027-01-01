@@ -1,11 +1,13 @@
 let curTab = 'ask';
-const TABS = ['ask', 'week', 'wheel', 'feast', 'mine'];
-function show(t) {
+const TABS = ['ask', 'week', 'wheel', 'feast', 'ramadan', 'mine'];
+function show(to) {
+  const t = to === 'ramadan' && !prefs.ramTab ? 'ask' : to;
   const way = Math.sign(TABS.indexOf(t) - TABS.indexOf(curTab));
   curTab = t;
   if (t === 'mine') renderLog();
   if (t === 'week') renderWeek();
   if (t === 'mine') renderStats();
+  if (t === 'ramadan') renderRam();
   $$('.tab').forEach(b =>
     b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
   );

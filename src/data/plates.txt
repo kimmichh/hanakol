@@ -129,9 +129,11 @@
 رز بسمتي|plate|yrice|nut*3 raisin*2
 رز معمر|clay|bech|creamtop
 شوربة عدس|bowl|lentil|crouton lemon herb
+شوربة خضار سادة|bowl|broth|carrot*2 zuke potato
 شوربة خضار|bowl|broth|carrot*2 zuke breast pea
 كريمة مشروم|bowl|white|mush*3 herb
 شوربة طماطم|bowl|redsoup|creamdot basil crouton
+لسان عصفور بالفراخ|bowl|broth|orzo*3 breast herb
 لسان عصفور|bowl|broth|orzo*3 meat herb
 كوارع|bowl|broth|trotter*2 lemon garlic
 شوربة فريك|bowl|broth|wheat*3 breast herb

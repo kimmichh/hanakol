@@ -9,5 +9,5 @@
       if (h) $('#say').textContent = h.textContent;
     }, 300);
   });
-  ['#result', '#wres', '#wkDish', '#feast'].forEach(x => say.observe($(x), { childList: true }));
+  ['#result', '#wres', '#wkDish', '#ramDish', '#feast'].forEach(x => say.observe($(x), { childList: true }));
 }
