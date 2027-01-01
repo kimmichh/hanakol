@@ -1,0 +1,21 @@
+# Signs the iPhone shortcut, which only a Mac can do. Download it from the run and commit it.
+name: shortcut
+on:
+  push:
+    paths: [tools/shortcut.js, .github/workflows/shortcut.yml]
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/shortcut.js unsigned.shortcut
+      - run: plutil -lint unsigned.shortcut && plutil -convert binary1 unsigned.shortcut
+      - run: shortcuts sign --mode anyone --input unsigned.shortcut --output Matbakhna.shortcut
+      - run: ls -l Matbakhna.shortcut && head -c 4 Matbakhna.shortcut | grep AEA1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Matbakhna
+          path: Matbakhna.shortcut
