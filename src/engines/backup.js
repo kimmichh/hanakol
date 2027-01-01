@@ -18,6 +18,7 @@ const SAVED = {
   inv: {},
   kit: {},
   feast: null,
+  ramadan: {},
   state: null,
 };
 // `photos` (id -> data URL) travels beside the data. Older versions of the app ignore it.

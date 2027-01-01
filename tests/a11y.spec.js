@@ -46,6 +46,11 @@ for (const colorScheme of ['light', 'dark'])
       await openTab(app, 'mine');
       await app.evaluate(() => document.querySelectorAll('#v-mine details').forEach(d => (d.open = true)));
       await scan('dictionary');
+      await app.selectOption('#sRamTab', 'on');
+      await openTab(app, 'ramadan');
+      await app.click('#ramNew');
+      await app.evaluate(() => document.querySelectorAll('#v-ramadan details').forEach(d => (d.open = true)));
+      await scan('ramadan');
       expect(problems).toEqual([]);
     });
   });
@@ -58,8 +63,11 @@ test('the picked dish is announced', async ({ home }) => {
 test('nothing is cut off sideways on a small phone with large text', async ({ home }) => {
   await home.setViewportSize({ width: 320, height: 640 });
   await home.addStyleTag({ content: '.chip,.btn,p,li,label,small,input,select{font-size:24px!important}' });
-  for (const t of ['ask', 'week', 'wheel', 'feast', 'mine']) {
+  await openTab(home, 'mine');
+  await home.selectOption('#sRamTab', 'on');
+  for (const t of ['ask', 'week', 'wheel', 'feast', 'mine', 'ramadan']) {
     await openTab(home, t);
+    if (t === 'ramadan') await home.click('#ramNew');
     expect([t, await home.evaluate(() => document.documentElement.scrollWidth)]).toEqual([t, 320]);
   }
 });

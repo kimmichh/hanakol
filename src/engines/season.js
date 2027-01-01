@@ -1,4 +1,9 @@
-const JUICES = 'قمر الدين،تمر هندي،سوبيا،خروب،عرقسوس،كركديه،ليمون بالنعناع'.split('،');
+const JUICES = 'قمر الدين،تمر هندي،سوبيا،خروب،كركديه،ليمون بالنعناع'.split('،');
+// Gentle on a fasting stomach: filling, not salty, fried or spicy.
+const SUHOOR =
+  'فول بالزيت والليمون،فول بالطحينة،بيض مسلوق وسلطة،عجة بالبقدونس،أومليت بالجبنة والخضار،بيض بالطماطم،بيض بالبطاطس،شكشوكة،جبنة قريش بالخيار والنعناع،زبادي بالفاكهة والعسل،شوفان باللبن والموز،بليلة باللبن،حمص بالطحينة'.split(
+    '،',
+  );
 // Ramadan by the phone's Umm al-Qura calendar, for any year. A 29-day month gets one more day, because the
 // sighting in Egypt can differ. The user can always force the mode on or off.
 const HIJRI = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { month: 'numeric', day: 'numeric' });

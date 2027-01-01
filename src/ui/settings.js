@@ -7,6 +7,7 @@ function renderStats() {
 $('#sName').value = prefs.name || '';
 $('#sSex').value = prefs.sex === 'm' ? 'm' : 'f';
 $('#sRam').value = prefs.ram || 'auto';
+$('#sRamTab').value = prefs.ramTab ? 'on' : 'off';
 $('#sPpl').value = prefs.ppl;
 $('#sPhone').value = prefs.phone || '';
 function applyTheme() {
@@ -42,6 +43,7 @@ function saveSettings(e) {
     theme: $('#sTheme').value,
     motion: $('#sMotion').value,
   });
+  if (id === 'sRamTab') ramTab($('#sRamTab').value === 'on');
   applyRam();
   applyTheme();
   applyMotion();
@@ -54,6 +56,6 @@ function saveSettings(e) {
   if (curTab === 'week' && week) renderWeek();
   toast('اتحفظ');
 }
-['#sName', '#sPhone', '#sPpl', '#sRam', '#sSex', '#sTheme', '#sMotion'].forEach(x =>
+['#sName', '#sPhone', '#sPpl', '#sRam', '#sRamTab', '#sSex', '#sTheme', '#sMotion'].forEach(x =>
   $(x).addEventListener('change', saveSettings),
 );

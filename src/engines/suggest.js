@@ -1,7 +1,13 @@
 // ingredients marked as missing, by recipe id
 let missing = {};
 const hr = new Date().getHours();
-const ans = { meal: hr < 11 ? 'f' : hr < 18 ? 'g' : 'a', time: null, have: [], mood: null };
+// In Ramadan `f` is suhoor and `g` is iftar.
+const ans = {
+  meal: isRam() ? (hr < 5 || hr >= 20 ? 'f' : 'g') : hr < 11 ? 'f' : hr < 18 ? 'g' : 'a',
+  time: null,
+  have: [],
+  mood: null,
+};
 let shown = [];
 const PROTS = ['فراخ', 'لحمة', 'مفروم', 'سمك', 'بيض', 'طيور'];
 const fitsHave = (d, have) => {
@@ -15,7 +21,10 @@ let relaxed = [];
 const RLX = { mood: 'المزاج', time: 'الوقت', have: 'اللي في البيت', meal: 'الوجبة' };
 function askFilter(pool, skip) {
   skip = skip || [];
-  if (ans.meal && !skip.includes('meal')) pool = pool.filter(d => (d.ml || 'g').includes(ans.meal));
+  if (ans.meal && !skip.includes('meal')) {
+    pool = pool.filter(d => (d.ml || 'g').includes(ans.meal));
+    if (ans.meal === 'f' && isRam()) pool = pool.filter(d => SUHOOR.includes(d.n) || d.id[0] === 'u');
+  }
   if (ans.have.length && !skip.includes('have')) {
     const hp = ans.have.filter(t => PROTS.includes(t)).concat(ans.have.includes('لحمة') ? ['مفروم'] : []);
     pool = pool.filter(

@@ -43,6 +43,10 @@
     <p class="q" role="heading" aria-level="2">حطي مطبخنا الصغير على شاشة موبايلك<small>يفتح بدوسة، ويشتغل من غير نت</small></p>
     <div class="row"><button class="btn sage" id="insShow">وريني إزاي</button><button class="btn ghost" id="insNo">مش دلوقتي</button></div>
   </div>
+  <div class="card" id="ramCard" hidden>
+    <p class="q" role="heading" aria-level="2">🌙 نخطط لرمضان سوا؟<small>سحور وفطار لكل يوم، والمشتريات، وإيه يتجهز من قبلها. بيتزاد تاب لوحده تحت.</small></p>
+    <div class="row"><button class="btn sage" id="ramYes">ضيفي تاب رمضان</button><button class="btn ghost" id="ramNo">مش دلوقتي</button></div>
+  </div>
   <div class="card">
     <label class="q" for="q">في دماغك أكلة معينة؟<small>اكتبي اسمها، وهتطلعلك بمكوناتها وطريقتها</small></label>
     <input type="search" id="q" placeholder="مثلًا: ملوخية، بسبوسة، كفتة…" autocomplete="off">
@@ -141,6 +145,33 @@
   <div class="card dish" id="feast" hidden></div>
 </section>
 
+<section id="v-ramadan" hidden>
+  <div class="card">
+    <p class="q" role="heading" aria-level="2">سفرة رمضان<small>سحور وفطار لـ ٧ أيام، وأي حاجة مش عاجباكي دوسي ↻ جنبها.</small></p>
+    <p class="f" id="g12">الخطة تبقى</p>
+    <div class="chips" role="group" aria-labelledby="g12" id="ramMode"></div>
+    <label class="f" for="ramFrom">نبدأ من يوم</label>
+    <input type="date" id="ramFrom">
+    <p class="hint" id="ramWhen"></p>
+    <div class="row"><button class="btn" id="ramNew"></button><button class="btn ghost" id="ramAll" hidden>خطة جديدة خالص</button></div>
+  </div>
+  <div id="ramDays"></div>
+  <div class="card dish" id="ramDish" hidden></div>
+  <div class="card" id="ramShopCard" hidden>
+    <p class="q" role="heading" aria-level="2">مشتريات السفرة<small id="ramPpl"></small></p>
+    <div class="chips" role="group" aria-label="مشتريات كام يوم" style="margin-bottom:12px"><button class="chip" data-rshop="3" aria-pressed="true">أول ٣ أيام</button><button class="chip" data-rshop="7" aria-pressed="false">كل الأيام</button></div>
+    <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <div id="ramShop"></div>
+  </div>
+  <div class="card" id="ramPrep"></div>
+  <div class="card">
+    <label class="f" for="ramMg">المغرب عندكم الساعة كام؟ (اختياري)</label>
+    <input type="time" id="ramMg">
+    <p class="hint">لو كتبتيه، هقولك تدخلي المطبخ الساعة كام تقريبًا كل يوم. عدّليه كل كام يوم عشان المغرب بيتأخر.</p>
+    <p class="hint">مش محتاجة التاب دي؟ اخفيها من «القاموس»، إعدادات صغيرة. خطتك بتفضل محفوظة.</p>
+  </div>
+</section>
+
 <section id="v-mine" hidden>
   <div class="card">
     <details id="addBox">
@@ -200,6 +231,8 @@
     <input type="text" id="sName" maxlength="20">
     <label class="f" for="sRam">وضع رمضان</label>
     <select id="sRam"><option value="auto">تلقائي (يشتغل لوحده في رمضان)</option><option value="on">شغال دلوقتي</option><option value="off">مقفول</option></select>
+    <label class="f" for="sRamTab">تخطيط رمضان (تاب لوحده تحت)</label>
+    <select id="sRamTab"><option value="on">ظاهر</option><option value="off">مخفي</option></select>
     <label class="f" for="sSex">نكلمك إزاي؟</label>
     <select id="sSex"><option value="f">أنثى</option><option value="m">ذكر</option></select>
     <label class="f" for="sTheme">شكل الألوان</label>
@@ -235,6 +268,7 @@
   <button class="tab" data-t="week"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>الأسبوع</button>
   <button class="tab" data-t="wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>العجلة</button>
   <button class="tab" data-t="feast"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M3 13h2M19 13h2M12 3v3M8 4l1 2M16 4l-1 2"/></svg>عزومة</button>
+  <button class="tab" data-t="ramadan" hidden><svg viewBox="0 0 24 24"><path d="M17.5 15.5A7.5 7.5 0 1 1 10.5 4a6 6 0 0 0 7 11.5z"/><path d="M17 4.5v5M14.5 7h5"/></svg>رمضان</button>
   <button class="tab" data-t="mine"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>القاموس</button>
 </nav>
 <button class="btn upd" id="upd" hidden>فيه نسخة جديدة، دوسي هنا</button>
@@ -301,6 +335,7 @@
     <p class="tagline">هناكل ايه انهاردة؟</p>
     <p class="lead">سؤال كل يوم، وإجابته بقت أكلة واحدة على مزاجكم، بمقاديرها وخطواتها.</p>
     <button class="btn big" id="hiGo">يلا نبدأ</button>
+    <button class="chip" id="hiRam" aria-pressed="false">🌙 ضيفوا تخطيط رمضان</button>
     <div class="links"><button class="lnk" id="hiSkip">ندخل على طول</button><button class="lnk" id="naBk">معايا نسخة احتياطية</button></div>
   </section>
   <section class="hs tour" hidden>

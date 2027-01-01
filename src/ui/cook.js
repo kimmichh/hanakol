@@ -27,6 +27,7 @@ document.addEventListener('click', e => {
     prefs.ppl = +pp.dataset.ppl;
     store('prefs', prefs);
     if (week && !$('#wkShopCard').hidden) renderShop();
+    if (curTab === 'ramadan') renderRamShop();
     const box = pp.closest('.dish'),
       d = byId0(box.dataset.id);
     if (d) {
@@ -87,11 +88,11 @@ document.addEventListener('click', e => {
     bump('ok');
     const sh = startCooking(id);
     renderCook();
-    ['result', 'wres', 'wkDish'].forEach(x => {
+    ['result', 'wres', 'wkDish', 'ramDish'].forEach(x => {
       const b = $('#' + x),
         d = b && b.dataset.id && byId0(b.dataset.id);
       if (!d || b.hidden) return;
-      if (b.id === 'wkDish') {
+      if (b.id === 'wkDish' || b.id === 'ramDish') {
         const k = b.querySelector('[data-cook]');
         if (k) k.outerHTML = '<button class="btn" disabled>بتطبخيها دلوقتي، فوق ↑</button>';
       } else b.innerHTML = boxHTML(b, d);

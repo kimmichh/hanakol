@@ -100,6 +100,11 @@ $('#hiSkip').addEventListener('click', () => {
   naDone('');
   hiClose();
 });
+$('#hiRam').addEventListener('click', e => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', on);
+  ramTab(on);
+});
 $('#trNext').addEventListener('click', () => {
   if (hiSlide === TOUR.length - 1) tourEnd();
   else tour(hiSlide + 1);
