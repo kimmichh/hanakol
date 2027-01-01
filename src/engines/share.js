@@ -42,19 +42,31 @@ const waVote = list =>
 // The iPhone shortcut that adds each line to a Reminders list. It is made on an iPhone, and its iCloud link goes here.
 // The button stays hidden until there is a link.
 const SHORTCUT = { name: 'Matbakhna', link: '' };
-// What to buy from a reviewed message: the headings, the feast's dishes and its time plan are not shopping.
+// What to buy from a reviewed message, grouped: "# heading", then its items. The shortcut makes the heading
+// a reminder and puts the items under it. The feast's dishes and its time plan are not shopping.
+const OTHER = 'حاجات تانية';
 function buyLines(text) {
-  let dishes = false;
-  return text
+  const groups = [];
+  let skip = false,
+    at = OTHER;
+  text
     .split('\n')
     .map(l => l.trim())
-    .filter(l => {
-      if (l.startsWith('- ')) return !dishes;
-      if (l) dishes = l.startsWith('منيو العزومة');
-      return false;
-    })
-    .map(l => l.slice(2).trim())
-    .filter(Boolean);
+    .forEach(l => {
+      if (l.startsWith('- ')) {
+        const item = l.slice(2).replace(/^[#\s]+/, '');
+        if (skip || !item) return;
+        let g = groups.find(x => x[0] === at);
+        if (!g) groups.push((g = [at]));
+        g.push(item);
+      } else if (l.endsWith(':')) {
+        skip = l.startsWith('منيو العزومة');
+        at = l.startsWith('ترتيب الوقت')
+          ? OTHER
+          : l.slice(0, -1).replace(/^(?:ناقصني عشان|هنعمل) (.+?)(?:، ومحتاجين)?$/, 'عشان $1');
+      }
+    });
+  return groups.flatMap(([h, ...items]) => ['# ' + h, ...items]);
 }
 const remindLink = lines =>
   `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT.name)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;

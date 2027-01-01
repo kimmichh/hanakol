@@ -440,18 +440,24 @@ test('catalog: a retired recipe is no longer offered, but whoever saved it keeps
   expect(run('() => cooked().map(o => o.d.id)').sort()).toEqual([...ids].sort());
 });
 
-test('share: only what is to be bought goes to Reminders, one line each', () => {
+test('share: what is to be bought goes to Reminders under its section', () => {
   const run = boot();
   const lines = t => run('t => buyLines(t)', t);
-  expect(lines('مشتريات الأسبوع:\n\nخضار:\n- ١ كيلو بصل\n- \n\nبقالة:\n- ٢ كيس مكرونة')).toEqual([
+  expect(lines('مشتريات الأسبوع:\n\nخضار:\n- ١ كيلو بصل\n- \n\nعطارة وبهارات:\n- ١ كيس كمون\n- # شطة')).toEqual([
+    '# خضار',
     '١ كيلو بصل',
-    '٢ كيس مكرونة',
+    '# عطارة وبهارات',
+    '١ كيس كمون',
+    'شطة',
   ]);
   expect(
     lines(
       'منيو العزومة (٨ أفراد):\n- شيش طاووق\nالمشتريات:\nخضار:\n- ١ كيلو بصل\nترتيب الوقت:\n١. اعملي الحلو\n- مناديل',
     ),
-  ).toEqual(['١ كيلو بصل', 'مناديل']);
+  ).toEqual(['# خضار', '١ كيلو بصل', '# حاجات تانية', 'مناديل']);
+  expect(lines('هنعمل كفتة، ومحتاجين:\n- دهن')).toEqual(['# عشان كفتة', 'دهن']);
+  expect(lines('ناقصني عشان كفتة:\n- دهن')).toEqual(['# عشان كفتة', 'دهن']);
+  expect(lines('مشتريات الأسبوع:\n')).toEqual([]);
   const url = new URL(run(`() => remindLink(['١ كيلو بصل & توم', 'لبن'])`));
   expect(url.protocol).toBe('shortcuts:');
   expect(url.searchParams.get('input')).toBe('text');

@@ -13,7 +13,13 @@ function wrHref(first) {
       .filter(x => x != null),
     t = out.join('\n').trim();
   $('#wrSend').href = wrBase + encodeURIComponent(t);
-  const buy = buyLines(t);
+  // what she typed in herself belongs to no section
+  const own = $$('#wrList [data-own] input')
+    .map(i => i.value.trim())
+    .filter(Boolean);
+  const buy = buyLines(
+    (own.length ? out.slice(0, -own.length) : out).concat(OTHER + ':', ...own.map(x => '- ' + x)).join('\n'),
+  );
   $('#wrRemGo').href = remindLink(buy);
   $('#wrRem').hidden = !(SHORTCUT.link && DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
@@ -22,8 +28,8 @@ function wrHref(first) {
     } catch (_) {}
   }
 }
-function wrRow(v) {
-  return `<div class="wr"><input type="text" value="${esc(v)}" aria-label="الحاجة والكمية"><button class="x" data-wrx aria-label="امسحي">×</button></div>`;
+function wrRow(v, own) {
+  return `<div class="wr"${own ? ' data-own' : ''}><input type="text" value="${esc(v)}" aria-label="الحاجة والكمية"><button class="x" data-wrx aria-label="امسحي">×</button></div>`;
 }
 document.addEventListener(
   'click',
@@ -60,7 +66,7 @@ $('#wrList').addEventListener('click', e => {
   }
 });
 $('#wrAdd').addEventListener('click', () => {
-  $('#wrList').insertAdjacentHTML('beforeend', wrRow(''));
+  $('#wrList').insertAdjacentHTML('beforeend', wrRow('', true));
   const ins = $$('#wrList input');
   ins[ins.length - 1].focus();
 });

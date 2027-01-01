@@ -33,6 +33,8 @@ test.describe('on an iPhone', () => {
     await withShortcut(home);
     await openReview(home);
     await home.locator('#wrList input').first().fill('٥ كيلو بصل & توم');
+    await home.click('#wrAdd');
+    await home.locator('#wrList input').last().fill('مناديل');
     await home.click('#wrRemGo');
     await expect(home.locator('#wrRemBox')).toBeVisible();
     await expect(home.locator('#wrRemAdd')).toHaveAttribute('href', LINK);
@@ -41,8 +43,10 @@ test.describe('on an iPhone', () => {
     await expect(home.locator('#wrRemBox')).toBeHidden();
 
     const sent = new URL(await home.locator('#wrRemGo').getAttribute('href')).searchParams.get('text').split('\n');
-    expect(sent[0]).toBe('٥ كيلو بصل & توم');
-    expect(sent).toHaveLength(await home.locator('#wrList input').count());
+    expect(sent[0]).toMatch(/^# /);
+    expect(sent[1]).toBe('٥ كيلو بصل & توم');
+    expect(sent.slice(-2)).toEqual(['# حاجات تانية', 'مناديل']);
+    expect(sent.filter(l => !l.startsWith('# '))).toHaveLength(await home.locator('#wrList input').count());
     // the second time it goes straight through
     const stopped = await home.evaluate(
       () =>
