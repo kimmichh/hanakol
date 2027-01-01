@@ -21,7 +21,7 @@ function wrHref(first) {
     (own.length ? out.slice(0, -own.length) : out).concat(OTHER + ':', ...own.map(x => '- ' + x)).join('\n'),
   );
   $('#wrRemGo').href = remindLink(buy);
-  $('#wrRem').hidden = !(SHORTCUT.link && DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
+  $('#wrRem').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
     try {
       localStorage.setItem('hnakl_wr', JSON.stringify({ k: wrOrig, v: t }));
@@ -77,8 +77,8 @@ $('#wrSend').addEventListener('click', () => {
   } catch (_) {}
   setTimeout(() => ($('#waRev').hidden = true), 300);
 });
-// Sending to iPhone Reminders. The page cannot tell whether the shortcut is there, so the first time it asks.
-// Kept on this phone only: a backup opened on another phone has no shortcut yet.
+// Sending to iPhone Reminders. The page cannot tell whether the script is there, so the first time it asks.
+// Kept on this phone only: a backup opened on another phone has no script yet.
 const REM = 'hnakl_rem';
 function remHelp(on) {
   $('#wrRemBox').hidden = !on;
@@ -91,7 +91,6 @@ function remReady() {
     return false;
   }
 }
-$('#wrRemAdd').href = SHORTCUT.link;
 $('#wrRemHow').addEventListener('click', () => remHelp($('#wrRemBox').hidden));
 $('#wrRemOk').addEventListener('click', () => {
   try {

@@ -10,6 +10,7 @@ const TYPES = {
   '.js': 'text/javascript',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.scriptable': 'application/octet-stream',
   '.webmanifest': 'application/manifest+json',
 };
 

@@ -1243,7 +1243,11 @@ textarea {
   text-decoration: underline;
   cursor: pointer;
 }
-#wrRemAdd {
+#wrRemBox ol {
+  margin: 6px 0;
+  padding-inline-start: 22px;
+}
+#wrRemBox a {
   text-decoration: none;
 }
 #mealChips {

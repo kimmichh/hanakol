@@ -459,7 +459,61 @@ test('share: what is to be bought goes to Reminders under its section', () => {
   expect(lines('ناقصني عشان كفتة:\n- دهن')).toEqual(['#عشان كفتة', 'دهن']);
   expect(lines('مشتريات الأسبوع:\n')).toEqual([]);
   const url = new URL(run(`() => remindLink(['١ كيلو بصل & توم', 'لبن'])`));
-  expect(url.protocol).toBe('shortcuts:');
-  expect(url.searchParams.get('input')).toBe('text');
+  expect(url.protocol).toBe('scriptable:');
   expect(url.searchParams.get('text')).toBe('١ كيلو بصل & توم\nلبن');
+});
+
+test('share: the iPhone script writes each item once, in the list that was chosen', async () => {
+  const src = JSON.parse(
+    require('fs').readFileSync(require('path').join(__dirname, '../Matbakhna.scriptable'), 'utf8'),
+  ).script;
+  const lists = [
+      { title: 'شغل', identifier: 'a', allowsContentModifications: true },
+      { title: 'مقفولة', identifier: 'b', allowsContentModifications: false },
+      { title: 'طلبات البيت', identifier: 'c', allowsContentModifications: true },
+    ],
+    kept = {},
+    added = [];
+  let pick = 1,
+    asked = 0;
+  class Alert {
+    addAction() {}
+    addCancelAction() {}
+    async present() {}
+    async presentSheet() {
+      asked++;
+      return pick;
+    }
+  }
+  class Reminder {
+    save() {
+      added.push([this.title, this.notes, this.calendar.title]);
+    }
+  }
+  const Async = (async () => {}).constructor;
+  const run = text =>
+    new Async('args', 'Alert', 'Calendar', 'Keychain', 'Reminder', 'Script', src)(
+      { queryParameters: text ? { text } : {} },
+      Alert,
+      { forReminders: async () => lists },
+      { set: (k, v) => (kept[k] = v), get: k => kept[k], contains: k => k in kept },
+      Reminder,
+      { complete() {} },
+    );
+  await run('#خضار\nطماطم\n#عطارة\nكمون');
+  await run('لبن');
+  expect(added).toEqual([
+    ['طماطم', 'خضار', 'طلبات البيت'],
+    ['كمون', 'عطارة', 'طلبات البيت'],
+    ['لبن', '', 'طلبات البيت'],
+  ]);
+  expect(asked).toBe(1);
+  // opened by itself it changes the list, and a cancelled choice adds nothing
+  pick = 0;
+  await run('');
+  lists.shift();
+  pick = -1;
+  await run('عيش');
+  expect(asked).toBe(3);
+  expect(added).toHaveLength(3);
 });

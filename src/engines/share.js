@@ -39,11 +39,8 @@ function waFeast() {
 const waVote = list =>
   'https://wa.me/?text=' +
   encodeURIComponent('ناكل ايه النهاردة؟ ردوا برقم:\n' + list.map((d, i) => AD(i + 1) + '. ' + d.n).join('\n'));
-// The iPhone shortcut that adds each line to a Reminders list. It is made on an iPhone, and its iCloud link goes here.
-// The button stays hidden until there is a link.
-const SHORTCUT = { name: 'Matbakhna', link: '' };
-// What to buy from a reviewed message, grouped: "#heading", then its items. The shortcut makes the heading
-// a reminder and puts the items under it. The feast's dishes and its time plan are not shopping.
+// What to buy from a reviewed message, grouped: "#heading", then its items. The feast's
+// dishes and its time plan are not shopping.
 const OTHER = 'حاجات تانية';
 function buyLines(text) {
   const groups = [];
@@ -68,5 +65,5 @@ function buyLines(text) {
     });
   return groups.flatMap(([h, ...items]) => ['#' + h, ...items]);
 }
-const remindLink = lines =>
-  `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT.name)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;
+// Opens tools/reminders.js in the Scriptable app, which writes the lines into a Reminders list.
+const remindLink = lines => 'scriptable:///run/Matbakhna?text=' + encodeURIComponent(lines.join('\n'));

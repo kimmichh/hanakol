@@ -1265,7 +1265,11 @@ textarea {
   text-decoration: underline;
   cursor: pointer;
 }
-#wrRemAdd {
+#wrRemBox ol {
+  margin: 6px 0;
+  padding-inline-start: 22px;
+}
+#wrRemBox a {
   text-decoration: none;
 }
 #mealChips {
@@ -2091,7 +2095,7 @@ svg.art.mini {
   <div id="wrRem" hidden>
     <a class="btn ghost" id="wrRemGo">نزّليها في الريمايندرز</a>
     <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">أول مرة، أو مش بتنزل؟</button>
-    <div class="low-ask" id="wrRemBox" hidden>مرة واحدة بس: ضيفي الاختصار ده على الآيفون، واختاري الليستة اللي هتنزل فيها الحاجات. لو ليستة مشتركة، هتظهر للي مشترك معاكي فيها.<div class="chips"><a class="chip" id="wrRemAdd" target="_blank" rel="noopener">ضيفي الاختصار</a><button class="chip" id="wrRemOk">ضفته خلاص</button></div></div>
+    <div class="low-ask" id="wrRemBox" hidden>مرة واحدة بس:<ol><li>نزّلي تطبيق Scriptable، مجاني من الأب ستور.</li><li>نزّلي ملف مطبخنا، وافتحيه بالتطبيق.</li><li>ارجعي هنا ودوسي «نزّليها في الريمايندرز»، واختاري الليستة. لو مشتركة، القايمة هتظهر للي معاكي فيها.</li></ol><div class="chips"><a class="chip" href="https://apps.apple.com/app/id1405459188" target="_blank" rel="noopener">التطبيق</a><a class="chip" href="Matbakhna.scriptable" download>ملف مطبخنا</a><button class="chip" id="wrRemOk">خلاص جهزت</button></div></div>
   </div>
 </div></div>
 <div class="pop" id="fb" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="fbT fbS">
@@ -3614,6 +3618,9 @@ const GM = {
   خلصتي: 'خلصت',
   ابعتيها: 'ابعتها',
   نزّليها: 'نزّلها',
+  نزّلي: 'نزّل',
+  ارجعي: 'ارجع',
+  وافتحيه: 'وافتحه',
   ليكي: 'ليك',
   اقفلي: 'اقفل',
   وكمّلي: 'وكمّل',
@@ -5806,11 +5813,8 @@ function waFeast() {
 const waVote = list =>
   'https://wa.me/?text=' +
   encodeURIComponent('ناكل ايه النهاردة؟ ردوا برقم:\n' + list.map((d, i) => AD(i + 1) + '. ' + d.n).join('\n'));
-// The iPhone shortcut that adds each line to a Reminders list. It is made on an iPhone, and its iCloud link goes here.
-// The button stays hidden until there is a link.
-const SHORTCUT = { name: 'Matbakhna', link: '' };
-// What to buy from a reviewed message, grouped: "#heading", then its items. The shortcut makes the heading
-// a reminder and puts the items under it. The feast's dishes and its time plan are not shopping.
+// What to buy from a reviewed message, grouped: "#heading", then its items. The feast's
+// dishes and its time plan are not shopping.
 const OTHER = 'حاجات تانية';
 function buyLines(text) {
   const groups = [];
@@ -5835,8 +5839,8 @@ function buyLines(text) {
     });
   return groups.flatMap(([h, ...items]) => ['#' + h, ...items]);
 }
-const remindLink = lines =>
-  `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT.name)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;
+// Opens tools/reminders.js in the Scriptable app, which writes the lines into a Reminders list.
+const remindLink = lines => 'scriptable:///run/Matbakhna?text=' + encodeURIComponent(lines.join('\n'));
 // ==== engines/backup.js
 // Export, validation and restore of a backup file.
 // Every stored key and its empty shape. A new `hnakl.*` key must be added here or backups lose it.
@@ -10104,7 +10108,7 @@ function wrHref(first) {
     (own.length ? out.slice(0, -own.length) : out).concat(OTHER + ':', ...own.map(x => '- ' + x)).join('\n'),
   );
   $('#wrRemGo').href = remindLink(buy);
-  $('#wrRem').hidden = !(SHORTCUT.link && DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
+  $('#wrRem').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
     try {
       localStorage.setItem('hnakl_wr', JSON.stringify({ k: wrOrig, v: t }));
@@ -10160,8 +10164,8 @@ $('#wrSend').addEventListener('click', () => {
   } catch (_) {}
   setTimeout(() => ($('#waRev').hidden = true), 300);
 });
-// Sending to iPhone Reminders. The page cannot tell whether the shortcut is there, so the first time it asks.
-// Kept on this phone only: a backup opened on another phone has no shortcut yet.
+// Sending to iPhone Reminders. The page cannot tell whether the script is there, so the first time it asks.
+// Kept on this phone only: a backup opened on another phone has no script yet.
 const REM = 'hnakl_rem';
 function remHelp(on) {
   $('#wrRemBox').hidden = !on;
@@ -10174,7 +10178,6 @@ function remReady() {
     return false;
   }
 }
-$('#wrRemAdd').href = SHORTCUT.link;
 $('#wrRemHow').addEventListener('click', () => remHelp($('#wrRemBox').hidden));
 $('#wrRemOk').addEventListener('click', () => {
   try {
