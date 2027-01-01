@@ -3218,6 +3218,20 @@ const SA = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string') : []);
 const AD = x => x.toLocaleString('ar-EG');
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
+// The next choice for ↻. Everything in `pool` comes up once before anything comes back, and then it all
+// comes back in the same order. `seen` is the order so far and is changed here; `best` chooses among new ones.
+// `round` says that the list has been gone through.
+function nextOf(seen, pool, cur, best) {
+  seen.splice(0, seen.length, ...seen.filter(x => pool.includes(x)));
+  if (pool.includes(cur) && !seen.includes(cur)) seen.push(cur);
+  const at = seen.indexOf(cur),
+    rest = pool.filter(x => !seen.includes(x));
+  if (at >= 0 && at < seen.length - 1) return { id: seen[at + 1], round: false };
+  if (!rest.length) return { id: seen[0], round: true };
+  const id = best(rest);
+  seen.push(id);
+  return { id, round: false };
+}
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const norm = s =>
@@ -5032,7 +5046,34 @@ function fitDay(i, days, pool, ex) {
   const c = ok.length ? ok : pool.filter(d => !used.includes(d.id));
   return c.sort((a, b) => sc(b) - sc(a))[0];
 }
+// What ↻ has shown on each day, while the app is open.
+let weekSeen = {};
+// Changes one day of the week. Returns null when there is nothing else to offer.
+function swapDay(i) {
+  const days = weekDays(),
+    old = days[i],
+    others = days.map((d, j) => (j === i ? null : d)),
+    pool = weekPool()
+      .filter(d => !others.some(x => x && x.id === d.id))
+      .map(d => d.id);
+  const next = nextOf(
+    (weekSeen[i] = weekSeen[i] || []),
+    pool,
+    old && old.id,
+    rest =>
+      fitDay(
+        i,
+        others,
+        weekPool().filter(d => rest.includes(d.id)),
+      ).id,
+  );
+  if (!next.id || (old && next.id === old.id)) return null;
+  week.ids[i] = next.id;
+  store('week', week);
+  return next;
+}
 function newWeek() {
+  weekSeen = {};
   const pool = weekPool(),
     days = Array(7).fill(null),
     ti = (new Date().getDay() + 1) % 7;
@@ -5729,20 +5770,30 @@ function fPools() {
     };
   return { m1: FM['فراخ'], m2: FM['لحمة'], side: FSIDE.x, soup: FSOUP['لحمة'], rice: FRICE.x };
 }
+// What ↻ has shown in each place of the menu, while the app is open.
+let feastSeen = {};
 function roll(k) {
   const P = fPools(),
     cur = menu[k],
-    ids = [menu.m1, menu.m2, menu.side].filter(Boolean).map(d => d.id);
+    ids = [menu.m1, menu.m2, menu.side].filter(d => d && d !== cur).map(d => d.id);
+  let round = false;
+  const turn = (pool, now, best) => {
+    const next = nextOf((feastSeen[k] = feastSeen[k] || []), pool, now, best);
+    round = next.round;
+    return next.id;
+  };
   const pickD = list => {
     const p = (list || []).map(byName).filter(Boolean),
-      q = p.filter(d => !ids.includes(d.id) && d !== cur),
-      f = q.filter(d => fav.includes(d.id));
-    return f.length && Math.random() < 0.5 ? rnd(f) : q.length ? rnd(q) : p.length ? rnd(p) : null;
+      q = p.filter(d => !ids.includes(d.id)).map(d => d.id);
+    if (!q.length) return p.length ? rnd(p) : null;
+    return byId0(
+      turn(q, cur && cur.id, rest => {
+        const f = rest.filter(id => fav.includes(id));
+        return f.length && Math.random() < 0.5 ? rnd(f) : rnd(rest);
+      }),
+    );
   };
-  const pickS = list => {
-    const q = list.filter(x => x !== cur);
-    return rnd(q.length ? q : list);
-  };
+  const pickS = list => turn(list, cur, rnd);
   if (k === 'm1') menu.m1 = pickD(P.m1);
   if (k === 'm2') menu.m2 = P.m2 ? pickD(P.m2) : null;
   if (k === 'side') menu.side = pickD(P.side);
@@ -5758,12 +5809,14 @@ function roll(k) {
   }
   if (/^sal\d$/.test(k)) {
     const i = +k[3],
-      q = salads().filter(x => !menu.sal.includes(x));
-    if (q.length) menu.sal[i] = rnd(q);
+      q = salads().filter(x => x === menu.sal[i] || !menu.sal.includes(x));
+    menu.sal[i] = turn(q, menu.sal[i], rnd);
   }
+  return round;
 }
 const rollAll = () => {
   menu = {};
+  feastSeen = {};
   ['m1', 'm2', 'side', 'rice', 'soup', 'sal', 'sweet'].forEach(roll);
   if (menu.rice === undefined) menu.rice = null;
 };
@@ -6006,7 +6059,7 @@ function ramPool(k, main, sweet = 'any') {
   return list;
 }
 // Picks row `k` of day `i`, different from what it holds now. Each wish is dropped if nothing fits it.
-function ramPick(i, k, sweet) {
+function ramPick(i, k, sweet, only) {
   const day = ram.days[i],
     main = ramDish(day.m),
     others = ram.days.filter((_, j) => j !== i),
@@ -6016,7 +6069,9 @@ function ramPick(i, k, sweet) {
     count = p =>
       (i < 7 && ram.days.length <= 7 ? others : around).filter(x => ramDish(x.m) && protKey(ramDish(x.m)) === p).length,
     most = { فراخ: 3, لحمة: 2, سمك: 1, بقول: 2, خضار: 2 };
-  let list = prefer(ramPool(k, main, sweet), d => d.id !== day[k]);
+  let list = ramPool(k, main, sweet);
+  if (only) list = list.filter(d => only.includes(d.id));
+  list = prefer(list, d => d.id !== day[k]);
   list = prefer(list, d => !week.some(x => x[k] === d.id));
   list = prefer(list, d => !others.some(x => x[k] === d.id));
   if (k === 'm') {
@@ -6038,12 +6093,23 @@ function ramFill(i) {
   if (i % 2 === 0) ramPick(i, 'w', i % 4 ? 'milk' : 'syrup');
   else day.w = null;
 }
+// What ↻ has shown on each row, while the app is open.
+const ramSeen = new WeakMap();
 function ramSwap(i, k) {
-  ramPick(i, k);
+  const day = ram.days[i],
+    rows = ramSeen.get(day) || {},
+    pool = ramPool(k, ramDish(day.m)).map(d => d.id);
+  ramSeen.set(day, rows);
+  const next = nextOf((rows[k] = rows[k] || []), pool, day[k], rest => {
+    ramPick(i, k, 'any', rest);
+    return day[k];
+  });
+  day[k] = next.id || null;
   // a new main may not go with the old side; a side taken off stays off
   if (k === 'm' && ram.days[i].p && !ramPool('p', ramDish(ram.days[i].m)).some(d => d.id === ram.days[i].p))
     ramPick(i, 'p');
   saveRam();
+  return next.round;
 }
 // Takes a row off a day's table. What was there is kept in `off`, so adding the row back undoes a slip.
 function ramDrop(i, k) {
@@ -6450,6 +6516,8 @@ const burstAt = (el, n, big) => {
   const r = el.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2, n, big);
 };
+// said when ↻ has shown everything and starts over
+const ROUND = 'شفتي كل الاختيارات هنا، وبنعيد من الأول';
 const toast = t => {
   const e = $('#toast');
   if (e._undo > Date.now()) return;
@@ -9282,7 +9350,7 @@ $('#feastGo').addEventListener('click', () => {
 $('#feast').addEventListener('click', e => {
   const b = e.target.closest('[data-re]');
   if (b) {
-    roll(b.dataset.re);
+    if (roll(b.dataset.re)) toast(ROUND);
     renderFeast();
     return;
   }
@@ -9509,18 +9577,9 @@ $('#wk').addEventListener('click', e => {
   const re = e.target.closest('[data-wkre]');
   if (re) {
     const i = +re.dataset.wkre,
-      days = weekDays(),
-      old = days[i];
-    days[i] = null;
-    const nd = fitDay(i, days, weekPool(), old && old.id);
-    if (!nd) {
-      days[i] = old;
-      toast('مفيش بديل مناسب لليوم ده');
-      return;
-    }
-    days[i] = nd;
-    week.ids = days.map(d => (d ? d.id : null));
-    store('week', week);
+      next = swapDay(i);
+    if (!next) return toast('مفيش بديل مناسب لليوم ده');
+    if (next.round) toast(ROUND);
     renderWeek();
     return;
   }
@@ -10277,7 +10336,7 @@ $('#v-ramadan').addEventListener('click', e => {
     const { rre, rdrop, radd } = b.dataset,
       row = rre || rdrop || radd,
       [i, k] = row.split(',');
-    (rre ? ramSwap : rdrop ? ramDrop : ramAdd)(+i, k);
+    if ((rre ? ramSwap : rdrop ? ramDrop : ramAdd)(+i, k)) toast(ROUND);
     renderRam();
     const next = $(`[data-${rdrop ? 'radd' : 'rre'}="${row}"]`);
     if (next) next.focus({ preventScroll: true });

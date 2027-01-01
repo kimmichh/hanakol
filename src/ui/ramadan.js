@@ -168,7 +168,7 @@ $('#v-ramadan').addEventListener('click', e => {
     const { rre, rdrop, radd } = b.dataset,
       row = rre || rdrop || radd,
       [i, k] = row.split(',');
-    (rre ? ramSwap : rdrop ? ramDrop : ramAdd)(+i, k);
+    if ((rre ? ramSwap : rdrop ? ramDrop : ramAdd)(+i, k)) toast(ROUND);
     renderRam();
     const next = $(`[data-${rdrop ? 'radd' : 'rre'}="${row}"]`);
     if (next) next.focus({ preventScroll: true });

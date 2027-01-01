@@ -120,7 +120,7 @@ function ramPool(k, main, sweet = 'any') {
   return list;
 }
 // Picks row `k` of day `i`, different from what it holds now. Each wish is dropped if nothing fits it.
-function ramPick(i, k, sweet) {
+function ramPick(i, k, sweet, only) {
   const day = ram.days[i],
     main = ramDish(day.m),
     others = ram.days.filter((_, j) => j !== i),
@@ -130,7 +130,9 @@ function ramPick(i, k, sweet) {
     count = p =>
       (i < 7 && ram.days.length <= 7 ? others : around).filter(x => ramDish(x.m) && protKey(ramDish(x.m)) === p).length,
     most = { فراخ: 3, لحمة: 2, سمك: 1, بقول: 2, خضار: 2 };
-  let list = prefer(ramPool(k, main, sweet), d => d.id !== day[k]);
+  let list = ramPool(k, main, sweet);
+  if (only) list = list.filter(d => only.includes(d.id));
+  list = prefer(list, d => d.id !== day[k]);
   list = prefer(list, d => !week.some(x => x[k] === d.id));
   list = prefer(list, d => !others.some(x => x[k] === d.id));
   if (k === 'm') {
@@ -152,12 +154,23 @@ function ramFill(i) {
   if (i % 2 === 0) ramPick(i, 'w', i % 4 ? 'milk' : 'syrup');
   else day.w = null;
 }
+// What ↻ has shown on each row, while the app is open.
+const ramSeen = new WeakMap();
 function ramSwap(i, k) {
-  ramPick(i, k);
+  const day = ram.days[i],
+    rows = ramSeen.get(day) || {},
+    pool = ramPool(k, ramDish(day.m)).map(d => d.id);
+  ramSeen.set(day, rows);
+  const next = nextOf((rows[k] = rows[k] || []), pool, day[k], rest => {
+    ramPick(i, k, 'any', rest);
+    return day[k];
+  });
+  day[k] = next.id || null;
   // a new main may not go with the old side; a side taken off stays off
   if (k === 'm' && ram.days[i].p && !ramPool('p', ramDish(ram.days[i].m)).some(d => d.id === ram.days[i].p))
     ramPick(i, 'p');
   saveRam();
+  return next.round;
 }
 // Takes a row off a day's table. What was there is kept in `off`, so adding the row back undoes a slip.
 function ramDrop(i, k) {

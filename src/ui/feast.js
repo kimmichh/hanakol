@@ -58,7 +58,7 @@ $('#feastGo').addEventListener('click', () => {
 $('#feast').addEventListener('click', e => {
   const b = e.target.closest('[data-re]');
   if (b) {
-    roll(b.dataset.re);
+    if (roll(b.dataset.re)) toast(ROUND);
     renderFeast();
     return;
   }

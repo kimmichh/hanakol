@@ -43,18 +43,9 @@ $('#wk').addEventListener('click', e => {
   const re = e.target.closest('[data-wkre]');
   if (re) {
     const i = +re.dataset.wkre,
-      days = weekDays(),
-      old = days[i];
-    days[i] = null;
-    const nd = fitDay(i, days, weekPool(), old && old.id);
-    if (!nd) {
-      days[i] = old;
-      toast('مفيش بديل مناسب لليوم ده');
-      return;
-    }
-    days[i] = nd;
-    week.ids = days.map(d => (d ? d.id : null));
-    store('week', week);
+      next = swapDay(i);
+    if (!next) return toast('مفيش بديل مناسب لليوم ده');
+    if (next.round) toast(ROUND);
     renderWeek();
     return;
   }

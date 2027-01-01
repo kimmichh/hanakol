@@ -14,7 +14,7 @@ const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 
 const LANGUAGE = new Set(
-  'Array Boolean Date Error Infinity Intl JSON Map Math NaN Number Object Promise RegExp Set String Symbol decodeURIComponent encodeURIComponent isNaN parseFloat parseInt undefined'.split(
+  'Array Boolean Date Error Infinity Intl JSON Map Math NaN Number Object Promise RegExp Set String Symbol WeakMap decodeURIComponent encodeURIComponent isNaN parseFloat parseInt undefined'.split(
     ' ',
   ),
 );
