@@ -1252,21 +1252,26 @@ textarea {
   text-align: center;
   text-decoration: none;
 }
-#wrRemGo {
-  display: block;
-}
 #wrRem {
   margin: 4px 0 10px;
 }
-:root[data-reminders] .wa.list {
-  flex-direction: column;
-  gap: 0;
-  padding: 6px 0;
+#wrTo {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 4px;
 }
-:root[data-reminders] .wa.list::after {
-  content: 'أو على الريمايندرز';
-  font-size: 14px;
-  font-weight: 400;
+#wrTo .btn {
+  flex: 1;
+  padding-inline: 8px;
+}
+#wrTo #wrSend {
+  background: #25d366;
+  color: #0d2b17;
+}
+/* it opens the choice of where to send, so it is not in WhatsApp's colour */
+.wa.list {
+  background: var(--acc);
+  color: var(--onacc);
 }
 #wrRemHow {
   font: inherit;
@@ -2036,7 +2041,7 @@ nav.six .tab {
     <div id="pShopBox" hidden>
       <p class="f" id="g5">محتاجين نشتري<small class="hint" style="display:block">دوسي على اللي اشتريتيه، وهيرجع مليان.</small></p>
       <div class="chips" role="group" aria-labelledby="g5" id="pShop"></div>
-      <a class="wa list" id="pWa" target="_blank" rel="noopener">ابعتي الناقص على واتساب</a>
+      <a class="wa list" id="pWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     </div>
   </div>
   <div class="card">
@@ -2049,7 +2054,7 @@ nav.six .tab {
   <div class="card dish" id="wkDish" hidden></div>
   <div class="card" id="wkShopCard" hidden>
     <p class="q" role="heading" aria-level="2">مشتريات الأسبوع<small id="wkPpl"></small></p>
-    <a class="wa list" id="wkWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <a class="wa list" id="wkWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     <div id="wkShop"></div>
     <div class="row"><button class="btn ghost" id="wkBought">اشتريتهم كلهم ✓</button></div>
   </div>
@@ -2106,7 +2111,7 @@ nav.six .tab {
   <div class="card" id="ramShopCard" hidden>
     <p class="q" role="heading" aria-level="2">مشتريات السفرة<small id="ramPpl"></small></p>
     <div class="chips" role="group" aria-label="مشتريات كام يوم" style="margin-bottom:12px"><button class="chip" data-rshop="3" aria-pressed="true">أول ٣ أيام</button><button class="chip" data-rshop="7" aria-pressed="false">أسبوع</button></div>
-    <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
+    <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي النواقص</a>
     <div id="ramShop"></div>
   </div>
   <div class="card" id="ramPrep"></div>
@@ -2227,15 +2232,15 @@ nav.six .tab {
   <button class="klater" id="kLater">اقفلي وكمّلي بعدين</button>
 </div></div>
 <div class="pop" id="waRev" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="wrT">
-  <p class="q" id="wrT">راجعي قبل ما تبعتي<small>عدّلي الكمية زي ما انتي عايزة، أو امسحي اللي مش محتاجاه.</small></p>
+  <p class="q" id="wrT">تبعتيها على فين؟<small>راجعي القايمة تحت الأول: عدّلي الكمية، أو امسحي اللي مش محتاجاه.</small></p>
+  <div id="wrTo"><a class="btn" id="wrSend" target="_blank" rel="noopener">واتساب</a><a class="btn" id="wrRemGo" hidden>الريمايندرز</a></div>
   <div id="wrRem" hidden>
-    <a class="btn ghost" id="wrRemGo">نزّليها في الريمايندرز</a>
-    <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">أول مرة، أو مش بتنزل؟</button>
+    <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">الريمايندرز: أول مرة، أو مش بتنزل؟</button>
     <div class="low-ask" id="wrRemBox" hidden>مرة واحدة بس:<ol><li>نزّلي تطبيق Scriptable، مجاني من الأب ستور.</li><li>نزّلي ملف مطبخنا، وافتحيه بالتطبيق.</li><li>ارجعي هنا ودوسي «خلاص جهزت»، واختاري الليستة. لو مشتركة، القايمة هتظهر للي معاكي فيها.</li></ol><div class="chips"><a class="chip" href="https://apps.apple.com/app/id1405459188" target="_blank" rel="noopener">التطبيق</a><a class="chip" href="Matbakhna.scriptable" download>ملف مطبخنا</a><button class="chip" id="wrRemOk">خلاص جهزت، نزّليها</button></div></div>
   </div>
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
-  <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+  <div class="row"><button class="btn ghost" id="wrBack">رجوع</button></div>
 </div></div>
 <div class="pop" id="fb" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="fbT fbS">
   <h2 id="fbT"></h2><p class="why" id="fbS">رأيك بيوصل لمطبخنا الصغير، وبيه بنظبط الوصفة</p>
@@ -3447,6 +3452,7 @@ const GM = {
   احفظي: 'احفظ',
   غيرتي: 'غيرت',
   راجعي: 'راجع',
+  تبعتيها: 'تبعتها',
   عدّلي: 'عدّل',
   انتي: 'انت',
   امسحي: 'امسح',
@@ -8117,12 +8123,12 @@ function dishHTML(d, ctx) {
   ${!d.q && !(d.ing.length && d.ing[0]) && amounts(d, prefs.ppl).length ? `<p class="amt"><b>تقريبًا:</b> ${amounts(d, prefs.ppl).map(esc).join('، ')}</p>` : ''}
   ${
     d.ing.length && d.ing[0]
-      ? `<h3>هتحتاجي${d.q || (d.id && d.id[0] === 'u') ? ' لـ' + NP(prefs.ppl || 4) : ''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتيه على واتساب.</p><div class="chips ing">${ingOf(
+      ? `<h3>هتحتاجي${d.q || (d.id && d.id[0] === 'u') ? ' لـ' + NP(prefs.ppl || 4) : ''}</h3><p class="hint">دوسي على اللي مش عندك، وابعتي النواقص.</p><div class="chips ing">${ingOf(
           d,
         )
           .map((x, i) => `<button class="chip" data-miss="${i}" aria-pressed="${mis.includes(i)}">${esc(x)}</button>`)
           .join('')}</div>
-  ${mis.length ? `<a class="wa list" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${mis.length.toLocaleString('ar-EG')})</a>` : ''}`
+  ${mis.length ? `<a class="wa list" href="${waMiss(d)}" target="_blank" rel="noopener">ابعتي النواقص (${mis.length.toLocaleString('ar-EG')})</a>` : ''}`
       : ''
   }
   ${d.st.length && d.st[0] ? `<h3>الخطوات</h3><ol>${d.st.map(x => `<li>${esc(SS(x, prefs.ppl || 4))}</li>`).join('')}</ol>` : ''}${tipsHTML(d)}${notes[d.id] ? `<p class="amt"><b>ملحوظتك:</b> ${esc(notes[d.id])}</p>` : ''}
@@ -8586,7 +8592,7 @@ function renderCook() {
   ${
     L.length && L[0]
       ? `<h3>المكونات</h3><p class="hint">علّمي على اللي ناقص.</p><div class="chips ing">${L.map((x, i) => `<button class="chip" data-cmiss="${i}" aria-pressed="${ms.includes(i)}">${esc(x)}</button>`).join('')}</div>
-  ${ms.length ? `<a class="wa list" href="https://wa.me/${PH()}?text=${encodeURIComponent('ناقصني عشان ' + d.n + ':\n' + ms.map(i => '- ' + L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي الناقص على واتساب (${ms.length.toLocaleString('ar-EG')})</a>` : ''}`
+  ${ms.length ? `<a class="wa list" href="https://wa.me/${PH()}?text=${encodeURIComponent('ناقصني عشان ' + d.n + ':\n' + ms.map(i => '- ' + L[i]).join('\n'))}" target="_blank" rel="noopener">ابعتي النواقص (${ms.length.toLocaleString('ar-EG')})</a>` : ''}`
       : ''
   }
   ${st.length ? `<h3>الخطوات <small class="hint">${dn.toLocaleString('ar-EG')} من ${st.length.toLocaleString('ar-EG')}${dn === st.length ? ' · خلصتي كل الخطوات يا ' + esc(CHEF()) + '، دوسي «خلصت»' : dn && dn === st.length - 1 ? ' · فاضل خطوة واحدة' : ''}</small></h3>${st.map((x, i) => `<button class="cstep" data-cstep="${i}" aria-pressed="${cooking.steps.includes(i)}"><span class="bx">${cooking.steps.includes(i) ? CHECK : ''}</span><span>${esc(SS(x, cooking.ppl || 4))}</span></button>${cooking.steps.includes(i) ? '' : `<div class="tms">${timersHTML(i, x)}</div>`}`).join('')}${timerNote()}` : ''}
@@ -9227,7 +9233,7 @@ function renderFeast() {
     .map(x => `<li>${esc(x)}</li>`)
     .join('')}</ol>
   <div class="row">${add}<button class="btn ghost" id="feastAll">منيو تاني خالص</button><button class="btn ghost" id="feastClr">امسحي المنيو</button></div>
-  <a class="wa list" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والمشتريات على واتساب</a>
+  <a class="wa list" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والنواقص</a>
   <p class="hint">دوسي على اسم أي أكلة عشان تشوفي طريقتها، و↻ عشان تغيّريها لوحدها.</p>`;
   saveFeast();
 }
@@ -10208,12 +10214,12 @@ function renderStock() {
         const need = lacks.find(x => x.id === g.id);
         return `<details class="shelf" data-shelf="${g.id}"${open.includes(g.id) ? ' open' : ''}><summary><span>${g.label}${g.cooks ? ` <small>${g.cooks === 1 ? 'طبخة واحدة' : `حوالي ${AD(g.cooks)} ${g.cooks > 10 ? 'طبخة' : 'طبخات'}`}</small>` : ''}</span><small>${need ? 'ناقص ' + AD(need.items.length) : 'كله عندك ✓'}</small></summary>
   <div class="chips shop">${g.items.map(it => `<button class="chip sh" data-rhave="${esc(it.key)}" aria-pressed="${has(it)}">${esc(sLabel(it))}</button>`).join('')}</div>
-  ${g.id === 'سمك' ? '<p class="hint">السمك الطازة أحسن يتجاب في يومه، أو هاتيه متجمد جاهز.</p>' : ''}${need ? link([need], `ابعتي الناقص من ${g.label}`) : ''}</details>`;
+  ${g.id === 'سمك' ? '<p class="hint">السمك الطازة أحسن يتجاب في يومه، أو هاتيه متجمد جاهز.</p>' : ''}${need ? link([need], `ابعتي نواقص ${g.label}`) : ''}</details>`;
       })
       .join('') +
     '<p class="hint">دوسي على اللي جبتيه، وهيتشال من مشتريات السفرة كمان. الكميات على قد سفرة الأيام اللي فوق، فزوّدي لو عندكم عزومات.</p>' +
     '<p class="hint">هاتي اللحوم والفراخ قبل رمضان بأسبوع، وقسّميها أكياس، كل كيس على قد طبخة، واكتبي عليه التاريخ. لو الفريزر صغير، خططي لأيام أقل وكمّليها بعدين.</p>' +
-    (left ? link(lacks, `ابعتي الناقص كله على واتساب (${AD(left)})`) : '');
+    (left ? link(lacks, `ابعتي النواقص كلها (${AD(left)})`) : '');
 }
 function renderPrep() {
   const open = $('#ramPrep details[open]'),
@@ -10851,7 +10857,7 @@ $('#fbKeep').addEventListener('click', () => {
 });
 $('#fbClose').addEventListener('click', () => ($('#fb').hidden = true));
 // ==== ui/review.js
-// review WhatsApp lists before sending
+// One send button on the page; here the list is reviewed and sent to WhatsApp or Reminders
 let wrBase = '',
   wrOrig = '';
 function wrHref(first) {
@@ -10874,7 +10880,7 @@ function wrHref(first) {
     (own.length ? out.slice(0, -own.length) : out).concat(OTHER + ':', ...own.map(x => '- ' + x)).join('\n'),
   );
   $('#wrRemGo').href = remindLink(buy);
-  $('#wrRem').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
+  $('#wrRem').hidden = $('#wrRemGo').hidden = !(DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
     try {
       localStorage.setItem('hnakl_wr', JSON.stringify({ k: wrOrig, v: t }));
@@ -10887,8 +10893,8 @@ function wrRow(v, own) {
 document.addEventListener(
   'click',
   e => {
-    const a = e.target.closest('a.wa');
-    if (!a || !/الناقص|المشتريات|المنيو/.test(a.textContent) || !a.href.includes('text=')) return;
+    const a = e.target.closest('a.wa.list');
+    if (!a || !a.href.includes('text=')) return;
     const txt = decodeURIComponent(a.href.split('text=')[1] || ''),
       ls = txt.split('\n');
     if (!ls.some(l => l.startsWith('- '))) return;
@@ -11105,8 +11111,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:')
 const DEVICE = deviceOf(navigator.userAgent, navigator.maxTouchPoints),
   HERE = location.origin + location.pathname,
   installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-// these phones can also send a list to Reminders; the green buttons say so
-if (DEVICE.os === 'ios' && !DEVICE.inApp) document.documentElement.dataset.reminders = '';
 const ICON = {
   share: '<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>',
   dots: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="4"/>',

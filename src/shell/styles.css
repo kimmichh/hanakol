@@ -1230,21 +1230,26 @@ textarea {
   text-align: center;
   text-decoration: none;
 }
-#wrRemGo {
-  display: block;
-}
 #wrRem {
   margin: 4px 0 10px;
 }
-:root[data-reminders] .wa.list {
-  flex-direction: column;
-  gap: 0;
-  padding: 6px 0;
+#wrTo {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 4px;
 }
-:root[data-reminders] .wa.list::after {
-  content: 'أو على الريمايندرز';
-  font-size: 14px;
-  font-weight: 400;
+#wrTo .btn {
+  flex: 1;
+  padding-inline: 8px;
+}
+#wrTo #wrSend {
+  background: #25d366;
+  color: #0d2b17;
+}
+/* it opens the choice of where to send, so it is not in WhatsApp's colour */
+.wa.list {
+  background: var(--acc);
+  color: var(--onacc);
 }
 #wrRemHow {
   font: inherit;
