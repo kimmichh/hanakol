@@ -21,7 +21,7 @@ test.describe('on an iPhone', () => {
     await home.click('#wrAdd');
     await home.locator('#wrList input').last().fill('مناديل');
     await home.click('#wrRemGo');
-    await expect(home.locator('#wrRemBox')).toBeVisible();
+    await expect(home.locator('#wrRemBox')).toBeInViewport({ ratio: 0.9 });
     const file = home.waitForEvent('download');
     await home.click('#wrRemBox a[download]');
     expect((await file).suggestedFilename()).toBe('Matbakhna.scriptable');
