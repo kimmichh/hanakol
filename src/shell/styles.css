@@ -1915,3 +1915,23 @@ nav.six .tab {
   font-size: 14px;
   font-weight: 400;
 }
+.shelf {
+  border-bottom: 1px solid var(--line);
+}
+.shelf > summary {
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+}
+.shelf summary small {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+.shelf[open] {
+  padding-bottom: 14px;
+}
+.shelf .chip.sh[aria-pressed='true'] {
+  opacity: 0.75;
+  text-decoration: line-through;
+}

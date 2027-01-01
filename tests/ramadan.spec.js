@@ -104,11 +104,68 @@ test.describe('engine', () => {
       now: BEFORE,
       saved: { ramadan: { start: 'x', days: [null, 3], mode: '?', maghrib: '<b>', prep: [1, 'تمر'], shop: 99 } },
     });
-    expect(run('() => ram')).toEqual({ start: '', days: [], mode: 'all', shop: 3, prep: ['تمر'], maghrib: '' });
+    expect(run('() => ram')).toEqual({
+      start: '',
+      days: [],
+      mode: 'all',
+      shop: 3,
+      prep: ['تمر'],
+      maghrib: '',
+      n: 7,
+    });
     run(
       `() => { newRam('2027-2-8'); setRam({ maghrib: '17:35' }); ram.days[0].m = 'b:كفتة مشوية'; ram.days[0].p = 'x:طحينة' }`,
     );
     expect(run('() => ramStart(ram.days[0])')).toMatch(/٣:٤٥/);
+  });
+
+  test('a plan for any number of days up to 30, varied all the way', () => {
+    const run = boot({ now: BEFORE });
+    for (const n of [1, 15, 20, 30]) {
+      run(`n => { setRam({ n }); newRam('2027-2-8') }`, n);
+      const days = run(`() => ram.days.map(d => ({ ...d, k: protKey(ramDish(d.m)) }))`);
+      expect(days).toHaveLength(n);
+      expect(new Set(days.map(d => d.m)).size).toBeGreaterThanOrEqual(Math.min(n, 26));
+      days.forEach((d, i) => {
+        if (i) expect([d.k, d.h]).not.toEqual([days[i - 1].k, days[i - 1].h]);
+        expect(days.slice(Math.max(0, i - 6), i).map(x => x.m)).not.toContain(d.m);
+      });
+    }
+    // fewer days only hides the rest, and asking for them again brings the same dishes
+    const all = run(table);
+    run(`() => setRam({ n: 10 })`);
+    expect(run('() => ramLeft().length')).toBe(10);
+    run(`() => setRam({ n: 30 })`);
+    expect(run(table)).toEqual(all);
+    expect(run(`() => [ramCount('0'), ramCount(99), ramCount('x'), ramCount(12)]`)).toEqual([7, 30, 7, 12]);
+  });
+
+  test('the stock covers the whole plan, scales with people, and leaves out what spoils', () => {
+    const run = boot({ now: BEFORE });
+    expect(run('() => ramStock()')).toEqual([]);
+    run(`() => { setRam({ n: 30 }); newRam('2027-2-8') }`);
+    const kilos = `() => Object.fromEntries(ramStock().map(g => [g.id, g.items.filter(i => i.k === 'wt').reduce((a, i) => a + i.v, 0) / 1000]))`;
+    const four = run(kilos);
+    expect(four.فراخ).toBeGreaterThan(3);
+    expect(four.فراخ).toBeLessThan(14);
+    expect(four.لحمة).toBeGreaterThan(2);
+    expect(four.لحمة).toBeLessThan(12);
+    run(`() => setPrefs({ ppl: 8 })`);
+    expect(run(kilos).فراخ).toBeCloseTo(four.فراخ * 2, 3);
+    const all = run(`() => ramStock().flatMap(g => g.items)`);
+    expect(new Set(all.map(i => i.key)).size).toBe(all.length);
+    expect(all.filter(i => 'vfdb'.includes(i.c) && !/رقاق|عجينة|كنافة|قطايف/.test(i.n))).toEqual([]);
+  });
+
+  test('what is in the freezer is not asked for by the week, until it runs out', () => {
+    const run = boot({ now: BEFORE });
+    run(`() => newRam('2027-2-8')`);
+    const k = run(`() => ramItems().find(i => i.c === 'm').key`);
+    const has = `k => ramHas(ramItems().find(i => i.key === k))`;
+    run(`k => togglePrep(k)`, k);
+    expect(run(has, k)).toBe(true);
+    run(`k => ramGot(k, false)`, k);
+    expect(run(has, k)).toBe(false);
   });
 
   test('in Ramadan the breakfast question suggests suhoor that suits a fast', () => {
@@ -203,6 +260,24 @@ test.describe('the tab', () => {
     await app.click('[data-prep=b] .cstep >> nth=0');
     await expect(app.locator('[data-prep=b] summary')).toContainText('١ من ١٠');
     expect((await stored(app, 'ramadan')).prep).toEqual(['سمبوسك باللحمة المفرومة']);
+  });
+
+  test('the month of stock goes out shelf by shelf, and follows the number of people', async ({ app }) => {
+    await app.fill('#ramCount', '٢٠');
+    await app.press('#ramCount', 'Enter');
+    await expect(app.locator('.rday')).toHaveCount(7);
+    await app.click('#ramRest');
+    await expect(app.locator('.rday')).toHaveCount(20);
+    const shelf = app.locator('[data-shelf="فراخ"]');
+    await shelf.locator('summary').click();
+    const before = await shelf.locator('.chip').allInnerTexts();
+    await app.selectOption('#ramN', '8');
+    expect(await shelf.locator('.chip').allInnerTexts()).not.toEqual(before);
+    await shelf.locator('.chip').first().click();
+    await expect(shelf.locator('.chip').first()).toHaveAttribute('aria-pressed', 'true');
+    await shelf.locator('a.wa').click();
+    await expect(app.locator('#wrList input')).toHaveCount(before.length - 1);
+    await expect(app.locator('#wrList')).toContainText('فراخ ودواجن');
   });
 
   test('a new plan is made only on the second tap', async ({ app }) => {
