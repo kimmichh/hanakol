@@ -1,6 +1,6 @@
-// The Ramadan tab: a table for each of the next fasting days (suhoor, soup, main, side, drink, sweet), what to
+// The Ramadan tab: a table for each of the next fasting days, as many as the user asks for (suhoor, soup, main, side, drink, sweet), what to
 // buy for it, and what to prepare before the month. Each day's suhoor is the one eaten before its own dawn.
-const RAM_DAYS = 7;
+const RAM_MAX = 30;
 // key, label, and how much of it a person eats next to the rest of the table
 const RAM_ROWS = [
   ['h', 'السحور', 1],
@@ -44,14 +44,23 @@ const RAM_FREEZE = [
   ['شوربة عدس', 'شهرين', 'من غير ليمون، وكل علبة على قد مرة.'],
   ['قطايف بالمكسرات', 'شهر', 'محشية ونية على صينية، وبعدها في كيس.'],
 ];
-const RAM_STOCK = names(
-  'تمر،قمر الدين،تمر هندي،كركديه،خروب،مشمشية وقراصيا وتين،مكسرات وجوز هند،رز،عدس وفريك،لسان عصفور وشعرية،فول مدمس،عجينة سمبوسك ورقاق،زيت وسمنة،سكر ودقيق ونشا',
-);
+const DOUGH = /^(رقاق|عجينة|كنافة|قطايف)/;
+// The butcher, the poultry shop and the fishmonger are three errands.
+const RAM_SHELVES = [
+  ['فراخ', 'فراخ ودواجن', it => it.c === 'm' && /فراخ|طيور/.test(it.t)],
+  ['لحمة', 'لحوم', it => it.c === 'm' && /لحمة|مفروم/.test(it.t)],
+  ['سمك', 'سمك', it => it.c === 'm' && it.t === 'سمك'],
+  ['z', 'مجمدات وعجاين', it => it.c === 'z' || DOUGH.test(it.n)],
+  ['g', 'بقالة وياميش', it => it.c === 'g' && !DOUGH.test(it.n)],
+  ['s', 'عطارة وبهارات', it => it.c === 's'],
+];
 
-let ram = load('ramadan', { start: '', days: [], mode: 'all', shop: 3, prep: [], maghrib: '' });
+let ram = load('ramadan', { start: '', days: [], mode: 'all', shop: 3, n: 7, prep: [], maghrib: '' });
 if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(ram.start)) ram.start = '';
 ram.days = ram.days.filter(isObj).map(d => ({ ...d, got: isObj(d.got) ? d.got : {} }));
-ram.shop = ram.shop === RAM_DAYS ? RAM_DAYS : 3;
+ram.shop = ram.shop === 7 ? 7 : 3;
+const ramCount = n => Math.min(RAM_MAX, Math.max(1, Math.round(+n) || 7));
+ram.n = ramCount(ram.n);
 ram.prep = SA(ram.prep);
 if (!RAM_MODES[ram.mode]) ram.mode = 'all';
 if (!/^\d\d:\d\d$/.test(ram.maghrib)) ram.maghrib = '';
@@ -72,11 +81,10 @@ function firstFast(from = new Date()) {
   for (let i = 0; i < 390 && !inRamadan(d); i++) d.setDate(d.getDate() + 1);
   return d;
 }
-// Day numbers of the plan that are not over yet.
-function ramLeft() {
-  if (!ram.start) return [];
-  return ram.days.map((_, i) => i).filter(i => daysAgo(key(dayAt(ram.start, i))) <= 0);
-}
+// Day numbers of the plan that are not over yet, up to the number asked for. Asking for fewer hides the rest.
+const ramToCome = () =>
+  ram.start ? ram.days.map((_, i) => i).filter(i => daysAgo(key(dayAt(ram.start, i))) <= 0) : [];
+const ramLeft = () => ramToCome().slice(0, ram.n);
 
 const prefer = (list, test) => {
   const f = list.filter(test);
@@ -116,10 +124,14 @@ function ramPick(i, k, sweet) {
   const day = ram.days[i],
     main = ramDish(day.m),
     others = ram.days.filter((_, j) => j !== i),
+    week = ram.days.filter((_, j) => j !== i && Math.abs(j - i) < 7),
+    around = ram.days.filter((_, j) => j !== i && Math.abs(j - i) < 4),
     near = [ram.days[i - 1], ram.days[i + 1]].map(x => x && ramDish(x.m)).filter(Boolean),
-    count = p => others.filter(x => ramDish(x.m) && protKey(ramDish(x.m)) === p).length,
+    count = p =>
+      (i < 7 && ram.days.length <= 7 ? others : around).filter(x => ramDish(x.m) && protKey(ramDish(x.m)) === p).length,
     most = { فراخ: 3, لحمة: 2, سمك: 1, بقول: 2, خضار: 2 };
   let list = prefer(ramPool(k, main, sweet), d => d.id !== day[k]);
+  list = prefer(list, d => !week.some(x => x[k] === d.id));
   list = prefer(list, d => !others.some(x => x[k] === d.id));
   if (k === 'm') {
     list = prefer(list, d => !near.some(x => protKey(x) === protKey(d)));
@@ -149,16 +161,16 @@ function ramSwap(i, k) {
 function newRam(start) {
   ram.start = start;
   ram.days = [];
-  for (let i = 0; i < RAM_DAYS; i++) ramFill(i);
+  for (let i = 0; i < ram.n; i++) ramFill(i);
   saveRam();
 }
-// Drops the days that are over and adds new ones up to a week.
+// Drops the days that are over and adds new ones up to the number asked for.
 function moreRam() {
-  const left = ramLeft();
+  const left = ramToCome();
   if (!left.length) return newRam(today());
   ram.start = key(dayAt(ram.start, left[0]));
   ram.days = left.map(i => ram.days[i]);
-  for (let i = ram.days.length; i < RAM_DAYS; i++) ramFill(i);
+  for (let i = ram.days.length; i < ram.n; i++) ramFill(i);
   saveRam();
 }
 function setRam(change) {
@@ -203,7 +215,7 @@ function ramItems() {
   return Object.values(all).map(it => (it.left ? it : { ...it, v: it.whole }));
 }
 // `more` keeps what was bought for the weekly plan out of it: that food has its own days.
-const ramHas = it => !it.left || !!hasWhy({ ...it, more: 1 });
+const ramHas = it => !it.left || ram.prep.includes(it.key) || !!hasWhy({ ...it, more: 1 });
 function ramGot(name, on) {
   ramShopDays().forEach(day =>
     shopItems(ramParts(day))
@@ -212,7 +224,10 @@ function ramGot(name, on) {
   );
   const it = ramItems().find(x => x.key === name);
   if (it && it.bas) inv.out = on ? inv.out.filter(x => x !== it.bas) : [...new Set([...inv.out, it.bas])];
-  if (!on) inv.have = inv.have.filter(x => x !== name);
+  if (!on) {
+    inv.have = inv.have.filter(x => x !== name);
+    ram.prep = ram.prep.filter(x => x !== name);
+  }
   saveInv();
   saveRam();
 }
@@ -229,4 +244,29 @@ function ramStart(day) {
     [h, m] = ram.maghrib.split(':').map(Number),
     at = Math.floor((h * 60 + m - { 1: 60, 2: 105, 3: 180 }[t]) / 15) * 15;
   return new Date(2000, 0, 1, 0, Math.max(0, at)).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+}
+
+// Everything in the plan that keeps: one big shop before the month. Vegetables, dairy and bread come week by week.
+function ramStock() {
+  const days = ramLeft().map(i => ram.days[i]),
+    home = days.filter(d => !d.st),
+    cooks = k => home.filter(d => d.m && [].concat(k).includes(protKey(ramDish(d.m) || { tg: [] }))).length;
+  if (!days.length) return [];
+  const items = shopItems(days.flatMap(ramParts));
+  // three dates each at maghrib
+  if (home.length)
+    items.unshift({
+      key: 'g|تمر للفطار',
+      n: 'تمر للفطار',
+      c: 'g',
+      k: 'wt',
+      o: {},
+      v: (prefs.ppl || 4) * 25 * home.length,
+    });
+  return RAM_SHELVES.map(([id, label, fits]) => ({
+    id,
+    label,
+    cooks: 'فراخ،لحمة،سمك'.split('،').includes(id) ? cooks(id) : 0,
+    items: items.filter(fits),
+  })).filter(g => g.items.length);
 }

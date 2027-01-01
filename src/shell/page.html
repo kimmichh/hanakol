@@ -147,7 +147,12 @@
 
 <section id="v-ramadan" hidden>
   <div class="card">
-    <p class="q" role="heading" aria-level="2">سفرة رمضان<small>سحور وفطار لـ ٧ أيام، وأي حاجة مش عاجباكي دوسي ↻ جنبها.</small></p>
+    <p class="q" role="heading" aria-level="2">سفرة رمضان<small>سحور وفطار لكل يوم، بالمشتريات والخزين. وأي حاجة مش عاجباكي دوسي ↻ جنبها.</small></p>
+    <label class="f" for="ramCount">نخطط لكام يوم؟ (لحد ٣٠)</label>
+    <input type="text" inputmode="numeric" id="ramCount" maxlength="2" autocomplete="off">
+    <div class="chips" role="group" aria-label="عدد الأيام" style="margin-top:8px"><button class="chip" data-rn="7">أسبوع</button><button class="chip" data-rn="15">١٥ يوم</button><button class="chip" data-rn="20">٢٠ يوم</button><button class="chip" data-rn="30">الشهر كله</button></div>
+    <label class="f" for="ramN">لكام فرد؟</label>
+    <select id="ramN"><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option><option value="5">٥</option><option value="6">٦</option><option value="7">٧</option><option value="8">٨</option><option value="10">١٠</option><option value="12">١٢</option></select>
     <p class="f" id="g12">الخطة تبقى</p>
     <div class="chips" role="group" aria-labelledby="g12" id="ramMode"></div>
     <label class="f" for="ramFrom">نبدأ من يوم</label>
@@ -155,11 +160,15 @@
     <p class="hint" id="ramWhen"></p>
     <div class="row"><button class="btn" id="ramNew"></button><button class="btn ghost" id="ramAll" hidden>خطة جديدة خالص</button></div>
   </div>
+  <div class="card" id="ramStockCard" hidden>
+    <p class="q" role="heading" aria-level="2">خزين الأيام دي كلها<small>فراخ ولحوم وسمك وبقالة وياميش، بالكميات. الخضار والألبان والعيش في «مشتريات السفرة» أول بأول.</small></p>
+    <div id="ramStock"></div>
+  </div>
   <div id="ramDays"></div>
   <div class="card dish" id="ramDish" hidden></div>
   <div class="card" id="ramShopCard" hidden>
     <p class="q" role="heading" aria-level="2">مشتريات السفرة<small id="ramPpl"></small></p>
-    <div class="chips" role="group" aria-label="مشتريات كام يوم" style="margin-bottom:12px"><button class="chip" data-rshop="3" aria-pressed="true">أول ٣ أيام</button><button class="chip" data-rshop="7" aria-pressed="false">كل الأيام</button></div>
+    <div class="chips" role="group" aria-label="مشتريات كام يوم" style="margin-bottom:12px"><button class="chip" data-rshop="3" aria-pressed="true">أول ٣ أيام</button><button class="chip" data-rshop="7" aria-pressed="false">أسبوع</button></div>
     <a class="wa list" id="ramWa" target="_blank" rel="noopener">ابعتي المشتريات على واتساب</a>
     <div id="ramShop"></div>
   </div>

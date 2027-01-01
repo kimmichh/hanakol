@@ -2,7 +2,8 @@
 const dateAr = d => d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
 const dayName = d => WD[(d.getDay() + 1) % 7];
 const isoDay = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-let ramOpen = null; // the day whose table is unfolded
+let ramOpen = null, // the day whose table is unfolded
+  ramMore = false; // all the days of a long plan, or the first week
 
 function ramTab(on) {
   setPrefs({ ramTab: on, noRam: true });
@@ -26,11 +27,21 @@ function renderRam() {
   $('#ramWhen').textContent = soon
     ? 'سحور كل يوم هو اللي قبل فجره.'
     : `أول رمضان المتوقع ${dayName(first)} ${dateAr(first)}، والرؤية ممكن تفرق يوم. لو غيّرتي اليوم، الأكلات بتتنقل معاه.`;
-  $('#ramNew').textContent = !left.length ? 'اعمليلي سفرة ٧ أيام' : 'كمّليها لـ ٧ أيام';
-  $('#ramNew').hidden = left.length >= RAM_DAYS;
+  $$('[data-rn]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.rn === ram.n));
+  $('#ramCount').value = AD(ram.n);
+  $('#ramN').value = prefs.ppl;
+  const span = ram.n === 1 ? 'يوم واحد' : ram.n === 2 ? 'يومين' : AD(ram.n) + (ram.n <= 10 ? ' أيام' : ' يوم');
+  $('#ramNew').textContent = (left.length ? 'كمّليها لـ ' : 'خططيلي ') + span;
+  $('#ramNew').hidden = left.length >= ram.n;
   $('#ramAll').hidden = !left.length;
   if (!left.includes(ramOpen)) ramOpen = left[0];
-  $('#ramDays').innerHTML = left.map(ramDayHTML).join('');
+  const shown = ramMore ? left : left.slice(0, 7);
+  $('#ramDays').innerHTML =
+    shown.map(ramDayHTML).join('') +
+    (shown.length < left.length
+      ? `<div class="row"><button class="btn ghost" id="ramRest">وريني باقي الأيام (${AD(left.length - shown.length)})</button></div>`
+      : '');
+  renderStock();
   renderRamShop();
   renderPrep();
 }
@@ -90,18 +101,44 @@ function renderRamShop() {
         groups.map(([c, a]) => '\n' + SCAT[c] + ':\n' + a.map(it => '- ' + sLabel(it)).join('\n')).join('\n'),
     );
 }
+const waStock = groups =>
+  'https://wa.me/' +
+  PH() +
+  '?text=' +
+  encodeURIComponent(
+    `خزين رمضان (${NP(prefs.ppl || 4)}، ${AD(ramLeft().length)} يوم)\n` +
+      groups.map(g => `\n${g.label}:\n` + g.items.map(it => '- ' + sLabel(it)).join('\n')).join('\n'),
+  );
+function renderStock() {
+  const open = $$('#ramStock details[open]').map(d => d.dataset.shelf),
+    has = it => ram.prep.includes(it.key),
+    shelves = ramStock(),
+    lacks = shelves.map(g => ({ ...g, items: g.items.filter(it => !has(it)) })).filter(g => g.items.length),
+    left = lacks.reduce((a, g) => a + g.items.length, 0);
+  const link = (groups, text) =>
+    `<a class="wa list" href="${esc(waStock(groups))}" target="_blank" rel="noopener">${text}</a>`;
+  $('#ramStockCard').hidden = !shelves.length;
+  $('#ramStock').innerHTML =
+    shelves
+      .map(g => {
+        const need = lacks.find(x => x.id === g.id);
+        return `<details class="shelf" data-shelf="${g.id}"${open.includes(g.id) ? ' open' : ''}><summary><span>${g.label}${g.cooks ? ` <small>${g.cooks === 1 ? 'طبخة واحدة' : `حوالي ${AD(g.cooks)} ${g.cooks > 10 ? 'طبخة' : 'طبخات'}`}</small>` : ''}</span><small>${need ? 'ناقص ' + AD(need.items.length) : 'كله عندك ✓'}</small></summary>
+  <div class="chips shop">${g.items.map(it => `<button class="chip sh" data-rhave="${esc(it.key)}" aria-pressed="${has(it)}">${esc(sLabel(it))}</button>`).join('')}</div>
+  ${g.id === 'سمك' ? '<p class="hint">السمك الطازة أحسن يتجاب في يومه، أو هاتيه متجمد جاهز.</p>' : ''}${need ? link([need], `ابعتي الناقص من ${g.label}`) : ''}</details>`;
+      })
+      .join('') +
+    '<p class="hint">دوسي على اللي جبتيه، وهيتشال من مشتريات السفرة كمان. الكميات على قد سفرة الأيام اللي فوق، فزوّدي لو عندكم عزومات.</p>' +
+    '<p class="hint">هاتي اللحوم والفراخ قبل رمضان بأسبوع، وقسّميها أكياس، كل كيس على قد طبخة، واكتبي عليه التاريخ. لو الفريزر صغير، خططي لأيام أقل وكمّليها بعدين.</p>' +
+    (left ? link(lacks, `ابعتي الناقص كله على واتساب (${AD(left)})`) : '');
+}
 function renderPrep() {
   const open = $('#ramPrep details[open]'),
     was = open && open.dataset.prep,
     done = n => ram.prep.includes(n),
-    lacks = RAM_STOCK.filter(n => !done(n)),
     freeze = RAM_FREEZE.filter(([n]) => ramNamed(n)),
     frozen = freeze.filter(([n]) => done(n)).length;
   $('#ramPrep').innerHTML =
     `<p class="q" role="heading" aria-level="2">قبل رمضان<small>اللي يتجهز بدري بيريّحك وإنتي صايمة. اعملي اللي يناسبك بس.</small></p>
-  <details data-prep="a"${was === 'a' ? ' open' : ''}><summary>خزين البيت (${AD(RAM_STOCK.length - lacks.length)} من ${AD(RAM_STOCK.length)})</summary><p class="hint">دوسي على اللي عندك.</p>
-  <div class="chips shop">${RAM_STOCK.map(n => `<button class="chip sh" data-rprep="${esc(n)}" aria-pressed="${done(n)}">${esc(n)}</button>`).join('')}</div>
-  ${lacks.length ? `<a class="wa list" target="_blank" rel="noopener" href="https://wa.me/${PH()}?text=${encodeURIComponent('خزين رمضان:\n' + lacks.map(n => '- ' + n).join('\n'))}">ابعتي الناقص على واتساب (${AD(lacks.length)})</a>` : ''}</details>
   <details data-prep="b"${was === 'b' ? ' open' : ''}><summary>يتجهز ويدخل الفريزر (${AD(frozen)} من ${AD(freeze.length)})</summary>
   <ul class="list">${freeze
     .map(
@@ -140,9 +177,18 @@ $('#v-ramadan').addEventListener('click', e => {
   else if ((b = at('rgot'))) {
     ramGot(b.dataset.rgot, !!b.dataset.on);
     renderRamShop();
+    renderStock();
     renderPantry();
   } else if ((b = at('rshop'))) {
     setRam({ shop: +b.dataset.rshop });
+    renderRamShop();
+  } else if ((b = at('rn'))) setDays(b.dataset.rn);
+  else if (e.target.id === 'ramRest') {
+    ramMore = true;
+    renderRam();
+  } else if ((b = at('rhave'))) {
+    togglePrep(b.dataset.rhave);
+    renderStock();
     renderRamShop();
   } else if ((b = at('rprep'))) {
     togglePrep(b.dataset.rprep);
@@ -161,6 +207,22 @@ $('#ramDays').addEventListener('change', e => {
   ramAway(+e.target.dataset.rst, e.target.value);
   renderRam();
 });
+function setDays(n) {
+  const had = ramLeft().length;
+  setRam({ n: ramCount(n) });
+  // a plan already made follows the number at once
+  if (had && ramLeft().length < ram.n) moreRam();
+  renderRam();
+  if (had) toast('السفرة بقت ' + AD(ramLeft().length) + ' يوم');
+}
+$('#ramCount').addEventListener('change', e =>
+  setDays(e.target.value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '')),
+);
+$('#ramN').addEventListener('change', e => {
+  setPrefs({ ppl: +e.target.value });
+  $('#sPpl').value = prefs.ppl;
+  renderRam();
+});
 const pickedStart = () => {
   const v = $('#ramFrom').value;
   return v && v >= isoDay(new Date()) ? key(dayAt(v, 0)) : today();
@@ -168,7 +230,7 @@ const pickedStart = () => {
 $('#ramFrom').addEventListener('change', () => {
   if (!ramLeft().length) return;
   // the days already over do not come back
-  setRam({ days: ramLeft().map(i => ram.days[i]), start: pickedStart() });
+  setRam({ days: ramToCome().map(i => ram.days[i]), start: pickedStart() });
   renderRam();
   toast('نقلنا السفرة لليوم ده');
 });
