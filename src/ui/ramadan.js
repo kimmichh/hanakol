@@ -53,12 +53,13 @@ function ramDayHTML(i) {
     at = ramStart(day);
   const row = ([k, label]) => {
     const d = ramDish(day[k]);
+    const on = `${label} يوم ${dayName(date)}`;
     if (!d)
-      return `<li><span class="fx"><b>${label}</b><button class="lnk" data-rre="${i},${k}">+ ${k === 'w' ? 'ضيفي حلو' : 'اختاريلي'}</button></span></li>`;
+      return `<li class="roff"><span class="fx"><b>${label}</b>مش في السفرة</span><button class="chip" data-radd="${i},${k}" aria-label="ضيفي ${on}">+ ضيفي</button></li>`;
     const name = d.id.startsWith('x:') ? esc(d.n) : `<button class="lnk" data-ropen="${i},${k}">${esc(d.n)}</button>`;
-    return `<li>${dishArt(d, 'mini')}<span class="fx"><b>${label}</b>${name}</span><button class="x sm2" data-rre="${i},${k}" aria-label="غيّري ${label} يوم ${dayName(date)}">↻</button></li>`;
+    return `<li>${dishArt(d, 'mini')}<span class="fx"><b>${label}</b>${name}</span><button class="x sm2" data-rre="${i},${k}" aria-label="غيّري ${on}">↻</button><button class="x sm2" data-rdrop="${i},${k}" aria-label="شيلي ${on}">×</button></li>`;
   };
-  return `<details class="card rday" data-rday="${i}"${i === ramOpen ? ' open' : ''}><summary>${main && !day.st ? dishArt(main, 'mini') : ''}<span><b>${dayName(date)} <small>${daysAgo(key(date)) === 0 ? 'النهاردة' : dateAr(date)}</small></b>${day.st ? RAM_AWAY[day.st] : main ? esc(main.n) : ''}</span></summary>
+  return `<details class="card rday" data-rday="${i}"${i === ramOpen ? ' open' : ''}><summary>${main && !day.st ? dishArt(main, 'mini') : ''}<span><b>${dayName(date)} <small>${daysAgo(key(date)) === 0 ? 'النهاردة' : dateAr(date)}</small></b>${day.st ? RAM_AWAY[day.st] : main ? esc(main.n) : 'من غير طبق رئيسي'}</span></summary>
   <ul class="list feast">${RAM_ROWS.filter(([k]) => k === 'h' || !day.st)
     .map(row)
     .join('')}</ul>
@@ -163,12 +164,14 @@ $('#v-ramadan').addEventListener('click', e => {
     setRam({ mode: b.dataset.rmode });
     renderRam();
     if (ramLeft().length) toast('هيمشي على أي تغيير أو خطة جديدة');
-  } else if ((b = at('rre'))) {
-    const [i, k] = b.dataset.rre.split(',');
-    ramSwap(+i, k);
+  } else if ((b = at('rre') || at('rdrop') || at('radd'))) {
+    const { rre, rdrop, radd } = b.dataset,
+      row = rre || rdrop || radd,
+      [i, k] = row.split(',');
+    (rre ? ramSwap : rdrop ? ramDrop : ramAdd)(+i, k);
     renderRam();
-    const again = $(`[data-rre="${i},${k}"]`);
-    if (again) again.focus({ preventScroll: true });
+    const next = $(`[data-${rdrop ? 'radd' : 'rre'}="${row}"]`);
+    if (next) next.focus({ preventScroll: true });
   } else if ((b = at('ropen'))) {
     const [i, k] = b.dataset.ropen.split(',');
     const d = ramDish(ram.days[i][k]);
