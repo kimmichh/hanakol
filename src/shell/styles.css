@@ -1223,8 +1223,31 @@ textarea {
   font-size: 18px;
   cursor: pointer;
 }
-#wrSend {
+#wrSend,
+#wrRemGo {
   text-align: center;
+  text-decoration: none;
+}
+#wrRemGo {
+  display: block;
+  margin-top: 8px;
+}
+#wrRemHow {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+#wrRemBox ol {
+  margin: 6px 0;
+  padding-inline-start: 22px;
+}
+#wrRemBox a {
   text-decoration: none;
 }
 #mealChips {

@@ -39,3 +39,31 @@ function waFeast() {
 const waVote = list =>
   'https://wa.me/?text=' +
   encodeURIComponent('ناكل ايه النهاردة؟ ردوا برقم:\n' + list.map((d, i) => AD(i + 1) + '. ' + d.n).join('\n'));
+// What to buy from a reviewed message, grouped: "#heading", then its items. The feast's
+// dishes and its time plan are not shopping.
+const OTHER = 'حاجات تانية';
+function buyLines(text) {
+  const groups = [];
+  let skip = false,
+    at = OTHER;
+  text
+    .split('\n')
+    .map(l => l.trim())
+    .forEach(l => {
+      if (l.startsWith('- ')) {
+        const item = l.slice(2).replace(/^[#\s]+/, '');
+        if (skip || !item) return;
+        let g = groups.find(x => x[0] === at);
+        if (!g) groups.push((g = [at]));
+        g.push(item);
+      } else if (l.endsWith(':')) {
+        skip = l.startsWith('منيو العزومة');
+        at = l.startsWith('ترتيب الوقت')
+          ? OTHER
+          : l.slice(0, -1).replace(/^(?:ناقصني عشان|هنعمل) (.+?)(?:، ومحتاجين)?$/, 'عشان $1');
+      }
+    });
+  return groups.flatMap(([h, ...items]) => ['#' + h, ...items]);
+}
+// Opens tools/reminders.js in the Scriptable app, which writes the lines into a Reminders list.
+const remindLink = lines => 'scriptable:///run/Matbakhna?text=' + encodeURIComponent(lines.join('\n'));
