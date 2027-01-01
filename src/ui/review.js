@@ -97,7 +97,7 @@ $('#wrRemOk').addEventListener('click', () => {
     localStorage.setItem(REM, '1');
   } catch (_) {}
   remHelp(false);
-  toast('تمام، دوسي «نزّليها في الريمايندرز»');
+  $('#wrRemGo').click();
 });
 $('#wrRemGo').addEventListener('click', e => {
   if (remReady()) return;

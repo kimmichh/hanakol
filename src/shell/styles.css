@@ -1230,7 +1230,19 @@ textarea {
 }
 #wrRemGo {
   display: block;
-  margin-top: 8px;
+}
+#wrRem {
+  margin: 4px 0 10px;
+}
+:root[data-reminders] .wa.list {
+  flex-direction: column;
+  gap: 0;
+  padding: 6px 0;
+}
+:root[data-reminders] .wa.list::after {
+  content: 'أو على الريمايندرز';
+  font-size: 14px;
+  font-weight: 400;
 }
 #wrRemHow {
   font: inherit;

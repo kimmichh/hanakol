@@ -458,6 +458,16 @@ test('share: what is to be bought goes to Reminders under its section', () => {
   expect(lines('هنعمل كفتة، ومحتاجين:\n- دهن')).toEqual(['#عشان كفتة', 'دهن']);
   expect(lines('ناقصني عشان كفتة:\n- دهن')).toEqual(['#عشان كفتة', 'دهن']);
   expect(lines('مشتريات الأسبوع:\n')).toEqual([]);
+  // from a recipe, what is bought and not what is measured
+  const bought = run(() => {
+    const d = dishes.find(x => x.q && x.ing.some(i => /كمون/.test(i)) && x.ing.some(i => /^توم/.test(i)));
+    const L = ingOf(d),
+      pick = L.filter(x => /كمون|توم/.test(x));
+    return { pick, out: buyLines('هنعمل ' + d.n + '، ومحتاجين:\n- ' + pick.join('\n- ')) };
+  });
+  expect(bought.out).toHaveLength(bought.pick.length + 1);
+  expect(bought.out.join()).toMatch(/كيس كمون/);
+  expect(bought.out.slice(1).join()).not.toMatch(/معلقة|فصوص/);
   const url = new URL(run(`() => remindLink(['١ كيلو بصل & توم', 'لبن'])`));
   expect(url.protocol).toBe('scriptable:');
   expect(url.searchParams.get('text')).toBe('١ كيلو بصل & توم\nلبن');

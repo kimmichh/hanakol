@@ -28,7 +28,7 @@ function renderFeast() {
     .map(x => `<li>${esc(x)}</li>`)
     .join('')}</ol>
   <div class="row">${add}<button class="btn ghost" id="feastAll">منيو تاني خالص</button><button class="btn ghost" id="feastClr">امسحي المنيو</button></div>
-  <a class="wa" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والمشتريات على واتساب</a>
+  <a class="wa list" href="${waFeast()}" target="_blank" rel="noopener">ابعتي المنيو والمشتريات على واتساب</a>
   <p class="hint">دوسي على اسم أي أكلة عشان تشوفي طريقتها، و↻ عشان تغيّريها لوحدها.</p>`;
   saveFeast();
 }

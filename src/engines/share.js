@@ -42,10 +42,24 @@ const waVote = list =>
 // What to buy from a reviewed message, grouped: "#heading", then its items. The feast's
 // dishes and its time plan are not shopping.
 const OTHER = 'حاجات تانية';
+// A recipe measures in spoons and cloves, a shop sells bags and heads: cooking line -> buying line.
+function shopWords(name) {
+  const d = [...dishes, ...SW, ...DR].find(x => x.n === name),
+    words = {};
+  if (!d) return words;
+  [prefs.ppl || 4, cooking && cooking.ppl].filter(Boolean).forEach(n =>
+    ingOf(d, n).forEach((line, i) => {
+      const one = { ...d, _n: n, q: d.q && [d.q[i]], ing: [d.ing[i]] };
+      words[line] = shopItems([one]).map(sLabel).join(' و') || line;
+    }),
+  );
+  return words;
+}
 function buyLines(text) {
   const groups = [];
   let skip = false,
-    at = OTHER;
+    at = OTHER,
+    words = {};
   text
     .split('\n')
     .map(l => l.trim())
@@ -55,12 +69,13 @@ function buyLines(text) {
         if (skip || !item) return;
         let g = groups.find(x => x[0] === at);
         if (!g) groups.push((g = [at]));
-        g.push(item);
+        g.push(words[item] || item);
       } else if (l.endsWith(':')) {
         skip = l.startsWith('منيو العزومة');
         at = l.startsWith('ترتيب الوقت')
           ? OTHER
           : l.slice(0, -1).replace(/^(?:ناقصني عشان|هنعمل) (.+?)(?:، ومحتاجين)?$/, 'عشان $1');
+        words = at.startsWith('عشان ') ? shopWords(at.slice(5)) : {};
       }
     });
   return groups.flatMap(([h, ...items]) => ['#' + h, ...items]);

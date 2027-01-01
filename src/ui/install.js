@@ -2,6 +2,8 @@
 const DEVICE = deviceOf(navigator.userAgent, navigator.maxTouchPoints),
   HERE = location.origin + location.pathname,
   installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// these phones can also send a list to Reminders; the green buttons say so
+if (DEVICE.os === 'ios' && !DEVICE.inApp) document.documentElement.dataset.reminders = '';
 const ICON = {
   share: '<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>',
   dots: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="4"/>',

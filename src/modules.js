@@ -34,7 +34,7 @@ const modules = [
   engine('kitchen', 'kitchen', ['catalog', 'suggest', 'pantry', 'planner', 'stock', 'shopping']),
   engine('feast', 'feast', ['catalog', 'shopping']),
   engine('cooking', 'cooking', ['profile', 'catalog', 'history', 'suggest', 'pantry']),
-  engine('share', 'sharing', ['profile', 'quantity', 'suggest', 'shopping', 'feast']),
+  engine('share', 'sharing', ['catalog', 'cooking', 'profile', 'quantity', 'suggest', 'shopping', 'feast']),
   engine('backup', 'user-data'),
 
   ui('dom', 'interface'),
