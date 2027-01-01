@@ -13,6 +13,9 @@ function wrHref(first) {
       .filter(x => x != null),
     t = out.join('\n').trim();
   $('#wrSend').href = wrBase + encodeURIComponent(t);
+  const buy = buyLines(t);
+  $('#wrRemGo').href = remindLink(buy);
+  $('#wrRem').hidden = !(SHORTCUT.link && DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
     try {
       localStorage.setItem('hnakl_wr', JSON.stringify({ k: wrOrig, v: t }));
@@ -43,6 +46,7 @@ document.addEventListener(
       .map(l => (l.startsWith('- ') ? wrRow(l.slice(2)) : `<p class="f wrh">${esc(l)}</p>`))
       .join('');
     $('#waRev').hidden = false;
+    remHelp(false);
     wrHref(1);
   },
   true,
@@ -66,4 +70,32 @@ $('#wrSend').addEventListener('click', () => {
     localStorage.removeItem('hnakl_wr');
   } catch (_) {}
   setTimeout(() => ($('#waRev').hidden = true), 300);
+});
+// Sending to iPhone Reminders. The page cannot tell whether the shortcut is there, so the first time it asks.
+// Kept on this phone only: a backup opened on another phone has no shortcut yet.
+const REM = 'hnakl_rem';
+function remHelp(on) {
+  $('#wrRemBox').hidden = !on;
+  $('#wrRemHow').setAttribute('aria-expanded', on);
+}
+function remReady() {
+  try {
+    return localStorage.getItem(REM) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+$('#wrRemAdd').href = SHORTCUT.link;
+$('#wrRemHow').addEventListener('click', () => remHelp($('#wrRemBox').hidden));
+$('#wrRemOk').addEventListener('click', () => {
+  try {
+    localStorage.setItem(REM, '1');
+  } catch (_) {}
+  remHelp(false);
+  toast('تمام، دوسي «نزّليها في الريمايندرز»');
+});
+$('#wrRemGo').addEventListener('click', e => {
+  if (remReady()) return;
+  e.preventDefault();
+  remHelp(true);
 });

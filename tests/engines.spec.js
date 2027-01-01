@@ -439,3 +439,21 @@ test('catalog: a retired recipe is no longer offered, but whoever saved it keeps
   const run = boot({ saved: { hist: ids.map(id => ({ id, d: '2026-12-20' })) } });
   expect(run('() => cooked().map(o => o.d.id)').sort()).toEqual([...ids].sort());
 });
+
+test('share: only what is to be bought goes to Reminders, one line each', () => {
+  const run = boot();
+  const lines = t => run('t => buyLines(t)', t);
+  expect(lines('مشتريات الأسبوع:\n\nخضار:\n- ١ كيلو بصل\n- \n\nبقالة:\n- ٢ كيس مكرونة')).toEqual([
+    '١ كيلو بصل',
+    '٢ كيس مكرونة',
+  ]);
+  expect(
+    lines(
+      'منيو العزومة (٨ أفراد):\n- شيش طاووق\nالمشتريات:\nخضار:\n- ١ كيلو بصل\nترتيب الوقت:\n١. اعملي الحلو\n- مناديل',
+    ),
+  ).toEqual(['١ كيلو بصل', 'مناديل']);
+  const url = new URL(run(`() => remindLink(['١ كيلو بصل & توم', 'لبن'])`));
+  expect(url.protocol).toBe('shortcuts:');
+  expect(url.searchParams.get('input')).toBe('text');
+  expect(url.searchParams.get('text')).toBe('١ كيلو بصل & توم\nلبن');
+});

@@ -1245,8 +1245,27 @@ textarea {
   font-size: 18px;
   cursor: pointer;
 }
-#wrSend {
+#wrSend,
+#wrRemGo {
   text-align: center;
+  text-decoration: none;
+}
+#wrRemGo {
+  display: block;
+  margin-top: 8px;
+}
+#wrRemHow {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+#wrRemAdd {
   text-decoration: none;
 }
 #mealChips {
@@ -2069,6 +2088,11 @@ svg.art.mini {
   <div id="wrList"></div>
   <button class="btn ghost" id="wrAdd" style="width:100%;margin-top:6px">+ حاجة تانية</button>
   <div class="row"><a class="btn" id="wrSend" target="_blank" rel="noopener">جهّزي الرسالة وابعتي</a><button class="btn ghost" id="wrBack">رجوع</button></div>
+  <div id="wrRem" hidden>
+    <a class="btn ghost" id="wrRemGo">نزّليها في الريمايندرز</a>
+    <button id="wrRemHow" aria-expanded="false" aria-controls="wrRemBox">أول مرة، أو مش بتنزل؟</button>
+    <div class="low-ask" id="wrRemBox" hidden>مرة واحدة بس: ضيفي الاختصار ده على الآيفون، واختاري الليستة اللي هتنزل فيها الحاجات. لو ليستة مشتركة، هتظهر للي مشترك معاكي فيها.<div class="chips"><a class="chip" id="wrRemAdd" target="_blank" rel="noopener">ضيفي الاختصار</a><button class="chip" id="wrRemOk">ضفته خلاص</button></div></div>
+  </div>
 </div></div>
 <div class="pop" id="fb" hidden><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="fbT fbS">
   <h2 id="fbT"></h2><p class="why" id="fbS">رأيك بيوصل لمطبخنا الصغير، وبيه بنظبط الوصفة</p>
@@ -3589,6 +3613,7 @@ const GM = {
   تضيفيها: 'تضيفها',
   خلصتي: 'خلصت',
   ابعتيها: 'ابعتها',
+  نزّليها: 'نزّلها',
   ليكي: 'ليك',
   اقفلي: 'اقفل',
   وكمّلي: 'وكمّل',
@@ -5781,6 +5806,25 @@ function waFeast() {
 const waVote = list =>
   'https://wa.me/?text=' +
   encodeURIComponent('ناكل ايه النهاردة؟ ردوا برقم:\n' + list.map((d, i) => AD(i + 1) + '. ' + d.n).join('\n'));
+// The iPhone shortcut that adds each line to a Reminders list. It is made on an iPhone, and its iCloud link goes here.
+// The button stays hidden until there is a link.
+const SHORTCUT = { name: 'Matbakhna', link: '' };
+// What to buy from a reviewed message: the headings, the feast's dishes and its time plan are not shopping.
+function buyLines(text) {
+  let dishes = false;
+  return text
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => {
+      if (l.startsWith('- ')) return !dishes;
+      if (l) dishes = l.startsWith('منيو العزومة');
+      return false;
+    })
+    .map(l => l.slice(2).trim())
+    .filter(Boolean);
+}
+const remindLink = lines =>
+  `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT.name)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;
 // ==== engines/backup.js
 // Export, validation and restore of a backup file.
 // Every stored key and its empty shape. A new `hnakl.*` key must be added here or backups lose it.
@@ -10040,6 +10084,9 @@ function wrHref(first) {
       .filter(x => x != null),
     t = out.join('\n').trim();
   $('#wrSend').href = wrBase + encodeURIComponent(t);
+  const buy = buyLines(t);
+  $('#wrRemGo').href = remindLink(buy);
+  $('#wrRem').hidden = !(SHORTCUT.link && DEVICE.os === 'ios' && !DEVICE.inApp && buy.length);
   if (!first) {
     try {
       localStorage.setItem('hnakl_wr', JSON.stringify({ k: wrOrig, v: t }));
@@ -10070,6 +10117,7 @@ document.addEventListener(
       .map(l => (l.startsWith('- ') ? wrRow(l.slice(2)) : `<p class="f wrh">${esc(l)}</p>`))
       .join('');
     $('#waRev').hidden = false;
+    remHelp(false);
     wrHref(1);
   },
   true,
@@ -10093,6 +10141,34 @@ $('#wrSend').addEventListener('click', () => {
     localStorage.removeItem('hnakl_wr');
   } catch (_) {}
   setTimeout(() => ($('#waRev').hidden = true), 300);
+});
+// Sending to iPhone Reminders. The page cannot tell whether the shortcut is there, so the first time it asks.
+// Kept on this phone only: a backup opened on another phone has no shortcut yet.
+const REM = 'hnakl_rem';
+function remHelp(on) {
+  $('#wrRemBox').hidden = !on;
+  $('#wrRemHow').setAttribute('aria-expanded', on);
+}
+function remReady() {
+  try {
+    return localStorage.getItem(REM) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+$('#wrRemAdd').href = SHORTCUT.link;
+$('#wrRemHow').addEventListener('click', () => remHelp($('#wrRemBox').hidden));
+$('#wrRemOk').addEventListener('click', () => {
+  try {
+    localStorage.setItem(REM, '1');
+  } catch (_) {}
+  remHelp(false);
+  toast('تمام، دوسي «نزّليها في الريمايندرز»');
+});
+$('#wrRemGo').addEventListener('click', e => {
+  if (remReady()) return;
+  e.preventDefault();
+  remHelp(true);
 });
 // ==== ui/rating.js
 document.addEventListener('click', e => {

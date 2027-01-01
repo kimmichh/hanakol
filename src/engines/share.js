@@ -39,3 +39,22 @@ function waFeast() {
 const waVote = list =>
   'https://wa.me/?text=' +
   encodeURIComponent('ناكل ايه النهاردة؟ ردوا برقم:\n' + list.map((d, i) => AD(i + 1) + '. ' + d.n).join('\n'));
+// The iPhone shortcut that adds each line to a Reminders list. It is made on an iPhone, and its iCloud link goes here.
+// The button stays hidden until there is a link.
+const SHORTCUT = { name: 'Matbakhna', link: '' };
+// What to buy from a reviewed message: the headings, the feast's dishes and its time plan are not shopping.
+function buyLines(text) {
+  let dishes = false;
+  return text
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => {
+      if (l.startsWith('- ')) return !dishes;
+      if (l) dishes = l.startsWith('منيو العزومة');
+      return false;
+    })
+    .map(l => l.slice(2).trim())
+    .filter(Boolean);
+}
+const remindLink = lines =>
+  `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT.name)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;
