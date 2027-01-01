@@ -5809,7 +5809,7 @@ const waVote = list =>
 // The iPhone shortcut that adds each line to a Reminders list. It is made on an iPhone, and its iCloud link goes here.
 // The button stays hidden until there is a link.
 const SHORTCUT = { name: 'Matbakhna', link: '' };
-// What to buy from a reviewed message, grouped: "# heading", then its items. The shortcut makes the heading
+// What to buy from a reviewed message, grouped: "#heading", then its items. The shortcut makes the heading
 // a reminder and puts the items under it. The feast's dishes and its time plan are not shopping.
 const OTHER = 'حاجات تانية';
 function buyLines(text) {
@@ -5833,7 +5833,7 @@ function buyLines(text) {
           : l.slice(0, -1).replace(/^(?:ناقصني عشان|هنعمل) (.+?)(?:، ومحتاجين)?$/, 'عشان $1');
       }
     });
-  return groups.flatMap(([h, ...items]) => ['# ' + h, ...items]);
+  return groups.flatMap(([h, ...items]) => ['#' + h, ...items]);
 }
 const remindLink = lines =>
   `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT.name)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;

@@ -43,10 +43,10 @@ test.describe('on an iPhone', () => {
     await expect(home.locator('#wrRemBox')).toBeHidden();
 
     const sent = new URL(await home.locator('#wrRemGo').getAttribute('href')).searchParams.get('text').split('\n');
-    expect(sent[0]).toMatch(/^# /);
+    expect(sent[0]).toMatch(/^#/);
     expect(sent[1]).toBe('٥ كيلو بصل & توم');
-    expect(sent.slice(-2)).toEqual(['# حاجات تانية', 'مناديل']);
-    expect(sent.filter(l => !l.startsWith('# '))).toHaveLength(await home.locator('#wrList input').count());
+    expect(sent.slice(-2)).toEqual(['#حاجات تانية', 'مناديل']);
+    expect(sent.filter(l => !l.startsWith('#'))).toHaveLength(await home.locator('#wrList input').count());
     // the second time it goes straight through
     const stopped = await home.evaluate(
       () =>

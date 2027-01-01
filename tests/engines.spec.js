@@ -444,9 +444,9 @@ test('share: what is to be bought goes to Reminders under its section', () => {
   const run = boot();
   const lines = t => run('t => buyLines(t)', t);
   expect(lines('مشتريات الأسبوع:\n\nخضار:\n- ١ كيلو بصل\n- \n\nعطارة وبهارات:\n- ١ كيس كمون\n- # شطة')).toEqual([
-    '# خضار',
+    '#خضار',
     '١ كيلو بصل',
-    '# عطارة وبهارات',
+    '#عطارة وبهارات',
     '١ كيس كمون',
     'شطة',
   ]);
@@ -454,9 +454,9 @@ test('share: what is to be bought goes to Reminders under its section', () => {
     lines(
       'منيو العزومة (٨ أفراد):\n- شيش طاووق\nالمشتريات:\nخضار:\n- ١ كيلو بصل\nترتيب الوقت:\n١. اعملي الحلو\n- مناديل',
     ),
-  ).toEqual(['# خضار', '١ كيلو بصل', '# حاجات تانية', 'مناديل']);
-  expect(lines('هنعمل كفتة، ومحتاجين:\n- دهن')).toEqual(['# عشان كفتة', 'دهن']);
-  expect(lines('ناقصني عشان كفتة:\n- دهن')).toEqual(['# عشان كفتة', 'دهن']);
+  ).toEqual(['#خضار', '١ كيلو بصل', '#حاجات تانية', 'مناديل']);
+  expect(lines('هنعمل كفتة، ومحتاجين:\n- دهن')).toEqual(['#عشان كفتة', 'دهن']);
+  expect(lines('ناقصني عشان كفتة:\n- دهن')).toEqual(['#عشان كفتة', 'دهن']);
   expect(lines('مشتريات الأسبوع:\n')).toEqual([]);
   const url = new URL(run(`() => remindLink(['١ كيلو بصل & توم', 'لبن'])`));
   expect(url.protocol).toBe('shortcuts:');
